@@ -27,6 +27,15 @@ def tokenizer_dir(cfg, model):
     return R / cfg['tokenizer_root'] / spec['repo'].replace('/', '__') / spec['revision'][:12]
 
 
+def served_model_id(profile_id):
+    """The name /v1/models lists for a route: its shared API name (owner, November 26) or the route id itself."""
+    try:
+        names = json.loads((R / 'benchmarks/shared/models.json').read_text()).get('api_names', {})
+    except (OSError, ValueError):
+        names = {}
+    return next((public for public, servers in names.items() if servers.get('nvidia') == profile_id), profile_id)
+
+
 def profile_model(profile_id):
     from profile_catalog import get_profile
     return get_profile(profile_id)['model']
@@ -125,7 +134,7 @@ def main():
         req('/v1/chat/completions', {'model': a.model, 'messages': [{'role': 'user', 'content': 'Reply with OK.'}], 'max_tokens': 16}, timeout=limits['warmup'])
         state['warmup_s'] = round(time.monotonic() - t, 1); save()
         env = dict(os.environ, VLLM_API_KEY=key, HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1')
-        cmd = [str(gb), '--golden-only', '--remote-endpoint', ROUTER + '/v1', '--models', a.model, '--served-model-id', a.model,
+        cmd = [str(gb), '--golden-only', '--remote-endpoint', ROUTER + '/v1', '--models', a.model, '--served-model-id', served_model_id(a.model),
                '--tokenizer', str(tok), '--golden-tasks', *cfg['tasks'], '--results-dir', str(out / 'gbench')]
         t = time.monotonic()
         try:

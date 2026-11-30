@@ -1,5 +1,14 @@
 # NVIDIA daily engine updates
 
+## 2026-11-30: Strata 0.2.23 and Maya 1.1.86
+
+At the owner's request ("run engine updates for both servers"). Upstream review, before and after: [ENGINE-UPDATES-20261130-STRATA-0223.md](evidence/ENGINE-UPDATES-20261130-STRATA-0223.md), [ENGINE-UPDATES-20261130-MAYA-1186.md](evidence/ENGINE-UPDATES-20261130-MAYA-1186.md).
+
+- strata: **promoted**; `4560d0379348` (v0.2.23, control 0.1.70). `inkling-strata` on `strata-inkling` 0.1.71 (`8db8753d5585`), same speed. The release has no new Linux Qwen engine (the feed still names 0.1.69) and the same Hy4 engine 0.1.67, so `flash-next-strata` keeps Qwen engine 0.1.65 and `hy4-flash-strata` its engine; both pass under the new control at the same speed. `deepseek-unsloth-strata` (frozen engine) passes. gBench 6/6 on every entry.
+- maya: **promoted**; `38f1b77fdf42` (v1.1.86; its `VERSION` file still reads 1.1.85). All three entries pass at the same speed; `hy4-flash-maya` first token 39.9 against 142.8 s (the before-run still measured its prompt route). Both local patches applied with line offsets only. gBench 6/6.
+- Harness fix: `scripts/gbench_template_check.py` asks gBench for the route's shared API name. Since the shared names of November 26, the check stopped before any case on `flash-next-strata`, `inkling-strata`, `deepseek-unsloth-strata`, `glm-maya` and `deepseek-maya` ("not served by the endpoint"; a harness error, not a model result).
+- hyperqwen, sglang: **unchanged**. comfyui, mesh, gguf: **pinned-current**. raylight: `1.12.0` available; pinned, not installed. The Kolibri llama.cpp pull request head is unchanged.
+
 ## 2026-11-26 (afternoon): ComfyUI 0.46.0
 
 At the owner's request. Upstream review, before and after: [ENGINE-UPDATES-20261126-COMFYUI-046.md](evidence/ENGINE-UPDATES-20261126-COMFYUI-046.md).

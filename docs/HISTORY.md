@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Strata 0.2.23 and Maya 1.1.86 installed by hand — November 30, 2026
+
+At the owner's request. Strata control 0.1.70 and `strata-inkling` 0.1.71 promoted at the same speed; the release has no new Linux Qwen or Hy4 engine, so `flash-next-strata` keeps Qwen engine 0.1.65 and `hy4-flash-strata` engine 0.1.67. Maya 1.1.86 promoted for all three entries at the same speed; both local patches applied with offsets only. The gBench check now uses the shared API names (it had stopped before any case on five routes since November 26). gBench 6/6 on every entry. [Strata](evidence/ENGINE-UPDATES-20261130-STRATA-0223.md) · [Maya](evidence/ENGINE-UPDATES-20261130-MAYA-1186.md)
+
 ## ComfyUI 0.46.0 installed — November 26, 2026
 
 At the owner's request ComfyUI moved from 0.45.0 to 0.46.0 in both the image and video trees after a review of the upstream diff (no model, sampler or quantization code the entries use changed; the bundled web page, template and docs packages moved). Seven image and video checks pass at the same speed with byte-identical images and Wan clips; a repeat run on 0.45.0 showed the LTX and Raylight clips vary between runs on the old version too, which answers the LTX question from the 0.45.0 install. [evidence](evidence/ENGINE-UPDATES-20261126-COMFYUI-046.md).
