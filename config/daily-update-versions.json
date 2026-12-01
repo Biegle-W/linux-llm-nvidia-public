@@ -39,11 +39,11 @@
     "evidence": "docs/evidence/ENGINE-UPDATES-20261122B-MAYA-1174-STRATA-0219-LLAMACPP-B12631.md"
   },
   "maya": {
-    "source_commit": "38f1b77fdf4230abe6cffd8d6ea2a4b59ec01dda",
-    "qualified_on": "2026-11-30T06:29:00",
+    "source_commit": "c9f5560142fca4cc6d97acf1a44bd89cd0727d3b",
+    "qualified_on": "2026-12-01T19:05:00",
     "method": "hands-on short DSH and gBench template check",
-    "note": "Maya v1.1.86 (VERSION file reads 1.1.85); glm-maya, deepseek-maya and hy4-flash-maya pass at the same speed. Both local patches (file-cache v1173, qualification v1178) applied with line offsets only.",
-    "evidence": "docs/evidence/ENGINE-UPDATES-20261130-MAYA-1186.md"
+    "note": "Maya v1.1.89; glm-maya, deepseek-maya and hy4-flash-maya pass at the same speed (hy4 generation 16.2 against 20.5 tok/s on the measuring start, warning). Both local patches (file-cache v1173, qualification v1178) applied with line offsets only.",
+    "evidence": "docs/evidence/ENGINE-UPDATES-20261201-MAYA-1189.md"
   },
   "strata": {
     "source_commit": "4560d03793482ef367294cfbd86a4df8d5679e72",

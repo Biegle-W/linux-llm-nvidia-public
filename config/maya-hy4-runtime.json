@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "profile": "hy4-flash-maya",
-  "source_commit": "38f1b77fdf4230abe6cffd8d6ea2a4b59ec01dda",
+  "source_commit": "c9f5560142fca4cc6d97acf1a44bd89cd0727d3b",
   "binary": {
     "path": "runtimes/maya-hy4-v1174/maya-hy4",
-    "sha256": "1ea53bb46f75ee76d4fdbbfb5f91d763a6d8bc2b03d32d1b0dbc7a8e53a2b212"
+    "sha256": "749f96728e4b0e24fc38f907fb581bf52c9c6d6097f77475f96288aea68849b8"
   },
   "mode": "Maya 1.1.86 normal build, text only (binary kept at the maya-hy4-v1174 path)",
   "evidence": "docs/evidence/HY4-FLASH-MAYA-L-TRIAL-20261122.md",

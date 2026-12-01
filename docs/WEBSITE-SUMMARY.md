@@ -1,6 +1,6 @@
 # NVIDIA LLM server results
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 This file supplies the NVIDIA tables on the biegle.ca test-results page. Models are ranked by the short tool-use test (owner's decision, 2026-11-24); the 390-item test is archived. It is updated in the same commit as any change to the router or results. The AMD repository reports results on different test items, so the two sets are not comparable.
 
@@ -11,17 +11,17 @@ This file supplies the NVIDIA tables on the biegle.ca test-results page. Models 
 | qwen27b-hyperqwen | Qwen3.8-27B | AutoRound-INT4-fast-heads-INT8-embedding | HyperQwen-vLLM | vLLM 0.33.0 (pin 3d6c9543292e) | 86016 | 15.792 | SATA | VRAM only |
 | qwen27b-sglang | Qwen3.8-27B | AutoRound-INT4-fast-heads-INT8-embedding | SGLang | d61ded5b9e2d | 57344 | 15.792 | SATA | VRAM only |
 | flash-next-strata | Qwen3.8-Flash-Next | IQ3_XXS | Strata | 0.2.23 (control 0.1.70, Qwen 0.1.65) | 131072 | 75.840 | NVMe | streamed from SSD |
-| glm-maya | GLM-5.3-Flash | Maya-S24 | Maya | 1.1.86 | 65536 | 94.702 | NVMe | streamed from SSD |
-| deepseek-maya | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S (Unsloth Dynamic3.1) | Maya | 1.1.86 | 32768 | 232.97960842 | NVMe + SATA | streamed from SSD |
+| glm-maya | GLM-5.3-Flash | Maya-S24 | Maya | 1.1.89 | 65536 | 94.702 | NVMe | streamed from SSD |
+| deepseek-maya | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S (Unsloth Dynamic3.1) | Maya | 1.1.89 | 32768 | 232.97960842 | NVMe + SATA | streamed from SSD |
 | deepseek-unsloth-strata | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S (Unsloth Dynamic3.1) | Strata | 0.2.13 (DSV4.1 0.1.59, control 0.1.70) | 32768 | 232.97960842 | NVMe + SATA | streamed from SSD |
 | inkling-strata | Inkling 2 Mini 26B | SQ-10 | Strata | 0.2.23 (control 0.1.70, Inkling 0.1.71) | 131072 | 10.4715264 | NVMe | VRAM only |
 | kolibri-llamacpp | Kolibri 1.1 | Q5_K_M | llama.cpp | PR 32891 build (5f4d2228), pinned | 131072 | 53.394217408 | SATA | partly in system memory |
 | hy4-flash-strata | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | 0.2.23 (control 0.1.70, Hy4 0.1.67) | 131072 | 158.096740352 | NVMe | partly in system memory |
-| hy4-flash-maya | Tencent Hy4-Flash 220B-A12B | Maya-L | Maya | 1.1.86 | 131072 | 152.87284608 | SATA | streamed from SSD |
+| hy4-flash-maya | Tencent Hy4-Flash 220B-A12B | Maya-L | Maya | 1.1.89 | 131072 | 152.87284608 | SATA | streamed from SSD |
 
 Weight sizes are decimal GB of served checkpoint files. The two dense Qwen routes share one checkpoint, as do the two DeepSeek routes. Hy4 on Strata uses the 3080 Ti with all experts in RAM and reads its Engram table from NVMe. Hy4 on Maya maps experts into the file cache, caches a fraction on both cards and reads table rows from SATA. Kolibri keeps the experts of 10 of its 48 MoE layers on the two cards and the rest in RAM, memory-mapped from SATA.
 
-Maya 1.1.86 and Strata 0.2.23 (control 0.1.70) are serving since November 30; `flash-next-strata` keeps Qwen engine 0.1.65 (see docs/evidence/ENGINE-UPDATES-20261130-STRATA-0223.md and docs/evidence/ENGINE-UPDATES-20261130-MAYA-1186.md).
+Maya 1.1.89 (since December 1) and Strata 0.2.23 (control 0.1.70, since November 30) are serving; `flash-next-strata` keeps Qwen engine 0.1.65 (see docs/evidence/ENGINE-UPDATES-20261130-STRATA-0223.md and docs/evidence/ENGINE-UPDATES-20261201-MAYA-1189.md).
 
 Sources include config/maintained-profiles.json, config/daily-update-versions.json, config/sglang-runtime.json, docs/CURRENT-STATE.md, docs/DAILY-ENGINE-UPDATES.md, docs/evidence/QUALITY-BENCHMARK-20261111.md and the Hy4 trial records below.
 
@@ -34,13 +34,13 @@ One short DSH web-client tool call on a roughly 5.6K–7K-token prompt, followed
 | qwen27b-hyperqwen | 2094.6 | 2.80 | 62.7 | not recorded | 2026-11-09 | vLLM 0.33.0 (80cf059) | docs/evidence/ENGINE-UPDATES-20261109-HYPERQWEN-80cf059.md (80cf059) | First load after rebuild. Later pin moved without a rebuild or speed check. |
 | qwen27b-sglang | 2219.46 | 2.785 | 60.135 | 6095 | 2026-11-05 | d61ded5b9e2d | docs/evidence/ALL-ENTRY-BENCHMARKS-20261105.md (d61ded5b9e2d) | Zero native cached tokens. |
 | flash-next-strata | 1271.7 | 4.54 | 68.7 | not recorded | 2026-11-30 | 0.2.23 (control 0.1.70, Qwen 0.1.65) | docs/evidence/ENGINE-UPDATES-20261130-STRATA-0223.md (4560d0379348) | Single run; 68.7 before the swap. |
-| glm-maya | 537.3 | 10.56 | 13.6 | not recorded | 2026-11-30 | 1.1.86 | docs/evidence/ENGINE-UPDATES-20261130-MAYA-1186.md (38f1b77fdf42) | Single run. |
-| deepseek-maya | 180.3 | 32.79 | 8.4 | not recorded | 2026-11-30 | 1.1.86 | docs/evidence/ENGINE-UPDATES-20261130-MAYA-1186.md (38f1b77fdf42) | Single run. |
+| glm-maya | 531.3 | 10.44 | 13.5 | not recorded | 2026-12-01 | 1.1.89 | docs/evidence/ENGINE-UPDATES-20261201-MAYA-1189.md (c9f5560142fc) | Single run. |
+| deepseek-maya | 186.9 | 31.79 | 7.7 | not recorded | 2026-12-01 | 1.1.89 | docs/evidence/ENGINE-UPDATES-20261201-MAYA-1189.md (c9f5560142fc) | Single run. |
 | deepseek-unsloth-strata | 28.1 | 6.02 | 12.2 | not recorded | 2026-11-30 | 0.2.13 (DSV4.1 0.1.59, control 0.1.70) | docs/evidence/ENGINE-UPDATES-20261130-STRATA-0223.md (4560d0379348) | Prompt reuse. |
 | inkling-strata | 2118.7 | 3.38 | 66.9 | not recorded | 2026-11-30 | 0.2.23 (control 0.1.70, Inkling 0.1.71) | docs/evidence/ENGINE-UPDATES-20261130-STRATA-0223.md (4560d0379348) | Single run on Inkling 8db8753d5585. |
 | kolibri-llamacpp | 541.9 | 10.82 | 36.2 | 5707 | 2026-11-24 | PR 32891 build (5f4d2228) | docs/evidence/KOLIBRI-1.1-ROUTER-ENTRY-20261124.md | First of two passing checks. The web-client prompt runs in five batches at checkpoint boundaries; a plain 6.1K-token prompt reads at 1,316 tok/s. |
 | hy4-flash-strata | 214.1 | 26.29 | 27.8 | not recorded | 2026-11-30 | 0.2.23 (control 0.1.70, Hy4 0.1.67) | docs/evidence/ENGINE-UPDATES-20261130-STRATA-0223.md (4560d0379348) | Single run on Hy4 4da72cca05cc. |
-| hy4-flash-maya | 140.5 | 39.85 | 17.0 | not recorded | 2026-11-30 | 1.1.86 | docs/evidence/ENGINE-UPDATES-20261130-MAYA-1186.md (38f1b77fdf42) | Single run; the prompt-route timing was already settled (142.8 s first token before the swap). |
+| hy4-flash-maya | 142.2 | 39.08 | 16.2 | not recorded | 2026-12-01 | 1.1.89 | docs/evidence/ENGINE-UPDATES-20261201-MAYA-1189.md (c9f5560142fc) | Single run; the prompt-route timing was already settled (189.0 s first token on the first start before the swap). |
 
 The SGLang token count comes from docs/evidence/validation-results/20261105-engine-refresh.json. On the frozen DeepSeek engine with earlier control, the first load after reboot measured 84.2 tok/s prefill, 67.81 s to first token and 11.7 tok/s decode on 2026-11-15 (docs/evidence/ENGINE-UPDATES-20261115-MAYA-1165-STRATA-0214.md).
 

@@ -1,5 +1,12 @@
 # NVIDIA daily engine updates
 
+## 2026-12-01: Maya 1.1.89
+
+At the owner's request ("run engine update on both server"). Upstream review, before and after: [ENGINE-UPDATES-20261201-MAYA-1189.md](evidence/ENGINE-UPDATES-20261201-MAYA-1189.md).
+
+- maya: **promoted**; `c9f5560142fc` (v1.1.89). `glm-maya` and `deepseek-maya` pass at the same speed. `hy4-flash-maya` first token 39.1 against 189.0 s (the before-run was the first start after a reboot and measured its prompt route); generation 16.2 against 20.5 tok/s on that run (17.0 on November 30's settled run; warning). Both local patches applied with line offsets only. gBench 6/6 on all three before and after.
+- strata, hyperqwen, sglang: **unchanged**. comfyui, mesh, gguf: **pinned-current**. raylight: `1.12.0` available; pinned, not installed. The Kolibri llama.cpp pull request head is unchanged.
+
 ## 2026-11-30: Strata 0.2.23 and Maya 1.1.86
 
 At the owner's request ("run engine updates for both servers"). Upstream review, before and after: [ENGINE-UPDATES-20261130-STRATA-0223.md](evidence/ENGINE-UPDATES-20261130-STRATA-0223.md), [ENGINE-UPDATES-20261130-MAYA-1186.md](evidence/ENGINE-UPDATES-20261130-MAYA-1186.md).
