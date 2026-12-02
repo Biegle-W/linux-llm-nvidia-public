@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Strata 0.2.24 installed by hand — December 2, 2026
+
+At the owner's request. Strata control 0.1.72 and `strata-inkling` 0.1.72 promoted at the same speed. The release's Hy4 work is a new Hy4-Flash GGUF path for other weights; the `.strata` Hy4 engine 0.1.67 is unchanged, so `hy4-flash-strata` only moves to the new control. `flash-next-strata` keeps Qwen engine 0.1.65 (0.1.72 was 17-21% slower). [Evidence](evidence/ENGINE-UPDATES-20261202-STRATA-0224.md)
+
 ## Maya 1.1.89 installed by hand — December 1, 2026
 
 At the owner's request. Maya 1.1.89 promoted for `glm-maya`, `deepseek-maya` and `hy4-flash-maya` at the same speed; both local patches applied with offsets only; gBench 6/6 on every entry. Every other engine was current or pinned. [Maya](evidence/ENGINE-UPDATES-20261201-MAYA-1189.md)

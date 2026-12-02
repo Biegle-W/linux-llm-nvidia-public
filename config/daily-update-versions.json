@@ -46,10 +46,10 @@
     "evidence": "docs/evidence/ENGINE-UPDATES-20261201-MAYA-1189.md"
   },
   "strata": {
-    "source_commit": "4560d03793482ef367294cfbd86a4df8d5679e72",
-    "qualified_on": "2026-11-30T06:16:00",
+    "source_commit": "70ac2f24647cbd6c645de9e8916ea30435aa9f86",
+    "qualified_on": "2026-12-02T06:55:00",
     "method": "hands-on short DSH and gBench template check",
-    "note": "Strata v0.2.23: control 0.1.70 for all Strata entries; inkling-strata on strata-inkling 0.1.71; hy4-flash-strata keeps strata-hy4 0.1.67 (same package in the feed). flash-next-strata keeps Qwen engine 0.1.65 (no new Linux Qwen engine in this release; 0.1.66-0.1.69 slowed this profile). deepseek-unsloth-strata stays on v0.2.13 (d2f0964, dsv41 0.1.59).",
-    "evidence": "docs/evidence/ENGINE-UPDATES-20261130-STRATA-0223.md"
+    "note": "Strata v0.2.24: control 0.1.72 for all Strata entries; inkling-strata on strata-inkling 0.1.72 (FP8 K/V default); hy4-flash-strata keeps strata-hy4 0.1.67 (same package in the feed; the new Hy4-Flash GGUF path is not used). flash-next-strata keeps Qwen engine 0.1.65 (0.1.72 tried: 57.1 and 54.6 against 69.0 tok/s). deepseek-unsloth-strata stays on v0.2.13 (d2f0964, dsv41 0.1.59).",
+    "evidence": "docs/evidence/ENGINE-UPDATES-20261202-STRATA-0224.md"
   }
 }

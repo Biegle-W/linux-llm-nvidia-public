@@ -14,18 +14,18 @@
       "publisher_sha256_matched": true
     }
   ],
-  "release": "v0.2.23",
-  "engine_package": "strata-inkling-0.1.71-linux-x86_64-cuda-cuda13.tar.gz",
-  "engine_build_id": "8db8753d5585+cuda13.0",
-  "engine_directory": "runtimes/strata-inkling/0.1.71-linux-x86_64-cuda-cuda13",
+  "release": "v0.2.24",
+  "engine_package": "strata-inkling-0.1.72-linux-x86_64-cuda-cuda13.tar.gz",
+  "engine_build_id": "de049c2208cb+cuda13.0",
+  "engine_directory": "runtimes/strata-inkling/0.1.72-linux-x86_64-cuda-cuda13",
   "engine_files_sha256": {
-    "strata-inkling": "95be8a390d88ba4433fb339e222795ce5e8cccca257d9b35f1493c70022633ca",
+    "strata-inkling": "e50a9126e1645bbef9c8ff75608ea9496d053d3b2c82ce54751a156ae97685d6",
     "libcublas.so.13": "25cde432108543626df85d887c730bf2cab96803ca16f9654e4abc8d2b45833e",
     "libcublasLt.so.13": "1489aeb75d55ee55782798343ac66f57771d561cc1fe1e0491568deefa0e6515",
     "libcudart.so.13": "f9baf2ef8ee6140d4413a57577d29597a61b171b245d807173bd556607736676",
     "libgomp.so.1": "4427bcbbc6faac6eaa4e8906ea4668e1615c9cfdff442549a8f5b49c3639217f",
-    "engine-component.json": "39febd388e0dd5cbdc1c15805ec5b9b6bba6305360d6966bf3ccc1a6e663ebf5",
-    "BUILD.json": "82fe85df6a9a35d1dc822f08e56cb7d7f96585d7a548cde48acae23c9676aeee"
+    "engine-component.json": "b463af1634e1345b183a1ee18646f737ed909ae78f7e0fd7b83c03f194408dd6",
+    "BUILD.json": "1c1b995b7c116f09bd8ca960cb9bb4fd8d62a48e03108ee1a74306c101285e42"
   },
   "tokenizer_directory": "models/strata/packs/inkling-2-mini-sq-10/tokenizer",
   "tokenizer_files_sha256": {
@@ -36,5 +36,5 @@
     "vocab.json": "e31303ccaacbe11b82275695f26c25515505210a379193a6336a760cf91888f6"
   },
   "launch_preset": "~/.local/state/strata/launch/inkling-2-mini-sq-10.json",
-  "engine_commit": "8db8753d5585"
+  "engine_commit": "de049c2208cb"
 }

@@ -1,5 +1,13 @@
 # NVIDIA daily engine updates
 
+## 2026-12-02: Strata 0.2.24
+
+At the owner's request ("the latest version of strata is optimized for hy4"). Upstream review, before and after: [ENGINE-UPDATES-20261202-STRATA-0224.md](evidence/ENGINE-UPDATES-20261202-STRATA-0224.md).
+
+- strata: **promoted**; `70ac2f24647c` (v0.2.24, control 0.1.72). The Hy4 work in this release is a new Hy4-Flash GGUF path (other weights); the `.strata` Hy4 engine is unchanged (0.1.67, same feed package), so `hy4-flash-strata` gets only the new control: generation 22.6 then 25.6 against 26.0 tok/s, same prompt speed. `inkling-strata` on `strata-inkling` 0.1.72 (`de049c2208cb`; FP8 K/V now the default): 65.7 against 66.8 tok/s. `flash-next-strata` keeps Qwen engine 0.1.65: engine 0.1.72 generated 57.1 and 54.6 against 69.0 (warning only; kept as for every Qwen engine since 0.1.66). `deepseek-unsloth-strata` (frozen engine) passes. gBench 6/6 on every run.
+- Warning: unattended upgrades (user-space packages only) briefly made the unlock check fail during the after-run; it read VERIFIED again at once.
+- maya: `aad6b12c57cc` available; not part of this request. comfyui `v0.47.0` and raylight `1.12.0` available; pinned, not installed.
+
 ## 2026-12-01: Maya 1.1.89
 
 At the owner's request ("run engine update on both server"). Upstream review, before and after: [ENGINE-UPDATES-20261201-MAYA-1189.md](evidence/ENGINE-UPDATES-20261201-MAYA-1189.md).
