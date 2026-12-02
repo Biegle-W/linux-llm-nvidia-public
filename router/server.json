@@ -1,0 +1,14 @@
+{
+  "server": "nvidia",
+  "api_port": 10100,
+  "hub_port": 10101,
+  "access_config": "data/router/access.json",
+  "default_allowed_subnets": ["127.0.0.0/8", "100.64.0.0/10"],
+  "key_owner_only": true,
+  "hub_requires_key": true,
+  "log_requests": false,
+  "idle_timeout_s": "config/inference-policy.json",
+  "queue": {"max_queued": 8, "max_queued_bytes": 268435456, "wait_timeout_s": 3600, "capacity": 1},
+  "web_search": {"url": "http://127.0.0.1:10001/search", "data_dir": "data/search"},
+  "notes": "NVIDIA: RTX 3080 Ti + RTX 3080. The hub needs the key because the worker on port 10000 shares it. idle_timeout_s comes from config/inference-policy.json. Model start/stop, per-entry RAM budgets and guard latches live in network/router_driver.py and network/worker_manager.py."
+}

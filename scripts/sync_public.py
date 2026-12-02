@@ -9,6 +9,8 @@ import re
 import subprocess
 
 RETIRED_FILES = (
+    # Replaced by the shared router (router/shared/), December 2026.
+    'network/web_search.py', 'tests/test_web_search.py', 'config/web-search.example.json', 'network/backend_proxy.py',
     'config/flash-iq4xs-strata-runtime.json', 'scripts/flash_iq4xs_strata_runtime.py', 'tests/test_flash_iq4xs_strata_runtime.py',
     'config/inkling-llamacpp-runtime.json', 'scripts/inkling_llamacpp_runtime.py', 'tests/test_inkling_llamacpp_runtime.py',
     # Native IQ2 retirement, 2026-11-23.
@@ -503,7 +505,6 @@ FILES = (
     'docs/evidence/validation-results/20261030-opencat-headlines.json',
     'docs/evidence/OPENCAT-SEARCH-MODEL-20261030.md',
     'docs/evidence/validation-results/20261030-opencat-search-model.json',
-    'network/web_search.py', 'tests/test_web_search.py', 'config/web-search.example.json',
     'docs/evidence/RESPONSES-WEB-SEARCH-20261030.md',
     'docs/evidence/validation-results/20261030-responses-web-search.json',
     'docs/evidence/OPENCAT-RESPONSES-20261030.md',
@@ -570,9 +571,11 @@ FILES = (
     'config/maintained-profiles.json', 'config/model-catalog.example.json',
     'scripts/profile_catalog.py', 'docs/MAINTAINED-PROFILES.md',
     'docs/evidence/DEEPSEEK-STRATA-CONTEXT-20261027.md',
-    'network/backend_proxy.py', 'network/request_admission.py', 'tests/test_request_admission.py',
+    'network/request_admission.py', 'tests/test_request_admission.py',
     'docs/evidence/ROUTER-IMPROVEMENTS-20261028.md', 'docs/evidence/validation-results/20261028-router-improvements.json',
     'network/api.py', 'network/hub.py', 'network/hub_transport.py', 'network/router.py', 'network/worker_manager.py', 'network/install.py', 'network/README.md',
+    # Shared router: router/shared/ is byte-identical on the AMD server (MANIFEST.json).
+    'router/server.json', 'router/shared/MANIFEST.json', 'router/shared/README.md', 'router/shared/search/compose.yaml', 'router/shared/search/local_news_rss.py', 'router/shared/search/settings.example.yml', 'router/shared/search/start-search.py', 'router/shared/shared_config.py', 'router/shared/shared_gateway.py', 'router/shared/shared_hub.py', 'router/shared/shared_names.py', 'router/shared/shared_transport.py', 'router/shared/shared_web_search.py', 'router/shared/tests/fixture.py', 'router/shared/tests/test_shared_hub.py', 'router/shared/tests/test_shared_manifest.py', 'router/shared/tests/test_shared_transport.py', 'router/shared/tests/test_shared_web_search.py', 'network/router_driver.py', 'tests/test_shared_router.py',
     'scripts/serve_router_moe.py', 'scripts/router_client.py', 'scripts/open_dsh.py',
     'dsh/configure.py', 'dsh/run', 'dsh/package.json', 'dsh/package-lock.json',
     'config/terminal-runtime.json', 'scripts/install_visible_terminal_runtime.py', 'tests/test_minimized_terminals.py',

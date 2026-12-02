@@ -6,7 +6,9 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'network'), str(ROOT / 'scripts')]
-import router
+import router  # noqa: F401  (puts router/shared on sys.path)
+import router_driver
+import shared_names
 from dsh import configure
 from profile_catalog import load_catalog
 
@@ -16,16 +18,14 @@ class BoltRetired(unittest.TestCase):
 
     def test_catalog_and_router_reject_both_ids(self):
         ids = {p['id'] for p in load_catalog()['profiles']}
-        worker = SimpleNamespace(active=None)
-        handler = SimpleNamespace(server=SimpleNamespace(workers=worker))
-        listed = router.Handler.catalog(handler)
+        driver = router_driver.Driver('k' * 40, workers=SimpleNamespace(active=None))
+        routes, names = driver.catalog(), shared_names.api_names(ROOT, 'nvidia')
+        listed = set(routes) | set(shared_names.public_ids(routes, names).values())
         for model in self.retired:
             with self.subTest(model=model):
                 self.assertNotIn(model, ids)
                 self.assertNotIn(model, listed)
-                with self.assertRaises(router.RouterError) as caught:
-                    router.request_model({'model': model}, '/router/select')
-                self.assertEqual(caught.exception.code, 'model_not_found')
+                self.assertIsNone(shared_names.resolve(model, routes, names, driver.aliases()))
 
     def test_saved_local_selections_move_to_plain(self):
         profiles = load_catalog()['profiles']
