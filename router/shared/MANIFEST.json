@@ -1,0 +1,21 @@
+{
+  "note": "sha256 of every file in router/shared/; identical on both servers",
+  "sha256": {
+    "README.md": "f46f98fcc6097c038243ef44419a940622c82b524a54584d0ef6d8c795494a69",
+    "search/compose.yaml": "099da9b985b5e48ede556a63fb1d014acaffb9e7fff983bd96687a7224f837c7",
+    "search/local_news_rss.py": "9e65b273057671ce2e25a506b9943d7b60652eb329bce9f66f020c113cf9e7c4",
+    "search/settings.example.yml": "e006dfd4457e9c9759e1c38edb69dcdfd51a20e95c74fd7eba8b299358ca118a",
+    "search/start-search.py": "fd737b79d9ae44b57a00b622482fade29f7c844a57bc37fac3ebebaa2dc8b587",
+    "shared_config.py": "3ce518eefd43920caedb33c432c0601f7207728f960c348dbc9cbe80cea8f16a",
+    "shared_gateway.py": "7e613aa486fafd30c59b2ad148f214778d7712986931bf31bcc36714ad55ae56",
+    "shared_hub.py": "e6239aab10a5cedd1c94bad544049906f1d384011d9253f06dd539123bfea196",
+    "shared_names.py": "285ddd174c43cbe15f926e74c672108784b4790601b0b238a306ef9a86f4ebe5",
+    "shared_transport.py": "80e205746705b14facc2c309cd4a01e06bee197898a1378b77113cb1bd3be89a",
+    "shared_web_search.py": "66afc8731a3cf6ccc66a434e4cd47d50b7f23b54a9061ec48361888924a3b0f0",
+    "tests/fixture.py": "99a690ab666d3f9721cb71a5630291d4c76785d242dab586fc18c0e0d1dbded5",
+    "tests/test_shared_hub.py": "2e04386350016968008c277d13636a318e934173d9e986c26dd6359d554e87d9",
+    "tests/test_shared_manifest.py": "63af966073c8c38b4dee4652b2cfcada767317d1d301363503d2330d88b49a38",
+    "tests/test_shared_transport.py": "998a4c40f8f7ec63416697bdcee02a6052471449afe31925fdb3aed4e9054827",
+    "tests/test_shared_web_search.py": "fad220fbb2011a2e820c97c611bfdb4000c7be717069cea7a3ad786740d2357b"
+  }
+}

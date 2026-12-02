@@ -6,8 +6,8 @@ Reference for the network side of the server. What is live right now (models, ve
 
 | Unit | Code | Listens on | Role |
 |---|---|---|---|
-| `nvidia-model-router.service` | `network/` | 10100 (loopback + Tailscale) | Authenticated OpenAI-compatible API; loads one worker at a time |
-| `nvidia-model-hub.service` | `network/` | 127.0.0.1:10101 | Private model hub used by the router |
+| `nvidia-model-router.service` | `network/api.py` + `router/shared/` | 10100 (loopback + Tailscale) | Authenticated OpenAI-compatible API and web-search bridge |
+| `nvidia-model-hub.service` | `network/hub.py` + `router/shared/` | 127.0.0.1:10101 | Private model hub: queue, switching, one worker at a time |
 | model worker (one at a time) | `scripts/supervise_dense.py`, `scripts/serve_router_moe.py` | private port 10000 | The engine process for the selected entry; its own web UI is on this port |
 | `nvidia-dsh.service` | `dsh/` | local port 3080 | DeepSeek Harness web client; lists the router models |
 
@@ -19,7 +19,9 @@ Base URL `http://127.0.0.1:10100/v1` (or the server's Tailscale address) with `A
 - Chat Completions with streaming and tool calls; dense engines also expose legacy Completions.
 - The first request to an unloaded model waits for the load (tens of seconds for most entries; DeepSeek prefill can take minutes, and `hy4-flash-maya` took 6.4-14.4 minutes through the router), so use long client timeouts. Streams receive keep-alive comments while waiting.
 - `POST /router/select {"model": "<id>"}` preloads; `POST /router/unload {}` unloads an idle worker (refused while a reply or switch is active). `/health` shows in-flight and queued counts. All endpoints need the key.
-- Admission: one active request, up to 8 waiting in FIFO order (`network/request_admission.py`); a full queue returns 429 with `Retry-After: 5`. Same-model concurrency is off because every engine runs one sequence.
+- Admission: one active request, up to 8 waiting in FIFO order (up to 256 MiB of queued bodies, one hour wait); a full queue returns 429 with `Retry-After: 5`. Same-model concurrency is off because every engine runs one sequence.
+- Responses web search: a request that declares a `web_search` tool goes through the shared search bridge, which lets the model run up to three searches against a local keyless SearXNG on 127.0.0.1:10001. Start it once with `python3 router/shared/search/start-search.py` (Docker Compose; settings under ignored `data/search/`).
+- Since December 2026 the gateway, hub, queue and search bridge are the shared router in [`router/shared/`](../router/shared/README.md), identical on the AMD server. NVIDIA-specific parts (owned units, RAM budgets, latches, idle probe) are in `network/router_driver.py` and `network/worker_manager.py`; settings in `router/server.json`.
 - Idle workers unload after 600 s (`config/inference-policy.json`). Unknown or retired ids return 404 and never start a worker.
 - The router stops only its own systemd units; an unmanaged listener on port 10000 blocks loading instead of being killed. `data/GPU-LOCK`, if present, blocks load/unload for anyone but its owner.
 

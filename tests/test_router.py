@@ -1,4 +1,7 @@
-"""CPU-only routing checks: auth, framing, tool transport and safe switching."""
+"""CPU-only routing checks for the NVIDIA driver under the shared router: auth, framing, tool transport and safe switching.
+
+Generic contracts of the shared router live in router/shared/tests (tests/test_shared_router.py runs them).
+"""
 import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -14,7 +17,9 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'network'))
 import router
-import backend_proxy
+import router_driver
+import shared_hub
+import shared_names
 from request_admission import RequestAdmission
 from worker_manager import Workers, RouterError
 
@@ -59,11 +64,15 @@ class Backend(BaseHTTPRequestHandler):
             self.send_response(200);self.send_header('Content-Length',str(len(payload)));self.end_headers();self.wfile.write(payload)
 
 class FakeWorkers:
-    active=None;loading=None;busy=False;idle_timeout=600;last_activity=time.monotonic()
-    def request_status(self):return dict(queued=0,inflight=int(self.busy),max_inflight=1,max_queued=8,same_model_concurrency=False)
-    def __init__(self):self.released=threading.Event();self.released.set()
-    def acquire(self,name,progress=lambda:None,clear_guard=False):self.released.clear();self.active=name;self.busy=True;self.clear_guard=clear_guard
-    def release(self):self.busy=False;self.released.set()
+    """Stands in for worker_manager.Workers: start/stop record calls, no unit or GPU is touched."""
+    def __init__(self):
+        self.active=None;self.loading=None;self.busy=False;self.idle_timeout=600;self.last_activity=time.monotonic()
+        self.idle_unloading=None;self.started=[];self.stopped=0;self.idle_calls=[]
+    def start(self,name,progress=lambda:None):self.started.append(name);self.active=name
+    def stop_owned(self,allowed_lock=None,only_unit=None):self.stopped+=1;self.active=None
+    def wait_native_idle(self,progress=lambda:None):pass
+    def touch_activity(self):self.last_activity=time.monotonic()
+    def idle_tick(self,now=None,held=False):self.idle_calls.append(held);return False
     def backend_models(self):return [{'id':'worker-name'}]
 
 class RouterTest(unittest.TestCase):
@@ -74,26 +83,29 @@ class RouterTest(unittest.TestCase):
         availability.start();cls.addClassCleanup(availability.stop)
         cls.backend=ThreadingHTTPServer(('127.0.0.1',0),Backend)
         threading.Thread(target=cls.backend.serve_forever,daemon=True).start()
-        cls.server=ThreadingHTTPServer(('127.0.0.1',0),router.Handler)
-        cls.server.key=KEY;cls.server.workers=FakeWorkers()
-        cls.server.allowed=[router.ipaddress.ip_network('127.0.0.0/8')]
+        port=patch.object(router_driver,'WORKER_PORT',cls.backend.server_port)
+        port.start();cls.addClassCleanup(port.stop)
+        cls.workers=FakeWorkers()
+        cls.config=dict(router.load_config(),log_requests=False)
+        cls.hub=shared_hub.make_hub(router_driver.Driver(KEY,workers=cls.workers),cls.config)
+        cls.server=ThreadingHTTPServer(('127.0.0.1',0),shared_hub.Handler)
+        cls.server.hub,cls.server.config,cls.server.key=cls.hub,cls.config,KEY
         threading.Thread(target=cls.server.serve_forever,daemon=True).start()
-        cls.http=backend_proxy.http.client.HTTPConnection
-        cls.redirect=patch.object(backend_proxy.http.client,'HTTPConnection',side_effect=lambda host,port,**kw:cls.http(host,cls.backend.server_port if port==10000 else port,**kw))
-        cls.redirect.start()
+        cls.http=http.client.HTTPConnection
     @classmethod
     def tearDownClass(cls):
-        cls.redirect.stop()
         for s in [cls.server,cls.backend]:s.shutdown();s.server_close()
     def request(self,path,body=None,key=KEY,raw=None,headers=None):
-        c=self.http('127.0.0.1',self.server.server_port,timeout=3)
+        c=self.http('127.0.0.1',self.server.server_port,timeout=5)
         payload=raw if raw is not None else (json.dumps(body) if body is not None else None)
         h={'Authorization':'Bearer '+key}
         if headers:h.update(headers)
         c.request('POST' if payload is not None else 'GET',path,payload,h)
         r=c.getresponse();data=r.read();status=r.status;c.close()
         # Response framing can finish before the server's admission-release finally.
-        if self.server.workers.busy:self.assertTrue(self.server.workers.released.wait(2),'Fixture admission was not released')
+        deadline=time.monotonic()+2
+        while self.hub.inflight and time.monotonic()<deadline:time.sleep(.005)
+        self.assertEqual(self.hub.inflight,0,'Fixture admission was not released')
         return status,data
     def test_auth(self):
         for key in ['', 'wrong']:
@@ -101,7 +113,7 @@ class RouterTest(unittest.TestCase):
     def test_catalog(self):
         status,data=self.request('/v1/models');self.assertEqual(status,200)
         models=json.loads(data)['data']
-        expected=set(router.profiles()) | set(router.WEB_SEARCH_ALIASES)
+        expected=set(router_driver.profiles())
         self.assertEqual({m['route'] for m in models},expected)
         self.assertEqual(len(models),len(expected))
         models=[dict(m,id=m['route']) for m in models]
@@ -115,11 +127,13 @@ class RouterTest(unittest.TestCase):
         inkling = next(m for m in models if m['id'] == 'inkling-strata')
         self.assertEqual((inkling['engine'], inkling['context_window']), ('Strata', 131072))
         self.assertNotIn('inkling', expected)
-        self.assertEqual(next(m for m in models if m['id']=='deepseek-unsloth-strata')['context_window'],router.profiles()['deepseek-unsloth-strata']['allocated_context'])
+        self.assertEqual(next(m for m in models if m['id']=='deepseek-unsloth-strata')['context_window'],router_driver.profiles()['deepseek-unsloth-strata']['allocated_context'])
     def test_explicit_selection_requests_guard_reload(self):
-        status,_=self.request('/router/select',{'model':'qwen27b-hyperqwen'})
+        with patch.object(router_driver.Driver,'clear_latch') as clear:
+            status,_=self.request('/router/select',{'model':'qwen27b-hyperqwen'})
         self.assertEqual(status,200)
-        self.assertTrue(self.server.workers.clear_guard)
+        clear.assert_called_once_with('qwen27b-hyperqwen')
+        self.assertEqual(self.workers.started[-1],'qwen27b-hyperqwen')
 
     def test_legacy_search_selection_is_hidden_and_resolves_plain_model(self):
         status, raw = self.request('/v1/models')
@@ -130,88 +144,52 @@ class RouterTest(unittest.TestCase):
         value = json.loads(raw)
         self.assertEqual((value['id'], value['route']), ('qwen3.8-27b-vllm', 'qwen27b-hyperqwen'))
         self.assertFalse(value.get('web_search', False))
-        self.assertEqual(value['context_window'], router.profiles()['qwen27b-hyperqwen']['allocated_context'])
-
-    def test_saved_search_selection_does_not_inject_search_in_responses(self):
-        for stream in (False, True):
-            body = {'model':'qwen27b-hyperqwen-search','input':'Mars','tools':[],'tool_choice':'auto','stream':stream}
-            with patch.object(router.web_search, 'search', side_effect=AssertionError('No implicit search')) as search, patch.object(self.server.workers, 'acquire', wraps=self.server.workers.acquire) as acquire:
-                status, raw = self.request('/v1/responses', body)
-            self.assertEqual(status, 200)
-            search.assert_not_called()
-            self.assertEqual(acquire.call_args.args[0], 'qwen27b-hyperqwen')
-            value = [json.loads(x[5:]) for x in raw.splitlines() if x.startswith(b'data:')][-1]['response'] if stream else json.loads(raw)
-            self.assertEqual(value['model'], 'qwen27b-hyperqwen-search')
-            self.assertEqual(value['output'][0]['type'], 'message')
-            self.assertEqual(self.backend.body['model'], 'worker-name')
-            self.assertFalse(self.server.workers.busy)
-
-    def test_search_alias_opt_out_and_regular_alias_do_not_search(self):
-        with patch.object(router.web_search, 'search') as search:
-            for model, choice in [('qwen27b-hyperqwen-search', 'none'), ('qwen27b-hyperqwen', 'auto')]:
-                status, raw = self.request('/v1/responses', {'model': model, 'input': 'hello', 'tools': [], 'tool_choice': choice})
-                self.assertEqual(status, 200)
-                self.assertEqual(json.loads(raw)['model'], model)
-                self.assertEqual(json.loads(raw)['output'][0]['type'], 'message')
-        search.assert_not_called()
-
-    def test_saved_search_selection_keeps_plain_chat_validation(self):
-        with patch.object(router.web_search, 'search') as search:
-            legacy, _ = self.request('/v1/chat/completions', {'model':'qwen27b-hyperqwen-search','messages':[]})
-            plain, _ = self.request('/v1/chat/completions', {'model':'qwen27b-hyperqwen','messages':[]})
-        self.assertEqual(legacy, plain)
-        search.assert_not_called()
+        self.assertEqual(value['context_window'], router_driver.profiles()['qwen27b-hyperqwen']['allocated_context'])
 
     def test_search_alias_selection_resolves_original_profile(self):
         status, raw = self.request('/router/select', {'model': 'qwen27b-hyperqwen-search'})
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(raw)['model'], 'qwen27b-hyperqwen-search')
-        self.assertEqual(self.server.workers.active, 'qwen27b-hyperqwen')
+        self.assertEqual(self.workers.active, 'qwen27b-hyperqwen')
     def test_unknown_model_never_loads(self):
-        before=self.server.workers.active
+        before=self.workers.active
         self.assertEqual(self.request('/v1/chat/completions',{'model':'qwen27b-llama'})[0],404)
-        self.assertEqual(self.server.workers.active,before)
+        self.assertEqual(self.workers.active,before)
     def test_bad_framing(self):
         self.assertEqual(self.request('/v1/chat/completions',raw='{}',headers={'Transfer-Encoding':'chunked'})[0],400)
         self.assertEqual(self.request('/v1/chat/completions',raw='[]')[0],400)
         self.assertEqual(self.request('/v1/chat/completions',raw='bad')[0],400)
     def test_shared_api_names_listed_and_old_ids_still_accepted(self):
-        shared=json.loads(router.SHARED_MODELS.read_text())
+        shared=json.loads((ROOT/'benchmarks/shared/models.json').read_text())
         status,raw=self.request('/v1/models');self.assertEqual(status,200)
         listed={m['id']:m['route'] for m in json.loads(raw)['data']}
         for public,servers in shared['api_names'].items():
             self.assertEqual(listed[public],servers['nvidia'])
         for extra in shared['extra']:
             if extra['server']=='nvidia':self.assertEqual(listed[extra['api_name']],extra['routes'][0])
-        self.assertEqual(len(listed),len(router.profiles()))
+        self.assertEqual(len(listed),len(router_driver.profiles()))
         for model,route in [('qwen3.8-27b-vllm','qwen27b-hyperqwen'),('qwen27b-hyperqwen','qwen27b-hyperqwen'),('glm-5.3-flash-maya','glm-maya')]:
             with self.subTest(model=model):
                 status,data=self.request('/v1/chat/completions',{'model':model,'messages':[]})
                 self.assertEqual(status,200);self.assertEqual(json.loads(data)['model'],model)
-                self.assertEqual(self.server.workers.active,route)
+                self.assertEqual(self.workers.active,route)
                 status,raw=self.request('/v1/models/'+model);self.assertEqual(json.loads(raw)['route'],route)
         status,data=self.request('/v1/chat/completions',{'model':'qwen3.8-27b-sglang','messages':[],'stream':True})
         events=[json.loads(l[5:]) for l in data.split(b'\n') if l.startswith(b'data:') and l[5:].strip()!=b'[DONE]']
         self.assertTrue(events and all(e.get('model','qwen3.8-27b-sglang')=='qwen3.8-27b-sglang' for e in events))
-        self.assertEqual(self.server.workers.active,'qwen27b-sglang')
+        self.assertEqual(self.workers.active,'qwen27b-sglang')
     def test_nonstream_alias(self):
         status,data=self.request('/v1/chat/completions',{'model':'qwen27b-hyperqwen','messages':[]})
         self.assertEqual(status,200);self.assertEqual(json.loads(data)['model'],'qwen27b-hyperqwen')
         self.assertEqual(self.backend.body['model'],'worker-name')
     def test_stream_tool_calls_preserved(self):
-        # The final response byte can arrive before the handler's release finally block.
-        settled=threading.Event();release=self.server.workers.release
-        def finish():
-            release();settled.set()
-        with patch.object(self.server.workers,'release',side_effect=finish):
-            status,data=self.request('/v1/chat/completions',{'model':'qwen27b-hyperqwen','messages':[],'stream':True,'tools':[{'type':'function','function':{'name':'read_file'}}]})
-            self.assertTrue(settled.wait(2),'Request admission was not released')
+        status,data=self.request('/v1/chat/completions',{'model':'qwen27b-hyperqwen','messages':[],'stream':True,'tools':[{'type':'function','function':{'name':'read_file'}}]})
         self.assertEqual(status,200);self.assertIn(b'[DONE]',data)
         events=[json.loads(l[5:]) for l in data.splitlines() if l.startswith(b'data:') and b'[DONE]' not in l]
         self.assertEqual(events[0]['model'],'qwen27b-hyperqwen')
         self.assertEqual(events[0]['choices'][0]['delta']['tool_calls'][0]['function']['arguments'],'{"path":"check.txt"}')
         self.assertEqual(self.backend.body['tools'][0]['function']['name'],'read_file')
-        self.assertFalse(self.server.workers.busy)
+        self.assertFalse(self.workers.busy)
     def test_unsupported_completion(self):
         self.assertEqual(self.request('/v1/completions',{'model':'deepseek-unsloth-strata','prompt':'x'})[0],400)
 
@@ -243,9 +221,7 @@ class RouterTest(unittest.TestCase):
         status,data=self.request('/v1/chat/completions',{'model':'qwen27b-sglang','mock_error':True})
         self.assertEqual(status,503);self.assertIn(b'backend overloaded',data)
         self.assertNotIn(KEY.encode(),data);self.assertIn(b'[redacted]',data)
-        deadline=time.monotonic()+1
-        while self.server.workers.busy and time.monotonic()<deadline:time.sleep(.005)
-        self.assertFalse(self.server.workers.busy)
+        self.assertFalse(self.workers.busy)
 
     def test_stream_backend_error_carries_original_status(self):
         status,data=self.request('/v1/chat/completions',{'model':'qwen27b-sglang','mock_error':True,'stream':True})
@@ -253,7 +229,7 @@ class RouterTest(unittest.TestCase):
         event=next(json.loads(line[5:]) for line in data.splitlines() if line.startswith(b'data:') and line[5:].strip()!=b'[DONE]')
         self.assertEqual(event['error']['status'],503)
         self.assertIn('backend overloaded',event['error']['message'])
-        self.assertNotIn(KEY.encode(),data);self.assertFalse(self.server.workers.busy)
+        self.assertNotIn(KEY.encode(),data);self.assertFalse(self.workers.busy)
 
     def test_transport_does_not_forward_client_cookies_or_headers(self):
         self.request('/v1/chat/completions',{'model':'qwen27b-sglang'},headers={'Cookie':'private-client-session','X-Client-Secret':'not-for-backend'})
@@ -262,12 +238,12 @@ class RouterTest(unittest.TestCase):
         self.assertNotIn('Cookie',headers);self.assertNotIn('X-Client-Secret',headers)
 
     def test_full_queue_returns_retryable_error_before_backend(self):
-        with patch.object(self.server.workers,'acquire',side_effect=RouterError('Queue full','router_queue_full',429)):
+        with patch.object(self.hub,'acquire',side_effect=shared_hub.HubError(429,'Queue full','queue_full')):
             client=self.http('127.0.0.1',self.server.server_port,timeout=3)
             client.request('POST','/v1/chat/completions',json.dumps({'model':'qwen27b-sglang'}),{'Authorization':'Bearer '+KEY})
             response=client.getresponse()
             self.assertEqual(response.status,429);self.assertEqual(response.getheader('Retry-After'),'5')
-            self.assertEqual(json.loads(response.read())['error']['code'],'router_queue_full');client.close()
+            self.assertEqual(json.loads(response.read())['error']['code'],'queue_full');client.close()
 
     def test_responses_nonstream_preserves_input_and_alias(self):
         body={'model':'qwen27b-hyperqwen','input':[{'role':'user','content':[{'type':'input_text','text':'hello'}]}],
@@ -292,13 +268,64 @@ class RouterTest(unittest.TestCase):
         status,data=self.request('/v1/responses',{'model':'qwen27b-hyperqwen','input':'hello','stream':True,'mock_error':True})
         self.assertEqual(status,200);self.assertIn(b'event: error',data);self.assertNotIn(KEY.encode(),data)
         event=next(json.loads(line[5:]) for line in data.splitlines() if line.startswith(b'data:'))
-        self.assertEqual(event['type'],'error');self.assertEqual(event['code'],'backend_error');self.assertNotIn(b'[DONE]',data)
+        self.assertEqual(event['type'],'error');self.assertEqual(event['status'],503);self.assertNotIn(b'[DONE]',data)
 
     def test_responses_unknown_model_rejected_before_acquire(self):
-        with patch.object(self.server.workers,'acquire') as acquire:
+        with patch.object(self.hub,'acquire') as acquire:
             status,_=self.request('/v1/responses',{'model':'not-a-model','input':'hello'})
         self.assertEqual(status,404);acquire.assert_not_called()
 
+
+    def test_unload_endpoint_stops_the_owned_worker(self):
+        before=self.workers.stopped
+        status,data=self.request('/router/unload',{})
+        self.assertEqual((status,json.loads(data)),(200,{'status':'unloaded'}))
+        self.assertEqual(self.workers.stopped,before+1)
+    def test_hub_requires_the_key(self):
+        self.assertEqual(self.request('/health',key='wrong-'+'k'*40)[0],401)
+
+class DriverTests(unittest.TestCase):
+    def setUp(self):
+        self.workers=FakeWorkers();self.driver=router_driver.Driver(KEY,workers=self.workers)
+    def test_settings_keep_nvidia_ports_queue_and_idle(self):
+        config=router.load_config();hub=shared_hub.make_hub(self.driver,config)
+        self.assertEqual((config['api_port'],config['hub_port'],config['hub_requires_key']),(10100,10101,True))
+        self.assertEqual((hub.max_queued,hub.wait_timeout,hub.capacity,hub.idle_timeout),(8,3600,1,600))
+    def test_upstream_uses_worker_id_and_worker_key(self):
+        port,body,headers,_=self.driver.upstream('qwen27b-sglang',{'model':'qwen3.8-27b-sglang','x':1})
+        self.assertEqual((port,body,headers),(router_driver.WORKER_PORT,{'model':'worker-name','x':1},{'Authorization':'Bearer '+KEY}))
+        self.workers.backend_models=lambda:[]
+        with self.assertRaises(shared_hub.HubError):self.driver.upstream('qwen27b-sglang',{})
+    def test_router_errors_keep_status_and_code(self):
+        def fail(*_):raise RouterError('GPUs are reserved.','gpu_reserved',503)
+        self.workers.start=fail
+        with self.assertRaises(shared_hub.HubError) as e:self.driver.ensure('qwen27b-sglang',lambda:None)
+        self.assertEqual((e.exception.status,e.exception.code),(503,'gpu_reserved'))
+    def test_latch_files_and_reservation(self):
+        with tempfile.TemporaryDirectory() as tmp,patch.object(router_driver,'LATCHES',Path(tmp)/'stops'),patch.object(router_driver,'RESERVATION',Path(tmp)/'GPU-LOCK'):
+            (Path(tmp)/'stops').mkdir();(Path(tmp)/'stops/glm-maya.json').write_text('{}');(Path(tmp)/'stops/deepseek-maya.json').write_text('{}')
+            self.assertTrue(self.driver.latched('glm-maya'))
+            (Path(tmp)/'GPU-LOCK').write_text('{"owner":"daily-update"}')
+            self.assertEqual(self.driver.reserved(),'daily-update')
+            with self.assertRaises(shared_hub.HubError):self.driver.clear_latch('glm-maya')
+            self.assertTrue(self.driver.latched('glm-maya'))
+            (Path(tmp)/'GPU-LOCK').unlink()
+            self.driver.clear_latch('glm-maya')
+            self.assertFalse(self.driver.latched('glm-maya'));self.assertTrue(self.driver.latched('deepseek-maya'))
+    def test_idle_loop_runs_only_inside_the_exclusive_section(self):
+        hub=shared_hub.Hub(self.driver);loop=router_driver.IdleLoop(hub,self.workers)
+        hub.acquire('qwen27b-sglang')
+        self.assertFalse(loop.tick());self.assertEqual(self.workers.idle_calls,[])
+        hub.release()
+        self.workers.idle_tick=lambda now=None,held=False:self.workers.idle_calls.append(held) or True
+        self.assertTrue(loop.tick());self.assertEqual(self.workers.idle_calls,[True]);self.assertIsNone(hub.active)
+    def test_admission_hooks_drive_worker_activity(self):
+        before=self.workers.last_activity;self.driver.admitted('x');self.assertTrue(self.workers.busy)
+        time.sleep(.01);self.driver.released('x');self.assertFalse(self.workers.busy);self.assertGreater(self.workers.last_activity,before)
+    def test_strata_and_maya_refuse_completions(self):
+        with patch('worker_manager.profile_enabled',return_value=True):
+            for route,entry in self.driver.catalog().items():
+                self.assertEqual('/v1/completions' in entry['endpoints'],entry['engine'] not in ('Strata','Maya'),route)
 
 class SwitchTest(unittest.TestCase):
     def test_latched_worker_does_not_auto_restart(self):
@@ -514,24 +541,5 @@ class WorkerReattachmentTests(unittest.TestCase):
 
 
 
-
-class ProtocolDiagnosticsTests(unittest.TestCase):
-    def handler(self, enabled=True, path='/v1/chat/completions?key=private-query'):
-        from types import SimpleNamespace
-        h=router.Handler.__new__(router.Handler);h.server=SimpleNamespace(protocol_diagnostics=enabled)
-        h.command='POST';h.path=path;return h
-    def test_default_disabled_logs_nothing(self):
-        with patch('builtins.print') as output:self.handler(False).log_message('"%s" %s %s','secret',200,'-')
-        output.assert_not_called()
-    def test_enabled_logs_only_protocol_metadata(self):
-        with patch('builtins.print') as output:self.handler().log_message('"%s" %s %s',KEY,400,'-')
-        value=json.loads(output.call_args.args[0]);self.assertEqual(value,{'event':'api_protocol','method':'POST','path':'/v1/chat/completions','status':400})
-        self.assertNotIn(KEY,output.call_args.args[0]);self.assertNotIn('private-query',output.call_args.args[0])
-    def test_unknown_paths_and_malformed_urls_are_hidden(self):
-        for path in ['/secret/'+KEY,'http://[invalid']:
-            self.assertEqual(router.protocol_path(path),'<other>')
-    def test_common_endpoint_mismatches_are_visible_without_query(self):
-        for path in ['/v1/responses','/v1/v1/chat/completions','/v1/chat/completions/','/chat/completions']:
-            self.assertEqual(router.protocol_path(path+'?secret=x'),path)
 
 if __name__=='__main__':unittest.main()
