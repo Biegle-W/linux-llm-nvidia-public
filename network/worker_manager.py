@@ -379,12 +379,15 @@ class Workers:
             # Activity-log failure must not strand the request/switch lock.
             pass
 
-    def idle_tick(self, now=None):
-        """All managed profiles share the router idle deadline and ownership guards."""
+    def idle_tick(self, now=None, held=False):
+        """All managed profiles share the router idle deadline and ownership guards.
+
+        held=True: the caller (the shared hub's exclusive section) already keeps every request out.
+        """
         now = time.monotonic() if now is None else now
         if not getattr(self, 'idle_timeout', 0) or not self.active:
             return False
-        if not self.lock.acquire(blocking=False):
+        if not held and not self.lock.acquire(blocking=False):
             return False
         owner = None
         reservation = ROOT / 'data/GPU-LOCK'
@@ -421,4 +424,5 @@ class Workers:
         finally:
             self.idle_unloading = None
             release_idle(reservation, owner)
-            self.lock.release()
+            if not held:
+                self.lock.release()
