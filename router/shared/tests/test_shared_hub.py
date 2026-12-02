@@ -248,6 +248,8 @@ class NamesTests(unittest.TestCase):
         crlf = b'data: {"model":"internal"}\r\n\r\n'
         self.assertTrue(shared_names.rename_frame(crlf, 'shared').endswith(b'}\r\n\r\n'))
         self.assertEqual(shared_names.rename_body(b'not json', 'x'), b'not json')
+        raw = b'{"id":"resp_1","output":[]}'
+        self.assertIs(shared_names.rename_body(raw, 'x'), raw)  # no model field: bytes untouched
 
 
 class HttpTests(HttpFixture, unittest.TestCase):

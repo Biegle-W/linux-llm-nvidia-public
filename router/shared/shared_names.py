@@ -64,7 +64,9 @@ def rename_frame(raw, name):
 
 
 def rename_body(raw, name):
-    """Rename a whole JSON response body; non-JSON bodies pass unchanged."""
+    """Rename a whole JSON response body; bodies without a model field pass byte-for-byte."""
+    if b'"model"' not in raw:
+        return raw
     try:
         value = json.loads(raw)
     except (ValueError, UnicodeDecodeError):
