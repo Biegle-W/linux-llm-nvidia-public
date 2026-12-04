@@ -1,6 +1,7 @@
 {
   "purpose": "Benchmark definitions both LLM servers use, so results from the AMD and NVIDIA servers are measured the same way. Hardware-specific parts (engines, launch settings, guards, load caps) stay in each server's own repository.",
-  "updated": "2026-11-26",
+  "updated": "2026-12-04",
+  "test_types": "Two kinds of test (owner, December 4, 2026): the validation test, which finishes in minutes and shows that a model works in the harness, and the quality ranking, which is longer and runs only when the owner asks for it.",
   "quality_ranking": {
     "name": "short tool-use test",
     "source": "BFCL v4",
@@ -49,9 +50,14 @@
     "role": {
       "nvidia": "main quality ranking",
       "amd": "tool-calling ranking; AMD's main quality ranking is the rank tier since November 26 (owner)"
-    }
+    },
+    "when": "only when the owner asks for it; never as part of an engine update, a new model or new weights"
   },
-  "engine_update_check": {
+  "validation_test": {
+    "name": "validation test",
+    "purpose": "checks in minutes that a model really works in the harness: a real tool call through the router or hub, then the chat-template and tool-call cases",
+    "when": "after every engine update, new model, new weights or route setting change, on each route it touches; it is the only test that runs without the owner asking",
+    "duration": "a few minutes per route, mostly loading",
     "steps": [
       "one strict DSH read-tool round trip through the server's router or hub, then an owned unload",
       "gBench Golden Set, the six chat-template and tool-call cases below"

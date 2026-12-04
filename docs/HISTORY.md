@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Two test types on both servers (December 4, 2026)
+
+The owner set two kinds of test for both servers: a validation test that finishes in minutes and shows a model really works in the harness, and a longer quality test for ranking that runs only when the owner asks. The validation test is the existing shared engine-update check (the short DSH read-tool round trip with owned unload, then gBench's six template and tool cases), renamed in `benchmarks/shared/`; it runs after every engine update, new model, new weights or route setting change. The short tool-use test no longer runs automatically for new models and new weights (the November 22 rule); it, the mix test and the 390-item test run on request.
+
 ## Strata 0.2.24 installed by hand — December 2, 2026
 
 At the owner's request. Strata control 0.1.72 and `strata-inkling` 0.1.72 promoted at the same speed. The release's Hy4 work is a new Hy4-Flash GGUF path for other weights; the `.strata` Hy4 engine 0.1.67 is unchanged, so `hy4-flash-strata` only moves to the new control. `flash-next-strata` keeps Qwen engine 0.1.65 (0.1.72 was 17-21% slower). [Evidence](evidence/ENGINE-UPDATES-20261202-STRATA-0224.md)
