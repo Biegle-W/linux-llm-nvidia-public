@@ -91,7 +91,7 @@ def check(server, root=ROOT, tooluse_manifest=None, check_routes=True):
     else:
         notes.append(f'{path}: not found, tool-use items not checked')
 
-    if gbench_tasks(server, root) != spec['validation_test']['gbench_tasks']:
+    if gbench_tasks(server, root) != spec['gbench_template_cases']['gbench_tasks']:
         errors.append('gBench validation cases differ from the shared six')
     return errors, notes
 

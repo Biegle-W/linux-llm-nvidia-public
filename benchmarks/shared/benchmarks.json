@@ -55,13 +55,22 @@
   },
   "validation_test": {
     "name": "validation test",
-    "purpose": "checks in minutes that a model really works in the harness: a real tool call through the router or hub, then the chat-template and tool-call cases",
+    "purpose": "checks in minutes that a model really works in the harness: a real tool call through the router or hub, then an owned unload",
     "when": "after every engine update, new model, new weights or route setting change, on each route it touches; it is the only test that runs without the owner asking",
     "duration": "a few minutes per route, mostly loading",
     "steps": [
-      "one strict DSH read-tool round trip through the server's router or hub, then an owned unload",
-      "gBench Golden Set, the six chat-template and tool-call cases below"
+      "one strict DSH read-tool round trip through the server's router or hub, then an owned unload"
     ],
+    "runners": {
+      "amd": "MANUALUPD_RECHECK=1 python3 -B <manual update driver> recheck <engine> (strict DSH check through the hub)",
+      "nvidia": "scripts/daily_engine_update.py --smoke-current PROFILE"
+    },
+    "not_included": "the gBench template and tool cases (gbench_template_cases), a quality test since December 4"
+  },
+  "gbench_template_cases": {
+    "part_of": "quality tests",
+    "when": "only when the owner asks for it; never as part of an engine update, a new model or new weights (owner, December 4, 2026: \"it should be part of quality test\")",
+    "purpose": "the six chat-template and tool-call cases; a structured case that fails while its twin passes points at the template or tool parser",
     "gbench_version": "0.5.0.post1",
     "gbench_tasks": [
       "template_tool_response",
