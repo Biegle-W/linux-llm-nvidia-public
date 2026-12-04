@@ -9,7 +9,8 @@ Checks:
   2. every shared model has an enabled route here, every enabled route is in models.json, and every shared
      API name points at an enabled route here without hiding another route;
   3. the short tool-use test here uses the shared 55 items in the shared order, with the same core episodes;
-  4. the gBench part of the validation test runs the six shared cases.
+  4. the gBench template and tool cases are the six shared cases;
+  5. the rank tier files (rank/) match the hashes in benchmarks.json.
 Routes listed under "extra" in models.json are reported as notes, not failures.
 --skip-routes leaves out check 2, for a public mirror whose registries are not kept current.
 Exit 0 when everything matches, 1 otherwise.
@@ -94,6 +95,11 @@ def check(server, root=ROOT, tooluse_manifest=None, check_routes=True):
 
     if gbench_tasks(server, root) != spec['gbench_template_cases']['gbench_tasks']:
         errors.append('gBench validation cases differ from the shared six')
+
+    for name, digest in spec['rank_tier']['file_sha256'].items():
+        f = HERE / 'rank' / name
+        if not f.exists() or hashlib.sha256(f.read_bytes()).hexdigest() != digest:
+            errors.append(f'rank/{name} differs from the hash in benchmarks.json')
     return errors, notes
 
 

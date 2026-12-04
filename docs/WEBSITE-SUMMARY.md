@@ -64,6 +64,14 @@ The SGLang token count comes from docs/evidence/validation-results/20261105-engi
 | super-strata-trial | Nemotron-3.5-Super-VL-120B-A12B / UD-Q4_K_XL | Strata | 2026-11-01 | qwen27b-hyperqwen (saved selections) | Deleted | docs/evidence/NEMOTRON-SUPER-REMOVAL-20261101.md |
 | qwen27b-llama | Qwen3.8-27B / IQ4_XS | llama.cpp | 2026-10-27 | qwen27b-hyperqwen | Deleted | docs/evidence/QWEN27B-GPU-ONLY-20261026.md |
 
+## Main quality ranking: rank tier (shared with the AMD server)
+
+| Rank | Model | Quant | Engine | Route | Core /30 | Correct /45 | Correct /144 | Items answered | Minutes | Date | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Qwen4-35B-A3B | UD-IQ4_XS | Strata (PR #7774 build) | qwen4-35b-strata | 21 | 32 | 101 | 144 of 144 | 6.4 of 30 | 2026-12-04 | docs/evidence/QWEN4-QUALITY-20261204.md |
+
+The main quality ranking on both servers since 2026-12-04 (owner: "they should be the same"): 144 frozen public-suite items (MMLU-Pro, MATH-500 and AIME, BigCodeBench, IFEval, MuSR, BFCL single turn), a 30-item core every route must answer, then as many as fit in 15 minutes (smaller models) or 30 (larger); temperature 0, thinking off. Definition: benchmarks/shared/rank/README.md. Only qwen4-35b-strata has run it on this server so far; the other ten enabled routes will run it when the owner asks. Until then the short tool-use test below gives the full order.
+
 ## Quality ranking (short tool-use test)
 
 | Rank | Model | Quant | Engine | Route | Score | 95% interval | Single turn | Parallel calls | No tool fits | Plain calls | Multi-turn episodes | Other engines/quants (with scores) | Tie note | Date | Source |

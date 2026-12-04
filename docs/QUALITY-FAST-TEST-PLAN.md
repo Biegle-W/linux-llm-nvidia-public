@@ -4,6 +4,8 @@
 
 ## The ranking (owner's decision, November 24)
 
+**Since December 4 this is the tool-calling ranking**, and the main quality ranking on both servers is the shared rank tier ([benchmarks/shared/rank](../benchmarks/shared/rank/README.md); owner: "they should be the same"). The text below is the November 24 decision.
+
 This test is now the quality ranking on the website and in the README; the 390-item test is archived and no longer ranks models. To keep one standard, every model is ranked on the same 49 items (40 single-turn, 9 common episodes) with score = 50 × (single-turn accuracy + episode pass rate). Larger models still run the 6 extra episodes, which are reported but not used for the ranking. Each score gets a 95% interval (normal approximation over both parts); with one run no model is separated from another. The table the website reads is [WEBSITE-SUMMARY.md](WEBSITE-SUMMARY.md).
 
 ## Live rerun of every route (November 24-25)

@@ -1,7 +1,7 @@
 {
   "purpose": "Benchmark definitions both LLM servers use, so results from the AMD and NVIDIA servers are measured the same way. Hardware-specific parts (engines, launch settings, guards, load caps) stay in each server's own repository.",
   "updated": "2026-12-04",
-  "test_types": "Two kinds of test (owner, December 4, 2026): the validation test, which finishes in minutes and shows that a model works in the harness, and the quality ranking, which is longer and runs only when the owner asks for it.",
+  "test_types": "Two kinds of test (owner, December 4, 2026): the validation test, which finishes in minutes and shows that a model works in the harness, and the quality ranking, which is longer and runs only when the owner asks for it. Since December 4 both servers have the same two quality rankings: the rank tier (main) and the short tool-use test (tool calling).",
   "quality_ranking": {
     "name": "short tool-use test",
     "source": "BFCL v4",
@@ -48,8 +48,51 @@
       "nvidia": "~/quality-eval-build/quality/fast (fast.sh, outside the repository)"
     },
     "role": {
-      "nvidia": "main quality ranking",
-      "amd": "tool-calling ranking; AMD's main quality ranking is the rank tier since November 26 (owner)"
+      "nvidia": "tool-calling ranking; the main quality ranking is the rank tier since December 4 (owner: both servers have the same quality tests)",
+      "amd": "tool-calling ranking; the main quality ranking is the rank tier (AMD since November 26, both servers since December 4)"
+    },
+    "when": "only when the owner asks for it; never as part of an engine update, a new model or new weights"
+  },
+  "rank_tier": {
+    "name": "rank tier",
+    "role": "main quality ranking on both servers (owner, December 4, 2026: both servers have the same quality tests); built on AMD on November 25",
+    "folder": "rank/",
+    "items": "rank/rank-items.json: 144 public-suite item ids in frozen order; the first 30 are the core",
+    "items_source": "public-suite items.jsonl (sha256 9c7929bf318384bfbdca675e381662c1706e0fca5e06ed36265c36008c6117de) with items.manifest.json; benchmark text and gold answers, not committed",
+    "categories": "MMLU-Pro, MATH-500 and AIME, BigCodeBench, IFEval, MuSR, BFCL single turn",
+    "request": {
+      "temperature": 0,
+      "thinking": "off",
+      "concurrency": 1,
+      "max_tokens": "per category: 2,048; math and code 3,072; AIME 4,096 (rank-items.json caps)"
+    },
+    "budget_min": {
+      "small": 15,
+      "large": 30
+    },
+    "clock": "starts after a successful warm-up; load, warm-up and grading are outside it; the runner stops before an item whose estimate no longer fits",
+    "grading": "rank/pub/grade_pub.py, unchanged public grader; code in a bwrap sandbox with no network; a capped answer is wrong",
+    "ranking": "rank/score_rank.py: the 30-item core for every route that finished it, extensions at shared checkpoints, Wilson 95% intervals, exact McNemar with Holm",
+    "file_sha256": {
+      "rank-items.json": "caf36d87640be51379923af7e6134801cc91f8681f49e0eb2ed431707aee5cd3",
+      "run_rank.py": "e5c56191ec177bbc94e072b6aad4d3fff427b55104fe405d8d634de49365aba7",
+      "score_rank.py": "756ad3b449f13701b0cceab4eccbfbc13f09e0a83d478743e576de69110df3ac",
+      "pub/run_pub.py": "185e29ed8592608a701689c2c6c5b2d915e265917cbdd85933a263f2f94390b9",
+      "pub/suite_pub.py": "15347a3057b5b0e57cdcb3ba156beb9e9c0d3d77a1dd4636277dc2cf72da7ce2",
+      "pub/grade_pub.py": "b6fcd26d19feda9d1ef4dd01d179c51a2125f677a4e5cece5cae5be1113deba2",
+      "pub/check_sandbox.py": "6a45d3c5824316e6ae24ffe557f79b6d8c30bc485e6249990cc09ba0ec682b20",
+      "pub/analyze.py": "4cd45860ffdf6ca2d7af3b02aabe093510ef30d48a3f406bc7cff2a9feda1d60"
+    },
+    "per_server": [
+      "hub or router URL and API key",
+      "speed file (relative item costs only)",
+      "small or large class per route (same rule as the tool-use groups)",
+      "guards, GPU holds and outer kill timer",
+      "where items and results live"
+    ],
+    "runners": {
+      "amd": "benchmarks/shared/rank through the hub (127.0.0.1:30100), speed file hardware/quant-eval/rank/speeds.json",
+      "nvidia": "benchmarks/shared/rank through the router (127.0.0.1:10100) with the local API key, speed file config/rank-speeds.json"
     },
     "when": "only when the owner asks for it; never as part of an engine update, a new model or new weights"
   },
@@ -102,7 +145,6 @@
   },
   "not_shared": {
     "amd": [
-      "rank tier (hardware/quant-eval/rank), AMD's main quality ranking since November 26; not yet on NVIDIA",
       "216-item public suite (archived)",
       "quick quality test blocks beyond block G"
     ],

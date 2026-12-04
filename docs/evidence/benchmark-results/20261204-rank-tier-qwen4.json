@@ -1,0 +1,49 @@
+{
+ "date": "2026-12-04",
+ "test": "rank tier (benchmarks/shared/rank), shared with the AMD server",
+ "route": "qwen4-35b-strata",
+ "class": "large",
+ "budget_s": 1800,
+ "elapsed_s": 385.707,
+ "answered_prefix": 144,
+ "complete": true,
+ "stop_reason": "complete",
+ "counts": {
+  "ok": 144,
+  "capped": 0,
+  "error": 0,
+  "not_run": 0,
+  "attempted": 144
+ },
+ "correct_at_checkpoint": {
+  "30": 21,
+  "45": 32,
+  "60": 44,
+  "75": 53,
+  "90": 66,
+  "105": 75,
+  "120": 89,
+  "135": 95,
+  "144": 101
+ },
+ "first_45_by_category": {
+  "code": "3/6",
+  "instruction": "5/7",
+  "knowledge": "11/11",
+  "math": "7/7",
+  "reasoning": "1/6",
+  "tools": "5/8"
+ },
+ "core_by_category": {
+  "code": "2/4",
+  "instruction": "2/4",
+  "knowledge": "8/8",
+  "math": "5/5",
+  "reasoning": "1/4",
+  "tools": "3/5"
+ },
+ "malformed": 2,
+ "capped": 0,
+ "speeds_file": "config/rank-speeds.json",
+ "items_sha256": "9c7929bf318384bfbdca675e381662c1706e0fca5e06ed36265c36008c6117de"
+}

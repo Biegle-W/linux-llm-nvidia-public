@@ -1,0 +1,5 @@
+{"note": "NVIDIA speed file for the shared rank tier (benchmarks/shared/rank). It only sets the relative cost of items: the runner rescales every estimate to the observed pace from the first item. Rates from each route's short DSH check; overhead and verbosity are neutral defaults. Class follows the tool-use groups (experts in RAM = large).",
+ "routes": {
+  "qwen4-35b-strata": {"class": "large", "budget_min": 30, "decode_tok_s": 139.5, "prefill_tok_s": 2509, "overhead_s": 0.2, "verbosity": 1.0,
+   "source": "docs/evidence/QWEN4-35B-A3B-STRATA-ENTRY-20261204.md, router validation (2026-12-04)"}
+ }}
