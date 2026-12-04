@@ -15,7 +15,7 @@ Hardware-specific parts stay in each repo: engines and their launch settings, qu
 
 Seven models run on both servers, on the same engines: Qwen3.8-27B (vLLM and SGLang), Qwen3.8-Flash-Next (Strata), DeepSeek-V4.1-Flash-1017 (Maya and Strata DeepSeek), GLM-5.3-Flash (Maya), Inkling 2 Mini (Strata), Kolibri 1.1 (llama.cpp) and Hy4-Flash (Strata). Each server picks the quant that fits it, so Inkling, Hy4-Flash, Kolibri and GLM use different weights on each side.
 
-Server-specific extra routes, kept as they are: `ripple-65b-vllm` on AMD, and `hy4-flash-maya` (a second engine for Hy4-Flash) and `qwen4-35b-strata` (Qwen4-35B-A3B UD-IQ4_XS on the Strata PR #7774 build) on NVIDIA. They are listed under `extra` in `models.json`.
+Extra routes, kept as they are: `ripple-65b-vllm` on AMD, `hy4-flash-maya` on NVIDIA (a second engine for Hy4-Flash), and `qwen4-35b-strata` on both servers (Qwen4-35B-A3B UD-IQ4_XS on the Strata PR #7774 build; on AMD since December 4). They are listed under `extra` in `models.json`; an item's `server` names one server or lists both.
 
 When a model is added on one server, list it in `models.json`: under `models` if both servers run it, under `extra` if only one does.
 

@@ -70,7 +70,8 @@ def check(server, root=ROOT, tooluse_manifest=None, check_routes=True):
         missing = want - routes
         if missing and check_routes:
             errors.append(f"{m['model']}: route(s) not enabled here: {', '.join(sorted(missing))}")
-    pending = {r for u in models['extra'] if u['server'] == server for r in u['routes']}
+    pending = {r for u in models['extra'] if server in ([u['server']] if isinstance(u['server'], str) else u['server'])
+               for r in u['routes']}
     for r in sorted(routes - listed):
         (notes if r in pending else errors).append(
             f"{r}: enabled here, {'server-specific extra route (models.json "extra")' if r in pending else 'not in models.json'}")

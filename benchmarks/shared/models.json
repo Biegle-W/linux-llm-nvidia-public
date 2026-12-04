@@ -195,11 +195,14 @@
     },
     {
       "model": "Qwen4-35B-A3B",
-      "server": "nvidia",
+      "server": [
+        "amd",
+        "nvidia"
+      ],
       "routes": [
         "qwen4-35b-strata"
       ],
-      "note": "UD-IQ4_XS on Strata PR #7774 build.",
+      "note": "UD-IQ4_XS on the Strata PR #7774 build on both servers (AMD since December 4: one card, HIP gfx1100 build, no MTP drafter). The same route id on both; kept as an extra item while it runs a pull-request build.",
       "api_name": "qwen4-35b-strata"
     }
   ]
