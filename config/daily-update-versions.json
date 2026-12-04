@@ -1,10 +1,10 @@
 {
   "hyperqwen": {
-    "source_commit": "3d6c9543292efc17372b824071ef8d9f33366b21",
-    "qualified_on": "2026-11-11T05:30:00",
-    "method": "pin moved after diff review; no rebuild, no GPU check",
-    "note": "vLLM 0.33.0, patch series 65 + 4 KVarN (installed environment unchanged since 80cf059)",
-    "evidence": "docs/evidence/ENGINE-UPDATES-20261111.md"
+    "source_commit": "cb84f44aafdf59de957e0ce86ff42c50da250562",
+    "qualified_on": "2026-12-04T06:40:00",
+    "method": "environment rebuilt by hand (owner: \"do all of them\"); short DSH check twice",
+    "note": "vLLM 0.33.0, patch series 65 + 4 KVarN; same speed (62.6 and 62.8 against 62.9 tok/s).",
+    "evidence": "docs/evidence/ENGINE-UPDATES-20261204-DAILY.md"
   },
   "sglang": {
     "source_commit": "d61ded5b9e2dc46453d924a3d4db06ec2c373f54",
@@ -39,17 +39,17 @@
     "evidence": "docs/evidence/ENGINE-UPDATES-20261122B-MAYA-1174-STRATA-0219-LLAMACPP-B12631.md"
   },
   "maya": {
-    "source_commit": "c9f5560142fca4cc6d97acf1a44bd89cd0727d3b",
-    "qualified_on": "2026-12-01T19:05:00",
-    "method": "hands-on short DSH and gBench template check",
-    "note": "Maya v1.1.89; glm-maya, deepseek-maya and hy4-flash-maya pass at the same speed (hy4 generation 16.2 against 20.5 tok/s on the measuring start, warning). Both local patches (file-cache v1173, qualification v1178) applied with line offsets only.",
-    "evidence": "docs/evidence/ENGINE-UPDATES-20261201-MAYA-1189.md"
+    "source_commit": "cacbe736262f938ef11fa459d006001da81006f8",
+    "qualified_on": "2026-12-04T06:20:00",
+    "method": "hands-on short DSH check (validation test only, owner December 4)",
+    "note": "Maya v1.1.94; glm-maya, deepseek-maya and hy4-flash-maya pass at the same speed (hy4 generation 16.0 against 20.0 tok/s, warning). Both local patches applied.",
+    "evidence": "docs/evidence/ENGINE-UPDATES-20261204-DAILY.md"
   },
   "strata": {
-    "source_commit": "70ac2f24647cbd6c645de9e8916ea30435aa9f86",
-    "qualified_on": "2026-12-02T06:55:00",
-    "method": "hands-on short DSH and gBench template check",
-    "note": "Strata v0.2.24: control 0.1.72 for all Strata entries; inkling-strata on strata-inkling 0.1.72 (FP8 K/V default); hy4-flash-strata keeps strata-hy4 0.1.67 (same package in the feed; the new Hy4-Flash GGUF path is not used). flash-next-strata keeps Qwen engine 0.1.65 (0.1.72 tried: 57.1 and 54.6 against 69.0 tok/s). deepseek-unsloth-strata stays on v0.2.13 (d2f0964, dsv41 0.1.59).",
-    "evidence": "docs/evidence/ENGINE-UPDATES-20261202-STRATA-0224.md"
+    "source_commit": "781d7d55abe30e99eb9394a8601f68536cf99f6c",
+    "qualified_on": "2026-12-04T05:45:00",
+    "method": "hands-on short DSH check (validation test only, owner December 4)",
+    "note": "Strata v0.2.25: control 0.1.73 for all Strata entries; inkling-strata on strata-inkling 0.1.73; hy4-flash-strata keeps strata-hy4 0.1.67 (same package in the feed). flash-next-strata keeps Qwen engine 0.1.65 (0.1.73 tried: 57.1 against 64.8 tok/s). deepseek-unsloth-strata stays on v0.2.13 (d2f0964, dsv41 0.1.59).",
+    "evidence": "docs/evidence/ENGINE-UPDATES-20261204-DAILY.md"
   }
 }

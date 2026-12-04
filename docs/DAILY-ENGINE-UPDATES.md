@@ -1,5 +1,14 @@
 # NVIDIA daily engine updates
 
+## 2026-12-04: daily run — Strata 0.2.25, Maya 1.1.94, HyperQwen cb84f44
+
+Owner: engines to the latest version on both servers every day, verified only by the short tool-call validation test. Upstream review, before and after: [ENGINE-UPDATES-20261204-DAILY.md](evidence/ENGINE-UPDATES-20261204-DAILY.md).
+
+- strata: **promoted**; `781d7d55abe3` (v0.2.25, control 0.1.73). `inkling-strata` on `strata-inkling` 0.1.73, `hy4-flash-strata` (same Hy4 engine 0.1.67) and `deepseek-unsloth-strata` (frozen engine) pass at the same speed. `flash-next-strata` keeps Qwen engine 0.1.65 (0.1.73: 57.1 against 64.8 tok/s; warning only, as for every Qwen engine since 0.1.66).
+- maya: **promoted**; `cacbe736262f` (v1.1.94). All three entries pass at the same speed; `hy4-flash-maya` first token 40.6 against 191.2 s (the before-run measured its prompt route), generation 16.0 against 20.0 tok/s (warning; 16.2-17.0 on earlier runs).
+- hyperqwen: **promoted**; `cb84f44aafdf`, environment rebuilt (owner: "do all of them"): 62.6 and 62.8 against 62.9 tok/s.
+- Validation test only (short DSH check); gBench is a quality test since December 4. sglang **unchanged**; comfyui `v0.47.0`, raylight `1.12.0` pinned, not installed; mesh, gguf **pinned-current**; `qwen4-35b-strata` pinned.
+
 ## 2026-12-02: Strata 0.2.24
 
 At the owner's request ("the latest version of strata is optimized for hy4"). Upstream review, before and after: [ENGINE-UPDATES-20261202-STRATA-0224.md](evidence/ENGINE-UPDATES-20261202-STRATA-0224.md).
