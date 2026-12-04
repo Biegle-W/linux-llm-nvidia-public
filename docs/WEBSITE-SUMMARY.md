@@ -66,11 +66,21 @@ The SGLang token count comes from docs/evidence/validation-results/20261105-engi
 
 ## Main quality ranking: rank tier (shared with the AMD server)
 
-| Rank | Model | Quant | Engine | Route | Core /30 | Correct /45 | Correct /144 | Items answered | Minutes | Date | Source |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Qwen4-35B-A3B | UD-IQ4_XS | Strata (PR #7774 build) | qwen4-35b-strata | 21 | 32 | 101 | 144 of 144 | 6.4 of 30 | 2026-12-04 | docs/evidence/QWEN4-QUALITY-20261204.md |
+| Rank | Model | Quant | Engine | Route | Correct /75 | Group | Core /30 | Correct /45 | Items answered | Minutes | Date | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Qwen3.8-27B | AutoRound INT4 | SGLang | qwen3.8-27b-sglang | 62 | A | 25 | 37 | 82 of 144 | 14.9 of 15 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
+| 1 | Qwen3.8-27B | AutoRound INT4 | HyperQwen-vLLM | qwen3.8-27b-vllm | 62 | A | 28 | 39 | 77 of 144 | 14.6 of 15 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
+| 1 | Qwen3.8-Flash-Next | IQ3_XXS | Strata | qwen3.8-flash-next-strata | 62 | A B | 25 | 38 | 111 of 144 | 14.6 of 15 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
+| 4 | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S | Strata | deepseek-v4.1-flash-strata | 60 | A | 25 | 36 | 75 of 144 | 30.0 of 30 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
+| 5 | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S | Maya | deepseek-v4.1-flash-maya | 58 | A B | 22 | 33 | 75 of 144 | 29.5 of 30 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
+| 6 | Kolibri 1.1 | Q5_K_M | llama.cpp (PR 32891 build) | kolibri-1.1-llamacpp | 56 | A B | 21 | 32 | 118 of 144 | 14.8 of 15 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
+| 7 | Tencent Hy4-Flash 220B-A12B | Maya-L | Maya | hy4-flash-maya | 54 | A B | 19 | 30 | 118 of 144 | 30.0 of 30 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
+| 7 | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | hy4-flash-strata | 54 | A B | 19 | 30 | 115 of 144 | 29.1 of 30 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
+| 9 | Qwen4-35B-A3B | UD-IQ4_XS | Strata (PR #7774 build) | qwen4-35b-strata | 53 | A B | 21 | 32 | 144 of 144 | 6.4 of 30 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
+| 10 | GLM-5.3-Flash | Maya-S24 | Maya | glm-5.3-flash-maya | 44 | B C | 16 | 24 | 144 of 144 | 22.2 of 30 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
+| 11 | Inkling 2 Mini 26B | SQ-10 | Strata | inkling-2-mini-strata | 27 | C | 11 | 16 | 134 of 144 | 15.0 of 15 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
 
-The main quality ranking on both servers since 2026-12-04 (owner: "they should be the same"): 144 frozen public-suite items (MMLU-Pro, MATH-500 and AIME, BigCodeBench, IFEval, MuSR, BFCL single turn), a 30-item core every route must answer, then as many as fit in 15 minutes (smaller models) or 30 (larger); temperature 0, thinking off. Definition: benchmarks/shared/rank/README.md. Only qwen4-35b-strata has run it on this server so far; the other ten enabled routes will run it when the owner asks. Until then the short tool-use test below gives the full order.
+The main quality ranking on both servers since 2026-12-04 (owner: "they should be the same"): 144 frozen public-suite items (MMLU-Pro, MATH-500 and AIME, BigCodeBench, IFEval, MuSR, BFCL single turn), a 30-item core every route must answer, then as many as fit in 15 minutes (smaller models) or 30 (larger); temperature 0, thinking off. Definition: benchmarks/shared/rank/README.md. All eleven enabled routes ran it on 2026-12-04. Ranked by correct answers of the first 75 items, the largest checkpoint every route reached. Group letters come from exact paired McNemar tests with Holm correction (alpha 0.05); routes sharing a letter are not separated. Inkling's score is mostly unreadable double answers (22 of 75 malformed).
 
 ## Quality ranking (short tool-use test)
 

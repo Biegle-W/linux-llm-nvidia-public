@@ -34,4 +34,4 @@ Owner, 12:15 UTC: "they should be the same" (the main quality rankings of the tw
 
 First 45 items by category: code 3/6, instructions 5/7, knowledge 11/11, math 7/7, reasoning 1/6, tools 5/8. The AMD server's run of the same route the same morning: 23/30, 31/45, 99/144 (seventh of eleven AMD routes at 45 items).
 
-**Rank: the only NVIDIA route on this test so far.** The other ten enabled routes have not run it. That is about 3.5-4 hours one route after another, and the owner has not asked for it yet. Until they run, the full order on this server is the short tool-use test above, now the tool-calling ranking.
+**Rank (update, same day):** the other ten routes ran it in the afternoon at the owner's request. At the common 75-item checkpoint Qwen4 has 53/75, ninth of eleven, not separated from the top eight. [RANK-TIER-ALL-ROUTES-20261204.md](RANK-TIER-ALL-ROUTES-20261204.md)

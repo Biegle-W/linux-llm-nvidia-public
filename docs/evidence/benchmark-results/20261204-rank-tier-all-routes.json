@@ -1,0 +1,425 @@
+{
+ "date": "2026-12-04",
+ "test": "rank tier (benchmarks/shared/rank)",
+ "server": "nvidia",
+ "common_checkpoint": 75,
+ "method": "exact two-sided paired McNemar, Holm correction over all 55 pairs, alpha 0.05 (score_rank.py)",
+ "routes": {
+  "qwen3.8-27b-sglang": {
+   "class": "small",
+   "budget_min": 15,
+   "answered": 82,
+   "minutes": 14.9,
+   "stop_reason": "estimate_exceeds_remaining",
+   "correct_at": {
+    "30": 25,
+    "45": 37,
+    "60": 50,
+    "75": 62
+   },
+   "status_first_75": {
+    "correct": 62,
+    "wrong": 10,
+    "capped": 3
+   }
+  },
+  "qwen3.8-27b-vllm": {
+   "class": "small",
+   "budget_min": 15,
+   "answered": 77,
+   "minutes": 14.6,
+   "stop_reason": "estimate_exceeds_remaining",
+   "correct_at": {
+    "30": 28,
+    "45": 39,
+    "60": 50,
+    "75": 62
+   },
+   "status_first_75": {
+    "correct": 62,
+    "wrong": 7,
+    "capped": 6
+   }
+  },
+  "qwen3.8-flash-next-strata": {
+   "class": "small",
+   "budget_min": 15,
+   "answered": 111,
+   "minutes": 14.6,
+   "stop_reason": "estimate_exceeds_remaining",
+   "correct_at": {
+    "30": 25,
+    "45": 38,
+    "60": 51,
+    "75": 62,
+    "90": 75,
+    "105": 89
+   },
+   "status_first_75": {
+    "correct": 62,
+    "wrong": 13
+   }
+  },
+  "deepseek-v4.1-flash-strata": {
+   "class": "large",
+   "budget_min": 30,
+   "answered": 75,
+   "minutes": 30.0,
+   "stop_reason": "deadline",
+   "correct_at": {
+    "30": 25,
+    "45": 36,
+    "60": 50,
+    "75": 60
+   },
+   "status_first_75": {
+    "correct": 60,
+    "wrong": 14,
+    "error": 1
+   }
+  },
+  "deepseek-v4.1-flash-maya": {
+   "class": "large",
+   "budget_min": 30,
+   "answered": 75,
+   "minutes": 29.5,
+   "stop_reason": "estimate_exceeds_remaining",
+   "correct_at": {
+    "30": 22,
+    "45": 33,
+    "60": 48,
+    "75": 58
+   },
+   "status_first_75": {
+    "correct": 58,
+    "wrong": 17
+   }
+  },
+  "kolibri-1.1-llamacpp": {
+   "class": "small",
+   "budget_min": 15,
+   "answered": 118,
+   "minutes": 14.8,
+   "stop_reason": "estimate_exceeds_remaining",
+   "correct_at": {
+    "30": 21,
+    "45": 32,
+    "60": 44,
+    "75": 56,
+    "90": 65,
+    "105": 74
+   },
+   "status_first_75": {
+    "correct": 56,
+    "wrong": 18,
+    "malformed": 1
+   }
+  },
+  "hy4-flash-maya": {
+   "class": "large",
+   "budget_min": 30,
+   "answered": 118,
+   "minutes": 30.0,
+   "stop_reason": "deadline",
+   "correct_at": {
+    "30": 19,
+    "45": 30,
+    "60": 45,
+    "75": 54,
+    "90": 62,
+    "105": 71
+   },
+   "status_first_75": {
+    "correct": 54,
+    "wrong": 20,
+    "malformed": 1
+   }
+  },
+  "hy4-flash-strata": {
+   "class": "large",
+   "budget_min": 30,
+   "answered": 115,
+   "minutes": 29.1,
+   "stop_reason": "estimate_exceeds_remaining",
+   "correct_at": {
+    "30": 19,
+    "45": 30,
+    "60": 44,
+    "75": 54,
+    "90": 62,
+    "105": 71
+   },
+   "status_first_75": {
+    "correct": 54,
+    "wrong": 19,
+    "malformed": 2
+   }
+  },
+  "qwen4-35b-strata": {
+   "class": "large",
+   "budget_min": 30,
+   "answered": 144,
+   "minutes": 6.4,
+   "stop_reason": "complete",
+   "correct_at": {
+    "30": 21,
+    "45": 32,
+    "60": 44,
+    "75": 53,
+    "90": 66,
+    "105": 75,
+    "120": 89,
+    "135": 95,
+    "144": 101
+   },
+   "status_first_75": {
+    "correct": 53,
+    "wrong": 22
+   }
+  },
+  "glm-5.3-flash-maya": {
+   "class": "large",
+   "budget_min": 30,
+   "answered": 144,
+   "minutes": 22.2,
+   "stop_reason": "complete",
+   "correct_at": {
+    "30": 16,
+    "45": 24,
+    "60": 34,
+    "75": 44,
+    "90": 52,
+    "105": 61,
+    "120": 70,
+    "135": 77,
+    "144": 80
+   },
+   "status_first_75": {
+    "correct": 44,
+    "wrong": 29,
+    "malformed": 2
+   }
+  },
+  "inkling-2-mini-strata": {
+   "class": "small",
+   "budget_min": 15,
+   "answered": 134,
+   "minutes": 15.0,
+   "stop_reason": "estimate_exceeds_remaining",
+   "correct_at": {
+    "30": 11,
+    "45": 16,
+    "60": 22,
+    "75": 27,
+    "90": 32,
+    "105": 40,
+    "120": 45
+   },
+   "status_first_75": {
+    "correct": 27,
+    "malformed": 22,
+    "wrong": 25,
+    "capped": 1
+   }
+  }
+ },
+ "groups_core_30": {
+  "qwen3.8-27b-vllm": "A",
+  "deepseek-v4.1-flash-strata": "A B",
+  "qwen3.8-27b-sglang": "A B C",
+  "qwen3.8-flash-next-strata": "A B C",
+  "deepseek-v4.1-flash-maya": "A B C",
+  "kolibri-1.1-llamacpp": "A B C",
+  "qwen4-35b-strata": "A B C",
+  "hy4-flash-maya": "A B C",
+  "hy4-flash-strata": "A B C",
+  "glm-5.3-flash-maya": "B C",
+  "inkling-2-mini-strata": "C"
+ },
+ "separated_pairs_core_30": [
+  [
+   "qwen3.8-27b-vllm",
+   "glm-5.3-flash-maya",
+   "28",
+   "16",
+   0.025879
+  ],
+  [
+   "qwen3.8-27b-vllm",
+   "inkling-2-mini-strata",
+   "28",
+   "11",
+   0.011948
+  ],
+  [
+   "deepseek-v4.1-flash-strata",
+   "inkling-2-mini-strata",
+   "25",
+   "11",
+   0.0067139
+  ]
+ ],
+ "groups_at_45": {
+  "qwen3.8-27b-vllm": "A",
+  "qwen3.8-flash-next-strata": "A B",
+  "qwen3.8-27b-sglang": "A B",
+  "deepseek-v4.1-flash-strata": "A B",
+  "deepseek-v4.1-flash-maya": "A B",
+  "kolibri-1.1-llamacpp": "A B C",
+  "qwen4-35b-strata": "A B",
+  "hy4-flash-maya": "A B C",
+  "hy4-flash-strata": "A B C",
+  "glm-5.3-flash-maya": "B C",
+  "inkling-2-mini-strata": "C"
+ },
+ "separated_pairs_at_45": [
+  [
+   "qwen3.8-27b-vllm",
+   "glm-5.3-flash-maya",
+   "39",
+   "24",
+   0.013733
+  ],
+  [
+   "qwen3.8-27b-vllm",
+   "inkling-2-mini-strata",
+   "39",
+   "16",
+   0.00082277
+  ],
+  [
+   "qwen3.8-flash-next-strata",
+   "inkling-2-mini-strata",
+   "38",
+   "16",
+   0.0014543
+  ],
+  [
+   "qwen3.8-27b-sglang",
+   "inkling-2-mini-strata",
+   "37",
+   "16",
+   0.0025601
+  ],
+  [
+   "deepseek-v4.1-flash-strata",
+   "inkling-2-mini-strata",
+   "36",
+   "16",
+   0.0001049
+  ],
+  [
+   "deepseek-v4.1-flash-maya",
+   "inkling-2-mini-strata",
+   "33",
+   "16",
+   0.011284
+  ],
+  [
+   "qwen4-35b-strata",
+   "inkling-2-mini-strata",
+   "32",
+   "16",
+   0.01972
+  ]
+ ],
+ "groups_at_75": {
+  "qwen3.8-27b-sglang": "A",
+  "qwen3.8-27b-vllm": "A",
+  "qwen3.8-flash-next-strata": "A B",
+  "deepseek-v4.1-flash-strata": "A",
+  "deepseek-v4.1-flash-maya": "A B",
+  "kolibri-1.1-llamacpp": "A B",
+  "hy4-flash-maya": "A B",
+  "hy4-flash-strata": "A B",
+  "qwen4-35b-strata": "A B",
+  "glm-5.3-flash-maya": "B C",
+  "inkling-2-mini-strata": "C"
+ },
+ "separated_pairs_at_75": [
+  [
+   "qwen3.8-27b-sglang",
+   "glm-5.3-flash-maya",
+   "62",
+   "44",
+   0.041051
+  ],
+  [
+   "qwen3.8-27b-sglang",
+   "inkling-2-mini-strata",
+   "62",
+   "27",
+   4.0968e-06
+  ],
+  [
+   "qwen3.8-27b-vllm",
+   "glm-5.3-flash-maya",
+   "62",
+   "44",
+   0.041051
+  ],
+  [
+   "qwen3.8-27b-vllm",
+   "inkling-2-mini-strata",
+   "62",
+   "27",
+   1.6784e-06
+  ],
+  [
+   "qwen3.8-flash-next-strata",
+   "inkling-2-mini-strata",
+   "62",
+   "27",
+   1.6784e-06
+  ],
+  [
+   "deepseek-v4.1-flash-strata",
+   "glm-5.3-flash-maya",
+   "60",
+   "44",
+   0.039351
+  ],
+  [
+   "deepseek-v4.1-flash-strata",
+   "inkling-2-mini-strata",
+   "60",
+   "27",
+   5.6345e-07
+  ],
+  [
+   "deepseek-v4.1-flash-maya",
+   "inkling-2-mini-strata",
+   "58",
+   "27",
+   1.7101e-05
+  ],
+  [
+   "kolibri-1.1-llamacpp",
+   "inkling-2-mini-strata",
+   "56",
+   "27",
+   0.00072258
+  ],
+  [
+   "hy4-flash-maya",
+   "inkling-2-mini-strata",
+   "54",
+   "27",
+   0.00068636
+  ],
+  [
+   "hy4-flash-strata",
+   "inkling-2-mini-strata",
+   "54",
+   "27",
+   0.00037138
+  ],
+  [
+   "qwen4-35b-strata",
+   "inkling-2-mini-strata",
+   "53",
+   "27",
+   0.00063276
+  ]
+ ]
+}

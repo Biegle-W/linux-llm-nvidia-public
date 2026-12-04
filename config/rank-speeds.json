@@ -1,5 +1,104 @@
-{"note": "NVIDIA speed file for the shared rank tier (benchmarks/shared/rank). It only sets the relative cost of items: the runner rescales every estimate to the observed pace from the first item. Rates from each route's short DSH check; overhead and verbosity are neutral defaults. Class follows the tool-use groups (experts in RAM = large).",
+{
+ "note": "NVIDIA speed file for the shared rank tier (benchmarks/shared/rank). It only sets the relative cost of items: the runner rescales every estimate to the observed pace from the first item. Rates from each route's short DSH check; overhead and verbosity are neutral defaults. Class follows the tool-use groups (experts in RAM = large).",
  "routes": {
-  "qwen4-35b-strata": {"class": "large", "budget_min": 30, "decode_tok_s": 139.5, "prefill_tok_s": 2509, "overhead_s": 0.2, "verbosity": 1.0,
-   "source": "docs/evidence/QWEN4-35B-A3B-STRATA-ENTRY-20261204.md, router validation (2026-12-04)"}
- }}
+  "qwen4-35b-strata": {
+   "class": "large",
+   "budget_min": 30,
+   "decode_tok_s": 139.5,
+   "prefill_tok_s": 2509,
+   "overhead_s": 0.2,
+   "verbosity": 1.0,
+   "source": "docs/evidence/QWEN4-35B-A3B-STRATA-ENTRY-20261204.md, router validation (2026-12-04)"
+  },
+  "qwen3.8-27b-vllm": {
+   "class": "small",
+   "budget_min": 15,
+   "decode_tok_s": 62.8,
+   "prefill_tok_s": 2095,
+   "overhead_s": 0.2,
+   "verbosity": 1.0,
+   "source": "qwen27b-hyperqwen daily smoke 2026-12-04 (DSH tool-benchmark, router)"
+  },
+  "qwen3.8-27b-sglang": {
+   "class": "small",
+   "budget_min": 15,
+   "decode_tok_s": 60.2,
+   "prefill_tok_s": 2217,
+   "overhead_s": 0.2,
+   "verbosity": 1.0,
+   "source": "qwen27b-sglang daily smoke 2026-11-05 (DSH tool-benchmark, router)"
+  },
+  "qwen3.8-flash-next-strata": {
+   "class": "small",
+   "budget_min": 15,
+   "decode_tok_s": 57.1,
+   "prefill_tok_s": 1169,
+   "overhead_s": 0.2,
+   "verbosity": 1.0,
+   "source": "flash-next-strata daily smoke 2026-12-04 (DSH tool-benchmark, router)"
+  },
+  "inkling-2-mini-strata": {
+   "class": "small",
+   "budget_min": 15,
+   "decode_tok_s": 65.6,
+   "prefill_tok_s": 2130,
+   "overhead_s": 0.2,
+   "verbosity": 1.0,
+   "source": "inkling-strata daily smoke 2026-12-04 (DSH tool-benchmark, router)"
+  },
+  "kolibri-1.1-llamacpp": {
+   "class": "small",
+   "budget_min": 15,
+   "decode_tok_s": 36.4,
+   "prefill_tok_s": 527,
+   "overhead_s": 0.2,
+   "verbosity": 1.0,
+   "source": "docs/evidence/KOLIBRI-1.1-ROUTER-ENTRY-20261124.md, short DSH check (mean of two runs) (DSH tool-benchmark, router)"
+  },
+  "glm-5.3-flash-maya": {
+   "class": "large",
+   "budget_min": 30,
+   "decode_tok_s": 14.1,
+   "prefill_tok_s": 536,
+   "overhead_s": 0.2,
+   "verbosity": 1.0,
+   "source": "glm-maya daily smoke 2026-12-04 (DSH tool-benchmark, router)"
+  },
+  "deepseek-v4.1-flash-maya": {
+   "class": "large",
+   "budget_min": 30,
+   "decode_tok_s": 8.5,
+   "prefill_tok_s": 188,
+   "overhead_s": 0.2,
+   "verbosity": 1.0,
+   "source": "deepseek-maya daily smoke 2026-12-04 (DSH tool-benchmark, router)"
+  },
+  "deepseek-v4.1-flash-strata": {
+   "class": "large",
+   "budget_min": 30,
+   "decode_tok_s": 12.3,
+   "prefill_tok_s": 28.1,
+   "overhead_s": 0.2,
+   "verbosity": 1.0,
+   "source": "deepseek-unsloth-strata daily smoke 2026-12-04 (DSH tool-benchmark, router)"
+  },
+  "hy4-flash-strata": {
+   "class": "large",
+   "budget_min": 30,
+   "decode_tok_s": 26.0,
+   "prefill_tok_s": 212,
+   "overhead_s": 0.2,
+   "verbosity": 1.0,
+   "source": "hy4-flash-strata daily smoke 2026-12-04 (DSH tool-benchmark, router)"
+  },
+  "hy4-flash-maya": {
+   "class": "large",
+   "budget_min": 30,
+   "decode_tok_s": 16.0,
+   "prefill_tok_s": 138,
+   "overhead_s": 0.2,
+   "verbosity": 1.0,
+   "source": "hy4-flash-maya daily smoke 2026-12-04 (DSH tool-benchmark, router)"
+  }
+ }
+}
