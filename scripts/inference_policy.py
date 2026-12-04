@@ -7,7 +7,7 @@ NATIVE_SOURCES = {'Strata': 'runtimes/strata-terminal/terminal/current/serve/ser
                   'Maya': 'runtimes/project-maya/serve/server.py'}
 # Entries served by their own pinned control instead of the installed one.
 PROFILE_NATIVE_SOURCES = {'deepseek-unsloth-strata': 'runtimes/strata-unsloth-029/source/serve/server.py',
-                          'qwen4-35b-strata': 'runtimes/strata-qwen4-pr7774-ac85058/terminal/serve/server.py'}
+                          'qwen4-35b-strata': 'runtimes/strata-manual/0.2.27-qwen4-20261204/terminal/serve/server.py'}
 
 
 def load_policy(root=ROOT):

@@ -1,4 +1,4 @@
-"""Exercise the Qwen4-35B-A3B Strata PR #7774 launch with small fixture files and no GPU."""
+"""Exercise the Qwen4-35B-A3B Strata v0.2.27 launch with small fixture files and no GPU."""
 from contextlib import ExitStack
 from copy import deepcopy
 import hashlib
@@ -66,7 +66,7 @@ class Qwen4StrataRuntime(unittest.TestCase):
             with self.subTest(change=change):
                 pins, profile = deepcopy(self.pins), deepcopy(self.profile)
                 if change == 'engine':
-                    pins['engine_files_sha256']['build-q4lite-sm86/strata'] = '0' * 64
+                    pins['engine_files_sha256']['packages/q4lite/strata'] = '0' * 64
                 elif change == 'size':
                     pins['files'][0]['bytes'] = 6
                 elif change == 'settings':
@@ -80,10 +80,10 @@ class Qwen4StrataRuntime(unittest.TestCase):
                     prepare_config(profile, self.root)
         self.save()
 
-    def test_launch_command_uses_the_pr_control(self):
+    def test_launch_command_uses_the_release_control(self):
         command, cwd, environment = launch_command(self.profile, '/fixture.json', self.root)
         engine = self.root / self.pins['engine_directory']
-        self.assertEqual(command, [str(engine / '.venv/bin/python'), '-W', 'ignore', str(engine / 'terminal/strata.py'),
+        self.assertEqual(command, [str(engine / 'terminal/python/bin/python3'), '-W', 'ignore', str(engine / 'terminal/strata.py'),
                                    'serve', '--profile', '/fixture.json', '--offline'])
         self.assertEqual(cwd, str(engine / 'terminal'))
         self.assertTrue(environment['XDG_STATE_HOME'].startswith(str(self.root / 'data/strata-qwen4')))
@@ -132,7 +132,7 @@ class Qwen4StrataRuntime(unittest.TestCase):
                 launcher.main()
         self.assertEqual(result.exception.code, 0)
         engine = self.root / self.pins['engine_directory']
-        popen.assert_called_once_with([str(engine / '.venv/bin/python'), '-W', 'ignore', str(engine / 'terminal/strata.py'),
+        popen.assert_called_once_with([str(engine / 'terminal/python/bin/python3'), '-W', 'ignore', str(engine / 'terminal/strata.py'),
                                        'serve', '--profile', str(target), '--offline'],
                                       start_new_session=True, cwd=str(engine / 'terminal'))
         config = json.loads(target.read_text())

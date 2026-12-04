@@ -50,7 +50,7 @@
   ],
   "pinned_profiles": [
     {"profile": "kolibri-llamacpp", "reason": "llama.cpp PR 32891 build; update by hand when the PR merges or its head changes"},
-    {"profile": "qwen4-35b-strata", "reason": "Strata PR 7774 build ac85058 (engine 0.1.73, PR control); not in the signed releases yet. Update by hand when the PR merges or its head changes (config/qwen4-35b-strata-runtime.json)"}
+    {"profile": "qwen4-35b-strata", "reason": "Strata v0.2.27 release (tag 117c554a): signed q4_lite CUDA 13 shape engine 0.1.74 and control 0.1.74.4 in runtimes/strata-manual/0.2.27-qwen4-20261204, moved from PR 7774 build ac85058 on the owner's word on 2026-12-04. Move it by hand, only on the owner's word (config/qwen4-35b-strata-runtime.json)"}
   ],
   "validation": "paired-short-actual-DSH-v1",
   "publication_files": {

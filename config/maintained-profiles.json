@@ -2747,7 +2747,7 @@
     },
     {
       "id": "qwen4-35b-strata",
-      "display_name": "Qwen4-35B-A3B / UD-IQ4_XS (Unsloth) / Strata PR 7774",
+      "display_name": "Qwen4-35B-A3B / UD-IQ4_XS (Unsloth) / Strata 0.2.27",
       "model": "Qwen4-35B-A3B",
       "input_modalities": [
         "text"
@@ -2809,7 +2809,7 @@
         }
       },
       "selected_settings_note": "Both cards with automatic layer split (trial: 3080 layers 0-16, 3080 Ti layers 17-39 and head), MTP drafter on the 3080 Ti, about 7,480 of 10,240 experts resident in VRAM (99.2% of routed mass), the rest read from RAM. GPU free-memory floor 256 MiB.",
-      "pinned_engine": "Strata PR 7774 build ac85058 (0.1.73); not part of the signed Strata updates",
+      "pinned_engine": "Strata v0.2.27 release (q4_lite shape engine 0.1.74, control 0.1.74.4; tag 117c554a); pinned, not part of the automatic Strata updates",
       "current_configuration_benchmark": {
         "date": "2026-12-04",
         "scope": "Trial outside the router, MTP spec 2 arm; medians of 3 runs, server warm, fresh prompts",

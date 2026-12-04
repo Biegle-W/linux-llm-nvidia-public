@@ -15,7 +15,7 @@ This file supplies the NVIDIA tables on the biegle.ca test-results page. Models 
 | deepseek-maya | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S (Unsloth Dynamic3.1) | Maya | 1.1.94 | 32768 | 232.97960842 | NVMe + SATA | streamed from SSD |
 | deepseek-unsloth-strata | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S (Unsloth Dynamic3.1) | Strata | 0.2.13 (DSV4.1 0.1.59, control 0.1.73) | 32768 | 232.97960842 | NVMe + SATA | streamed from SSD |
 | inkling-strata | Inkling 2 Mini 26B | SQ-10 | Strata | 0.2.25 (control 0.1.73, Inkling 0.1.73) | 131072 | 10.4715264 | NVMe | VRAM only |
-| qwen4-35b-strata | Qwen4-35B-A3B | UD-IQ4_XS (Unsloth) | Strata | PR 7774 build (ac85058, engine 0.1.73), pinned | 131072 | 32.036540704 | NVMe | partly in system memory |
+| qwen4-35b-strata | Qwen4-35B-A3B | UD-IQ4_XS (Unsloth) | Strata | 0.2.27 release (q4_lite engine 0.1.74, control 0.1.74.4), pinned | 131072 | 32.036540704 | NVMe | partly in system memory |
 | kolibri-llamacpp | Kolibri 1.1 | Q5_K_M | llama.cpp | PR 32891 build (5f4d2228), pinned | 131072 | 53.394217408 | SATA | partly in system memory |
 | hy4-flash-strata | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | 0.2.25 (control 0.1.73, Hy4 0.1.67) | 131072 | 158.096740352 | NVMe | partly in system memory |
 | hy4-flash-maya | Tencent Hy4-Flash 220B-A12B | Maya-L | Maya | 1.1.94 | 131072 | 152.87284608 | SATA | streamed from SSD |
@@ -39,7 +39,7 @@ One short DSH web-client tool call on a roughly 5.6K–7K-token prompt, followed
 | deepseek-maya | 187.8 | 31.74 | 8.5 | not recorded | 2026-12-04 | 1.1.94 | docs/evidence/ENGINE-UPDATES-20261204-DAILY.md (cacbe736262f) | Single run. |
 | deepseek-unsloth-strata | 28.1 | 6.02 | 12.3 | not recorded | 2026-12-04 | 0.2.13 (DSV4.1 0.1.59, control 0.1.73) | docs/evidence/ENGINE-UPDATES-20261204-DAILY.md (781d7d55abe3) | Prompt reuse. |
 | inkling-strata | 2130.5 | 3.34 | 65.6 | not recorded | 2026-12-04 | 0.2.25 (control 0.1.73, Inkling 0.1.73) | docs/evidence/ENGINE-UPDATES-20261204-DAILY.md (781d7d55abe3) | Single run on Inkling 5fc48465d8f7. |
-| qwen4-35b-strata | 2509.2 | 2.40 | 139.5 | 5724 | 2026-12-04 | PR 7774 build (ac85058, engine 0.1.73) | docs/evidence/QWEN4-35B-A3B-STRATA-ENTRY-20261204.md | Single run; MTP spec 2, 22 of 24 drafts accepted. |
+| qwen4-35b-strata | 2733.5 | 2.17 | 153.0 | 5721 | 2026-12-04 | 0.2.27 release (q4_lite engine 0.1.74) | docs/evidence/QWEN4-STRATA-0227-20261204.md | Single run; MTP spec 2, 22 of 23 drafts accepted. |
 | kolibri-llamacpp | 541.9 | 10.82 | 36.2 | 5707 | 2026-11-24 | PR 32891 build (5f4d2228) | docs/evidence/KOLIBRI-1.1-ROUTER-ENTRY-20261124.md | First of two passing checks. The web-client prompt runs in five batches at checkpoint boundaries; a plain 6.1K-token prompt reads at 1,316 tok/s. |
 | hy4-flash-strata | 212.3 | 26.57 | 26.0 | not recorded | 2026-12-04 | 0.2.25 (control 0.1.73, Hy4 0.1.67) | docs/evidence/ENGINE-UPDATES-20261204-DAILY.md (781d7d55abe3) | Single run on Hy4 4da72cca05cc. |
 | hy4-flash-maya | 138.2 | 40.56 | 16.0 | not recorded | 2026-12-04 | 1.1.94 | docs/evidence/ENGINE-UPDATES-20261204-DAILY.md (cacbe736262f) | Single run; the prompt-route timing was already settled after the swap (191.2 s first token on the measuring start before it). |

@@ -1,4 +1,4 @@
-"""Build and check the Qwen4-35B-A3B launch on the Strata PR #7774 build before the router starts it.
+"""Build and check the Qwen4-35B-A3B launch on the Strata v0.2.27 release (q4_lite shape engine 0.1.74, control 0.1.74.4) before the router starts it.
 
 The configuration is generated from the registry and config/qwen4-35b-strata-runtime.json (no private preset).
 It matches the trial's MTP spec 2 arm (docs/evidence/QWEN4-35B-A3B-STRATA-ENTRY-20261204.md) except for the
@@ -14,8 +14,10 @@ PROFILE = 'qwen4-35b-strata'
 MANIFEST = 'config/qwen4-35b-strata-runtime.json'
 MODEL = 'qwen4-35b-a3b-ud-iq4_xs'
 SELECTOR = {'kind': 'strata-generated-config', 'name': MODEL}
-COMMIT = 'ac85058cad203cbd5aa2ea726fe2156a162eb0ef'
-ENGINE_FILES = {'build-q4lite-sm86/strata', 'terminal/strata.py', 'terminal/serve/server.py'}
+COMMIT = '117c554a849ee34b46be7055de552d32fb1aa2b1'
+EXE = 'packages/q4lite/strata'
+PYTHON = 'terminal/python/bin/python3'
+ENGINE_FILES = {EXE, 'terminal/strata.py', 'terminal/serve/server.py'}
 LIBRARY_FILES = {'libcudart.so.13', 'libcublas.so.13', 'libcublasLt.so.13'}
 TOKENIZER_FILES = {'chat_template.jinja', 'merges.txt', 'tokenizer.json', 'token_type.json', 'vocab.json'}
 SOURCE_SHARD = 'UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf'
@@ -24,7 +26,7 @@ ENVIRONMENT = {'CUDA_DEVICE_ORDER': 'PCI_BUS_ID', 'STRATA_NO_ARENA_THP': '1', 'S
 SETTINGS = {'context': 131072, 'gpu': [0, 1], 'layer_split': 'auto', 'parallel': 1, 'drafting': 'mtp',
             'spec': 2, 'kv': 'int8', 'expert_cache': 'auto', 'prefill': 4096, 'vram_reserve_mib': 512,
             'thinking': 'hidden', 'environment': ENVIRONMENT}
-NATIVE_SOURCE = 'runtimes/strata-qwen4-pr7774-ac85058/terminal/serve/server.py'
+NATIVE_SOURCE = 'runtimes/strata-manual/0.2.27-qwen4-20261204/terminal/serve/server.py'
 
 
 def verify_hashes(folder, hashes, required):
@@ -61,7 +63,7 @@ def prepare_config(profile, root=ROOT):
     if profile['selected_settings'] != SETTINGS:
         raise ValueError('Qwen4 registry settings differ from the trial')
     return dict(
-        engine='strata', exe=str(engine / 'build-q4lite-sm86/strata'), cwd=str(weights),
+        engine='strata', exe=str(engine / EXE), cwd=str(weights),
         args=['--pack', str(weights / 'pack-trunk40'), '--native', str(weights / TRUNK),
               '--native-dense-gguf', str(weights / TRUNK), '--ple-gguf', str(weights / SOURCE_SHARD),
               '--expert-profile', str(weights / 'expert-profile.bin'), '--expert-cache', 'auto',
@@ -72,13 +74,13 @@ def prepare_config(profile, root=ROOT):
 
 
 def launch_command(profile, target, root=ROOT):
-    """The PR's own control, run as in the trial: (command, working directory, extra environment)."""
+    """The release control with its bundled Python: (command, working directory, extra environment)."""
     root = Path(root).resolve()
     pins = json.loads((root / MANIFEST).read_text())
     engine = root / pins['engine_directory']
     isolated = root / 'data/strata-qwen4'
     environment = dict(XDG_STATE_HOME=str(isolated / 'state'), XDG_CONFIG_HOME=str(isolated / 'config'),
                        XDG_CACHE_HOME=str(isolated / 'cache'), HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1')
-    command = [str(engine / '.venv/bin/python'), '-W', 'ignore', str(engine / 'terminal/strata.py'),
+    command = [str(engine / PYTHON), '-W', 'ignore', str(engine / 'terminal/strata.py'),
                'serve', '--profile', str(target), '--offline']
     return command, str(engine / 'terminal'), environment

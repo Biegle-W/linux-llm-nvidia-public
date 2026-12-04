@@ -1,0 +1,31 @@
+{
+ "model": "qwen4-35b-strata",
+ "engine": "Strata v0.2.27 release: q4_lite shape engine 0.1.74 (cuda13, signed), control 0.1.74.4",
+ "measurement": "strict DSH tool-call check (daily_engine_update.py --smoke-current), first generation",
+ "loading_excluded": true,
+ "prompt_tokens": 5721,
+ "output_tokens": 38,
+ "native_timings": {
+  "cache_n": 0,
+  "prompt_n": 5721,
+  "prompt_ms": 2092.9,
+  "prompt_per_token_ms": 0.366,
+  "prompt_per_second": 2733.5,
+  "predicted_n": 38,
+  "predicted_ms": 248.4,
+  "predicted_per_token_ms": 6.537,
+  "predicted_per_second": 153.0,
+  "draft_n": 23,
+  "draft_n_accepted": 22
+ },
+ "prefill_tps": 2733.5,
+ "ttft_s": 2.1704334739915794,
+ "decode_tps": 153.0,
+ "before": {
+  "engine": "Strata PR 7774 build ac85058 (0.1.73)",
+  "prefill_tps": 2509.2,
+  "ttft_s": 2.4022675560008793,
+  "decode_tps": 139.5,
+  "source": "docs/evidence/validation-results/20261204-qwen4-35b-strata.json"
+ }
+}

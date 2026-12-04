@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Qwen4-35B-A3B moved to the Strata 0.2.27 release (December 4, 2026)
+
+Owner: "yes, update both". `qwen4-35b-strata` now runs the signed q4_lite CUDA 13 shape engine 0.1.74 and release control 0.1.74.4 from `runtimes/strata-manual/0.2.27-qwen4-20261204`, with the same weights, flags and MTP drafter. Strict DSH check passed; prompt read 2,734 tok/s (2,509), first token 2.17 s (2.40), decode 153.0 tok/s (139.5). Still pinned; the PR build stays for rollback. [Evidence](evidence/QWEN4-STRATA-0227-20261204.md)
+
 ## Qwen4-35B-A3B on the Strata PR #7774 build added (December 4, 2026)
 
 At the owner's request the morning's trial setup became the router entry `qwen4-35b-strata`: Unsloth UD-IQ4_XS with the MTP drafter, served by the Strata pull request 7774 build (`ac85058`, engine 0.1.73, CUDA 13 sm_86, `q4_lite` geometry) and its own control with the managed idle adapter, both cards with automatic layer split, MTP spec 2, int8 K/V, 131,072 context, weights on NVMe (56.79 GB). Every weight, converted file, engine file and tokenizer file is pinned in `config/qwen4-35b-strata-runtime.json`; the entry is pinned outside the signed Strata updates. It is an NVIDIA-only extra route in `benchmarks/shared/models.json`. Router validation: 2,509 tok/s prompt reading on 5,724 tokens, first token 2.40 s, 139.5 tok/s generation, tool call and follow-up, owned unload. [Evidence](evidence/QWEN4-35B-A3B-STRATA-ENTRY-20261204.md)
