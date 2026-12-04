@@ -28,17 +28,18 @@ Weights, drives and sizes per entry are in [docs/CURRENT-STATE.md](docs/CURRENT-
 
 ## Test results
 
-**Quality ranking: short tool-use test** (owner's choice, November 24; every enabled route rerun live November 24-25). 49 tool-calling items for every model: 40 single-turn (parallel calls, cases where no tool fits, plain calls) and 9 multi-turn episodes; score = 50 × (single-turn accuracy + episode pass rate). One run is accurate to about ±17 points; read the order as a rough guide. [Rerun results](docs/evidence/SHORT-TEST-RERUN-20261124.md) · [How it works](docs/QUALITY-FAST-TEST-PLAN.md) · [table the website reads](docs/WEBSITE-SUMMARY.md)
+**Quality ranking: short tool-use test** (owner's choice, November 24; every enabled route rerun live November 24-25; `qwen4-35b-strata` added December 4 at the owner's request, [results](docs/evidence/QWEN4-QUALITY-20261204.md)). 49 tool-calling items for every model: 40 single-turn (parallel calls, cases where no tool fits, plain calls) and 9 multi-turn episodes; score = 50 × (single-turn accuracy + episode pass rate). One run is accurate to about ±17 points; read the order as a rough guide. [Rerun results](docs/evidence/SHORT-TEST-RERUN-20261124.md) · [How it works](docs/QUALITY-FAST-TEST-PLAN.md) · [table the website reads](docs/WEBSITE-SUMMARY.md)
 
 | Rank | Model | Best route | Score (95% interval) | Single turn | Episodes | Other engines |
 |---:|---|---|---:|---:|---:|---|
 | 1 | DeepSeek-V4.1-Flash-1017 UD-IQ1_S | `deepseek-maya` | 70.3 (53.1–87.4) | 34/40 | 5/9 | Strata 67.8 (50.4–85.2) |
 | 2 | Qwen3.8-27B AutoRound INT4 | `qwen27b-sglang` | 67.2 (50.3–84.1) | 36/40 | 4/9 | HyperQwen-vLLM 66.0 (49.0–83.0) |
 | 3 | Tencent Hy4-Flash 220B-A12B SQ-96 | `hy4-flash-strata` | 58.5 (40.8–76.1) | 29/40 | 4/9 | Maya (Maya-L weights) 48.1 (36.4–59.7) |
-| 4 | GLM-5.3-Flash Maya-S24 | `glm-maya` | 49.3 (37.8–60.8) | 35/40 | 1/9 | none |
-| 5 | Inkling 2 Mini 26B SQ-10 | `inkling-strata` | 47.5 (44.1–50.9) | 38/40 | 0/9 | retired llama.cpp UD-Q4_K_M 40.0 (2026-11-22, cut, 1 of 9 episodes reached) |
-| 6 | Kolibri 1.1 Q5_K_M | `kolibri-llamacpp` | 41.8 (29.4–54.2) | 29/40 | 1/9 | thinking at medium (not as served) 60.0 (2026-11-24, 3 of 5 scored episodes) |
-| 7 | Qwen3.8-Flash-Next IQ3_XXS | `flash-next-strata` | 40.6 (28.1–53.0) | 28/40 | 1/9 | retired UD-IQ4_XS-v31 47.4 (stored answers of 2026-11-10) |
+| 4 | Qwen4-35B-A3B UD-IQ4_XS | `qwen4-35b-strata` | 56.2 (38.6–73.8) | 29/40 | 4/9 | none |
+| 5 | GLM-5.3-Flash Maya-S24 | `glm-maya` | 49.3 (37.8–60.8) | 35/40 | 1/9 | none |
+| 6 | Inkling 2 Mini 26B SQ-10 | `inkling-strata` | 47.5 (44.1–50.9) | 38/40 | 0/9 | retired llama.cpp UD-Q4_K_M 40.0 (2026-11-22, cut, 1 of 9 episodes reached) |
+| 7 | Kolibri 1.1 Q5_K_M | `kolibri-llamacpp` | 41.8 (29.4–54.2) | 29/40 | 1/9 | thinking at medium (not as served) 60.0 (2026-11-24, 3 of 5 scored episodes) |
+| 8 | Qwen3.8-Flash-Next IQ3_XXS | `flash-next-strata` | 40.6 (28.1–53.0) | 28/40 | 1/9 | retired UD-IQ4_XS-v31 47.4 (stored answers of 2026-11-10) |
 
 **Mix quality test, not the ranking** (November 26; all ten routes live). 36 items for every model across knowledge, maths, code, following instructions, reasoning and tool calls, in 15 minutes for smaller models and 30 for larger. Every route finished inside its limit and scored 85.6-97.2 (Flash-Next 97.2, Hy4 on Strata 94.8, DeepSeek on Strata and Hy4 on Maya 94.4, DeepSeek on Maya 91.7, Inkling 89.7, Qwen 27B on SGLang 88.3, Kolibri 86.1, GLM 86.0, Qwen 27B on HyperQwen 85.6), but no pair is separated: 24 of the 36 items were right on every route, so the form is too easy to rank these models. [Results](docs/evidence/MIX-TEST-LIVE-20261126.md) · [How it works](docs/QUALITY-MIX-TEST-PLAN.md)
 

@@ -24,17 +24,18 @@ Last long-prompt speeds for `flash-next-strata` (Nov 7 on Strata 0.2.11, no cach
 
 ## Quality ranking: short tool-use test
 
-Owner's decision, November 24: models are ranked by the short tool-use test, scored on the same 49 items for every model (40 single-turn, 9 multi-turn episodes). Every enabled route was rerun live through the router on November 24-25 at the owner's request. One run is within about ±17 points. [Rerun results](evidence/SHORT-TEST-RERUN-20261124.md) · [QUALITY-FAST-TEST-PLAN.md](QUALITY-FAST-TEST-PLAN.md) · [WEBSITE-SUMMARY.md](WEBSITE-SUMMARY.md)
+Owner's decision, November 24: models are ranked by the short tool-use test, scored on the same 49 items for every model (40 single-turn, 9 multi-turn episodes). Every enabled route was rerun live through the router on November 24-25 at the owner's request; `qwen4-35b-strata` ran on December 4 at the owner's request ([results](evidence/QWEN4-QUALITY-20261204.md)). One run is within about ±17 points. [Rerun results](evidence/SHORT-TEST-RERUN-20261124.md) · [QUALITY-FAST-TEST-PLAN.md](QUALITY-FAST-TEST-PLAN.md) · [WEBSITE-SUMMARY.md](WEBSITE-SUMMARY.md)
 
 | Rank | Model | Best route | Score (95% interval) | Other engines |
 |---:|---|---|---:|---|
 | 1 | DeepSeek-V4.1-Flash-1017 UD-IQ1_S | `deepseek-maya` | 70.3 (53.1–87.4) | Strata 67.8 (50.4–85.2) |
 | 2 | Qwen3.8-27B AutoRound INT4 | `qwen27b-sglang` | 67.2 (50.3–84.1) | HyperQwen-vLLM 66.0 (49.0–83.0) |
 | 3 | Tencent Hy4-Flash 220B-A12B SQ-96 | `hy4-flash-strata` | 58.5 (40.8–76.1) | Maya (Maya-L weights) 48.1 (36.4–59.7) |
-| 4 | GLM-5.3-Flash Maya-S24 | `glm-maya` | 49.3 (37.8–60.8) | none |
-| 5 | Inkling 2 Mini 26B SQ-10 | `inkling-strata` | 47.5 (44.1–50.9) | retired llama.cpp UD-Q4_K_M 40.0 (2026-11-22, cut, 1 of 9 episodes reached) |
-| 6 | Kolibri 1.1 Q5_K_M | `kolibri-llamacpp` | 41.8 (29.4–54.2) | thinking at medium (not as served) 60.0 (2026-11-24, 3 of 5 scored episodes) |
-| 7 | Qwen3.8-Flash-Next IQ3_XXS | `flash-next-strata` | 40.6 (28.1–53.0) | retired UD-IQ4_XS-v31 47.4 (stored answers of 2026-11-10) |
+| 4 | Qwen4-35B-A3B UD-IQ4_XS | `qwen4-35b-strata` | 56.2 (38.6–73.8) | none |
+| 5 | GLM-5.3-Flash Maya-S24 | `glm-maya` | 49.3 (37.8–60.8) | none |
+| 6 | Inkling 2 Mini 26B SQ-10 | `inkling-strata` | 47.5 (44.1–50.9) | retired llama.cpp UD-Q4_K_M 40.0 (2026-11-22, cut, 1 of 9 episodes reached) |
+| 7 | Kolibri 1.1 Q5_K_M | `kolibri-llamacpp` | 41.8 (29.4–54.2) | thinking at medium (not as served) 60.0 (2026-11-24, 3 of 5 scored episodes) |
+| 8 | Qwen3.8-Flash-Next IQ3_XXS | `flash-next-strata` | 40.6 (28.1–53.0) | retired UD-IQ4_XS-v31 47.4 (stored answers of 2026-11-10) |
 
 ## Archived: 390-item test (November 10–18, not the ranking)
 
@@ -65,6 +66,7 @@ Owner's decision, November 24: models are ranked by the short tool-use test, sco
 - **Nov 26:** The new mix quality test (36 items: knowledge, maths, code, following instructions, reasoning, tool calls; 15-minute limit for smaller models, 30 for larger) ran live on all ten routes. Every route finished inside its limit (longest `hy4-flash-maya`, 18 of 30 minutes) and scored all items, but the form is too easy to rank these models: scores 85.6-97.2, no pair separated, 24 of 36 items right on every route. The ranking stays on the short tool-use test. [QUALITY-MIX-TEST-PLAN.md](QUALITY-MIX-TEST-PLAN.md) · [results](evidence/MIX-TEST-LIVE-20261126.md)
 - **Nov 26:** Strata 0.2.22 and Maya 1.1.81 installed by hand after the owner rebooted into kernel 7.0.0-44 (an unattended Ubuntu update had left the GPU unlock check pending). Control 0.1.69 and `strata-inkling` 0.1.69 promoted at the same speed; `flash-next-strata` stays on Qwen engine 0.1.65 because 0.1.69 generates 13-17% slower on two runs. All three Maya entries pass; `hy4-flash-maya` generated 13.4 against 16.1 tok/s on one run (warning, just below its earlier low of 13.5). [Strata](evidence/ENGINE-UPDATES-20261126-STRATA-0222.md) · [Maya](evidence/ENGINE-UPDATES-20261126-MAYA-1181.md)
 - **Nov 25:** Retired weights deleted at the owner's request: the `flash-next-iq4xs-strata` UD-IQ4_XS checkpoint and pack (95.2 GB, NVMe) and the `inkling-llamacpp` GGUF and projector (17.25 GB, SATA). NVMe now has 205 GB free, SATA 554 GB. No enabled route changed. [STORAGE-POLICY.md](STORAGE-POLICY.md)
+- **Dec 4:** Quality test for `qwen4-35b-strata` (owner: "run quality test for qwen 4 on both server, and add it to ranking"): short tool-use test 56.2 (29/40 single turn, 4/9 episodes, all 49 scored; 6/15 on the larger tier), fourth of eight models; gBench template and tool cases 6/6. [QWEN4-QUALITY-20261204.md](evidence/QWEN4-QUALITY-20261204.md)
 - **Nov 25:** Short tool-use test rerun on all ten enabled routes through the router (owner's request), all 49 items scored for each. New order by best route per model: deepseek-maya 70.3, qwen27b-sglang 67.2, hy4-flash-strata 58.5, glm-maya 49.3, inkling-strata 47.5, kolibri-llamacpp 41.8, flash-next-strata 40.6. Largest moves: GLM 60.4 to 49.3 and Inkling 59.3 to 47.5 (fewer episodes passed); DeepSeek on Maya now leads at 70.3. [SHORT-TEST-RERUN-20261124.md](evidence/SHORT-TEST-RERUN-20261124.md)
 - **Nov 24:** The short tool-use test is now the quality ranking (owner's decision); the 390-item test is archived. Every model is scored on the same 49 items, so `hy4-flash-maya` now shows 45.6 (it showed 43.3 on the 55-item larger-model scale). [WEBSITE-SUMMARY.md](WEBSITE-SUMMARY.md)
 - **Nov 24:** `kolibri-llamacpp` added at the owner's request: Kolibri 1.1 Q5_K_M on the llama.cpp pull-request build from the trial, same settings, engine pinned until the merge. Router checks pass: tool call and follow-up, gBench 6/6, owned unload. The web-client prompt reads at about 520 tok/s because llama-server splits it at checkpoint boundaries (plain prompts 1,316 tok/s); generation 43 tok/s on longer answers. [KOLIBRI-1.1-ROUTER-ENTRY-20261124.md](evidence/KOLIBRI-1.1-ROUTER-ENTRY-20261124.md)
