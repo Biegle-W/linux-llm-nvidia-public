@@ -16,7 +16,7 @@ Owner, November 26: both servers run the same models and benchmarks. The frozen 
 
 ## When it runs
 
-Owner's rule, November 22: the test is run **only for new models and new weights**. Nothing that already has stored records is run again; the eight ranked models are scored on this test from their stored records. The 390-item test is no longer the routine test.
+Owner's rule, December 4: this test runs **only when the owner asks for it**, also for new models and new weights; a new model or new weights get the validation test (minutes) instead ([shared tests](../benchmarks/shared/README.md#tests)). Until then (owner's rule, November 22) it ran for every new model and new weights. Nothing that already has stored records is run again; the eight ranked models are scored on this test from their stored records. The 390-item test is no longer the routine test.
 
 ## The test
 
