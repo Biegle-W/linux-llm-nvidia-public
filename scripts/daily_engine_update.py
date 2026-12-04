@@ -48,6 +48,7 @@ def validate_update_coverage(catalog, policy):
     approved = {
         'deepseek-unsloth-strata': ('Strata', 'config/deepseek-unsloth-runtime.json'),
         'kolibri-llamacpp': ('llama.cpp', 'config/kolibri-llamacpp-runtime.json'),
+        'qwen4-35b-strata': ('Strata', 'config/qwen4-35b-strata-runtime.json'),
     }
     for entry in pinned:
         if not isinstance(entry, dict) or set(entry) != {'profile', 'reason'}:

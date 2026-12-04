@@ -47,7 +47,7 @@ def main():
     os.umask(0o077)
     from pair_p2p_health import require_verified_pair
     require_verified_pair()
-    identifier = {'kolibri': 'kolibri-llamacpp', 'inkling': 'inkling-strata', 'hy4': 'hy4-flash-strata', 'hy4-maya': 'hy4-flash-maya'}.get(sys.argv[1], sys.argv[1])
+    identifier = {'kolibri': 'kolibri-llamacpp', 'inkling': 'inkling-strata', 'hy4': 'hy4-flash-strata', 'hy4-maya': 'hy4-flash-maya', 'qwen4': 'qwen4-35b-strata'}.get(sys.argv[1], sys.argv[1])
     profile = require_enabled(get_profile(identifier))
     if identifier == 'kolibri-llamacpp':
         from kolibri_llamacpp_runtime import main as serve_kolibri
@@ -82,6 +82,12 @@ def main():
             config = prepare_config(profile)
         except (ValueError, OSError, KeyError, TypeError) as error:
             sys.exit('Inkling preflight failed: ' + str(error))
+    elif profile['id'] == 'qwen4-35b-strata':
+        from qwen4_strata_runtime import prepare_config
+        try:
+            config = prepare_config(profile)
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            sys.exit('Qwen4 preflight failed: ' + str(error))
     elif profile['id'] == 'hy4-flash-strata':
         from hy4_flash_strata_runtime import prepare_config
         try:
@@ -128,6 +134,7 @@ def main():
     target.write_text(json.dumps(config, indent=2) + '\n')
     target.chmod(0o600)
     os.environ.update(CUDA_DEVICE_ORDER='PCI_BUS_ID', PYTHONUNBUFFERED='1')
+    popen_options = {}
     if profile['id'] == 'deepseek-unsloth-strata':
         isolated = ROOT / 'data/strata-unsloth'
         os.environ.update(XDG_STATE_HOME=str(isolated / 'state'),
@@ -137,6 +144,10 @@ def main():
         command = [str(ROOT / 'runtimes/project-maya/.venv/bin/python'),
                    str(ROOT / 'runtimes/strata-unsloth-029/source/serve/server.py'),
                    '--engine', 'strata', '--port', '10000', '--config', str(target)]
+    elif profile['id'] == 'qwen4-35b-strata':
+        from qwen4_strata_runtime import launch_command
+        command, popen_options['cwd'], isolated = launch_command(profile, target)
+        os.environ.update(isolated)
     elif profile['engine'] == 'Strata':
         binary = ROOT / 'runtimes/bin/strata'
         command = [str(binary), 'serve', '--profile', str(target), '--offline']
@@ -147,7 +158,7 @@ def main():
     lifecycle = LifecycleLog(profile['id']) if telemetry_enabled() else None
     if lifecycle:
         lifecycle.start()
-    child = subprocess.Popen(command, start_new_session=True)
+    child = subprocess.Popen(command, start_new_session=True, **popen_options)
     watch = WorkerWatch(cgroup_base, profile['id'], key.read_text().strip())
     stopping = False
     def stop(*_):
@@ -173,7 +184,7 @@ def main():
                 stop()
                 child.wait(timeout=20)
                 raise SystemExit(1)
-            if profile['id'] in ('deepseek-unsloth-strata', 'hy4-flash-strata', 'inkling-strata'):
+            if profile['id'] in ('deepseek-unsloth-strata', 'hy4-flash-strata', 'inkling-strata', 'qwen4-35b-strata'):
                 free = subprocess.check_output(['nvidia-smi', '--query-gpu=memory.free', '--format=csv,noheader,nounits'], text=True)
                 free_values = pair_gpu_free_values(free)
                 gpu_bad = gpu_bad + 1 if any(x < GPU_FREE_MIB for x in free_values) else 0

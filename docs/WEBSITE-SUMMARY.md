@@ -15,11 +15,12 @@ This file supplies the NVIDIA tables on the biegle.ca test-results page. Models 
 | deepseek-maya | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S (Unsloth Dynamic3.1) | Maya | 1.1.89 | 32768 | 232.97960842 | NVMe + SATA | streamed from SSD |
 | deepseek-unsloth-strata | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S (Unsloth Dynamic3.1) | Strata | 0.2.13 (DSV4.1 0.1.59, control 0.1.72) | 32768 | 232.97960842 | NVMe + SATA | streamed from SSD |
 | inkling-strata | Inkling 2 Mini 26B | SQ-10 | Strata | 0.2.24 (control 0.1.72, Inkling 0.1.72) | 131072 | 10.4715264 | NVMe | VRAM only |
+| qwen4-35b-strata | Qwen4-35B-A3B | UD-IQ4_XS (Unsloth) | Strata | PR 7774 build (ac85058, engine 0.1.73), pinned | 131072 | 32.036540704 | NVMe | partly in system memory |
 | kolibri-llamacpp | Kolibri 1.1 | Q5_K_M | llama.cpp | PR 32891 build (5f4d2228), pinned | 131072 | 53.394217408 | SATA | partly in system memory |
 | hy4-flash-strata | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | 0.2.24 (control 0.1.72, Hy4 0.1.67) | 131072 | 158.096740352 | NVMe | partly in system memory |
 | hy4-flash-maya | Tencent Hy4-Flash 220B-A12B | Maya-L | Maya | 1.1.89 | 131072 | 152.87284608 | SATA | streamed from SSD |
 
-Weight sizes are decimal GB of served checkpoint files. The two dense Qwen routes share one checkpoint, as do the two DeepSeek routes. Hy4 on Strata uses the 3080 Ti with all experts in RAM and reads its Engram table from NVMe. Hy4 on Maya maps experts into the file cache, caches a fraction on both cards and reads table rows from SATA. Kolibri keeps the experts of 10 of its 48 MoE layers on the two cards and the rest in RAM, memory-mapped from SATA.
+Weight sizes are decimal GB of served checkpoint files. The two dense Qwen routes share one checkpoint, as do the two DeepSeek routes. Hy4 on Strata uses the 3080 Ti with all experts in RAM and reads its Engram table from NVMe. Hy4 on Maya maps experts into the file cache, caches a fraction on both cards and reads table rows from SATA. Kolibri keeps the experts of 10 of its 48 MoE layers on the two cards and the rest in RAM, memory-mapped from SATA. Qwen4-35B-A3B keeps about 7,480 of its 10,240 experts (99.2% of routed mass) on the two cards and reads the rest from RAM, memory-mapped from NVMe.
 
 Maya 1.1.89 (since December 1) and Strata 0.2.24 (control 0.1.72, since December 2) are serving; `flash-next-strata` keeps Qwen engine 0.1.65 (see docs/evidence/ENGINE-UPDATES-20261202-STRATA-0224.md and docs/evidence/ENGINE-UPDATES-20261201-MAYA-1189.md).
 
@@ -38,6 +39,7 @@ One short DSH web-client tool call on a roughly 5.6K–7K-token prompt, followed
 | deepseek-maya | 186.9 | 31.79 | 7.7 | not recorded | 2026-12-01 | 1.1.89 | docs/evidence/ENGINE-UPDATES-20261201-MAYA-1189.md (c9f5560142fc) | Single run. |
 | deepseek-unsloth-strata | 28.3 | 5.97 | 12.2 | not recorded | 2026-12-02 | 0.2.13 (DSV4.1 0.1.59, control 0.1.72) | docs/evidence/ENGINE-UPDATES-20261202-STRATA-0224.md (70ac2f24647c) | Prompt reuse. |
 | inkling-strata | 2127.0 | 3.35 | 65.7 | not recorded | 2026-12-02 | 0.2.24 (control 0.1.72, Inkling 0.1.72) | docs/evidence/ENGINE-UPDATES-20261202-STRATA-0224.md (70ac2f24647c) | Single run on Inkling de049c2208cb (FP8 K/V default). |
+| qwen4-35b-strata | 2509.2 | 2.40 | 139.5 | 5724 | 2026-12-04 | PR 7774 build (ac85058, engine 0.1.73) | docs/evidence/QWEN4-35B-A3B-STRATA-ENTRY-20261204.md | Single run; MTP spec 2, 22 of 24 drafts accepted. |
 | kolibri-llamacpp | 541.9 | 10.82 | 36.2 | 5707 | 2026-11-24 | PR 32891 build (5f4d2228) | docs/evidence/KOLIBRI-1.1-ROUTER-ENTRY-20261124.md | First of two passing checks. The web-client prompt runs in five batches at checkpoint boundaries; a plain 6.1K-token prompt reads at 1,316 tok/s. |
 | hy4-flash-strata | 210.9 | 26.71 | 25.6 | not recorded | 2026-12-02 | 0.2.24 (control 0.1.72, Hy4 0.1.67) | docs/evidence/ENGINE-UPDATES-20261202-STRATA-0224.md (70ac2f24647c) | Repeat run on Hy4 4da72cca05cc; the first run under the new control gave 22.6. |
 | hy4-flash-maya | 142.2 | 39.08 | 16.2 | not recorded | 2026-12-01 | 1.1.89 | docs/evidence/ENGINE-UPDATES-20261201-MAYA-1189.md (c9f5560142fc) | Single run; the prompt-route timing was already settled (189.0 s first token on the first start before the swap). |

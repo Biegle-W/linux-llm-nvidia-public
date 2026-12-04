@@ -1,0 +1,42 @@
+{
+  "model": "qwen4-35b-strata",
+  "measurement": "first actual DSH tool-call generation",
+  "loading_excluded": true,
+  "prompt_tokens": 5724,
+  "output_tokens": 39,
+  "cached_tokens": 0,
+  "native_timings": {
+    "cache_n": 0,
+    "prompt_n": 5724,
+    "prompt_ms": 2281.2,
+    "prompt_per_token_ms": 0.399,
+    "prompt_per_second": 2509.2,
+    "predicted_n": 39,
+    "predicted_ms": 279.6,
+    "predicted_per_token_ms": 7.169,
+    "predicted_per_second": 139.5,
+    "draft_n": 24,
+    "draft_n_accepted": 22
+  },
+  "client_ttft_s": 2.4022675560008793,
+  "client_last_token_s": 2.6138863720007066,
+  "meaningful_sse_chunks": 20,
+  "generation_wall_s": 2.6201089089991,
+  "usage": {
+    "prompt_tokens": 5724,
+    "completion_tokens": 39,
+    "total_tokens": 5763,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "prefill_tps": 2509.2,
+  "prefill_method": "native request timings",
+  "ttft_s": 2.4022675560008793,
+  "ttft_method": "client first delivered content/tool delta; parser buffering included",
+  "decode_tps": 139.5,
+  "decode_method": "native request timings"
+}

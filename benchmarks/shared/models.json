@@ -1,6 +1,6 @@
 {
   "purpose": "The model set both LLM servers serve. Each server picks its own weights, quant, context and placement for its hardware (owner, November 26, 2026: different weights are fine, the same models are the goal). A model is matched when both servers list at least one route for it. Routes only one server runs are listed under extra and stay as they are.",
-  "updated": "2026-11-26",
+  "updated": "2026-12-04",
   "api_names_note": "Owner, November 26: the model names clients see through each server's API match. Each key of api_names is the shared API name; amd and nvidia give the internal route it serves on that server. /v1/models lists the shared names. The internal route ids are still accepted, so saved client selections keep working. Extra routes keep their own name.",
   "api_names": {
     "qwen3.8-27b-vllm": {
@@ -192,6 +192,15 @@
       ],
       "note": "Second engine for Hy4-Flash, which both servers serve on Strata. Runs only on NVIDIA; kept as it is.",
       "api_name": "hy4-flash-maya"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "server": "nvidia",
+      "routes": [
+        "qwen4-35b-strata"
+      ],
+      "note": "UD-IQ4_XS on Strata PR #7774 build.",
+      "api_name": "qwen4-35b-strata"
     }
   ]
 }

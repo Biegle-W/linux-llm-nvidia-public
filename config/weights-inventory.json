@@ -33,7 +33,8 @@
     "kolibri-llamacpp",
     "inkling-strata",
     "hy4-flash-strata",
-    "hy4-flash-maya"
+    "hy4-flash-maya",
+    "qwen4-35b-strata"
   ],
   "extra_references": [
     {

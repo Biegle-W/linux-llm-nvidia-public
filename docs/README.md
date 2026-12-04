@@ -150,6 +150,7 @@ Each file records one piece of work and is not updated afterwards, so later work
 - [KOLIBRI-1.1-ROUTER-ENTRY-20261124.md](evidence/KOLIBRI-1.1-ROUTER-ENTRY-20261124.md): Kolibri 1.1 added as router entry `kolibri-llamacpp` on the pinned llama.cpp pull-request build — November 24, 2026
 - [KOLIBRI-1.1-TRIAL-20261124.md](evidence/KOLIBRI-1.1-TRIAL-20261124.md): Kolibri 1.1 Q5_K_M on a llama.cpp pull-request build, both cards, 128K; trial only — November 24, 2026
 - [FLASH-NEXT-IQ4XS-RETIRED-20261124.md](evidence/FLASH-NEXT-IQ4XS-RETIRED-20261124.md): Flash-Next UD-IQ4_XS router entry retired, IQ3_XXS kept — November 24, 2026
+- [QWEN4-35B-A3B-STRATA-ENTRY-20261204.md](evidence/QWEN4-35B-A3B-STRATA-ENTRY-20261204.md): Qwen4-35B-A3B UD-IQ4_XS on the Strata pull request 7774 build, MTP spec 2, both cards, 128K; trial and router validation — December 4, 2026
 - [INKLING2-MINI-STRATA-ENTRY-20261124.md](evidence/INKLING2-MINI-STRATA-ENTRY-20261124.md): Inkling 2 Mini on Strata, both cards, 128K, replaces the llama.cpp entry — November 24, 2026
 - [GBENCH-TEMPLATE-CHECK-20261123.md](evidence/GBENCH-TEMPLATE-CHECK-20261123.md): gBench chat-template check added to engine updates; baseline 6/6 on all entries — November 23, 2026
 - [ENGINE-UPDATES-20261126-COMFYUI-046.md](evidence/ENGINE-UPDATES-20261126-COMFYUI-046.md): ComfyUI 0.46.0 in both trees (no model or sampler code changed; web page, template and docs packages updated); images and Wan clips byte-identical — November 26, 2026

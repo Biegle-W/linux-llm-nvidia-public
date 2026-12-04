@@ -49,7 +49,8 @@
     }
   ],
   "pinned_profiles": [
-    {"profile": "kolibri-llamacpp", "reason": "llama.cpp PR 32891 build; update by hand when the PR merges or its head changes"}
+    {"profile": "kolibri-llamacpp", "reason": "llama.cpp PR 32891 build; update by hand when the PR merges or its head changes"},
+    {"profile": "qwen4-35b-strata", "reason": "Strata PR 7774 build ac85058 (engine 0.1.73, PR control); not in the signed releases yet. Update by hand when the PR merges or its head changes (config/qwen4-35b-strata-runtime.json)"}
   ],
   "validation": "paired-short-actual-DSH-v1",
   "publication_files": {

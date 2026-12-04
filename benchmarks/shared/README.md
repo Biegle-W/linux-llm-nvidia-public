@@ -15,13 +15,13 @@ Hardware-specific parts stay in each repo: engines and their launch settings, qu
 
 Seven models run on both servers, on the same engines: Qwen3.8-27B (vLLM and SGLang), Qwen3.8-Flash-Next (Strata), DeepSeek-V4.1-Flash-1017 (Maya and Strata DeepSeek), GLM-5.3-Flash (Maya), Inkling 2 Mini (Strata), Kolibri 1.1 (llama.cpp) and Hy4-Flash (Strata). Each server picks the quant that fits it, so Inkling, Hy4-Flash, Kolibri and GLM use different weights on each side.
 
-Server-specific extra routes, kept as they are: `ripple-65b-vllm` on AMD and `hy4-flash-maya` on NVIDIA (a second engine for Hy4-Flash). They are listed under `extra` in `models.json`.
+Server-specific extra routes, kept as they are: `ripple-65b-vllm` on AMD, and `hy4-flash-maya` (a second engine for Hy4-Flash) and `qwen4-35b-strata` (Qwen4-35B-A3B UD-IQ4_XS on the Strata PR #7774 build) on NVIDIA. They are listed under `extra` in `models.json`.
 
 When a model is added on one server, list it in `models.json`: under `models` if both servers run it, under `extra` if only one does.
 
 ## API names
 
-The model names clients see through each server's OpenAI-compatible API are the same on both servers (owner, November 26). `api_names` in `models.json` maps each shared name to the internal route that serves it on AMD and on NVIDIA. `/v1/models` lists the shared names, and requests may use either the shared name or the old internal route id, so saved client selections keep working. A response carries the name the request used. The two extra routes keep their names: `ripple-65b-vllm` and `hy4-flash-maya`.
+The model names clients see through each server's OpenAI-compatible API are the same on both servers (owner, November 26). `api_names` in `models.json` maps each shared name to the internal route that serves it on AMD and on NVIDIA. `/v1/models` lists the shared names, and requests may use either the shared name or the old internal route id, so saved client selections keep working. A response carries the name the request used. The extra routes keep their names: `ripple-65b-vllm`, `hy4-flash-maya` and `qwen4-35b-strata`.
 
 | API name | AMD route | NVIDIA route |
 |---|---|---|

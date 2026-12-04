@@ -16,6 +16,7 @@ Speeds are from the latest short check through the router: one real tool call fr
 | `qwen27b-sglang` | same weights | SGLang | 57,344 | 2,130 | 2.9 | 60.1 |
 | `flash-next-strata` | Qwen3.8 Flash Next 125B-A6B, IQ3_XXS (default Flash-Next) | Strata 0.2.24 (Qwen engine 0.1.65) + MTP | 131,072 | 1,271 | 4.5 | 69.0 |
 | `inkling-strata` | Inkling 2 Mini 26B, Strata SQ-10, both cards | Strata 0.2.24 (`strata-inkling` 0.1.72) | 131,072 | 2,127 | 3.3 | 65.7 |
+| `qwen4-35b-strata` | Qwen4-35B-A3B, Unsloth UD-IQ4_XS, both cards | Strata pull request 7774 build (engine 0.1.73) + MTP | 131,072 | 2,509 | 2.4 | 139.5 |
 | `kolibri-llamacpp` | Aleph Alpha Kolibri 1.1 75B-A3.4B, Q5_K_M, both cards with most experts in RAM | llama.cpp (pull request 32891 build) | 131,072 | 511-542 (1,316 on a plain prompt) | 10.8-11.4 | 36.2-36.5 (43 on longer answers) |
 | `glm-maya` | GLM-5.3 Flash 320B-A18B, Maya-S24 | Maya 1.1.89 | 65,536 | 531 | 10.4 | 13.5 |
 | `deepseek-maya` | DeepSeek V4.1 Flash, Unsloth UD-IQ1_S | Maya 1.1.89 | 32,768 | 180-211 | 29-33 | 7.7-9.0 |

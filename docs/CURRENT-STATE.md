@@ -1,8 +1,8 @@
-# Current state — November 30, 2026
+# Current state — December 4, 2026
 
 Snapshot of what is live. Replace facts here when they change; dated detail goes in evidence docs and [HISTORY.md](HISTORY.md).
 
-## Ten enabled text models (`/v1/models`)
+## Eleven enabled text models (`/v1/models`)
 
 | API id | Model / quant | Engine | Context | Weights (location, size) |
 |---|---|---|---:|---|
@@ -13,6 +13,7 @@ Snapshot of what is live. Replace facts here when they change; dated detail goes
 | `deepseek-maya` | DeepSeek-V4.1-Flash-1017 UD-IQ1_S (Unsloth Dynamic3.1) | Maya 1.1.89 | 32,768 | `models/unsloth/deepseek-v41-1017-dynamic31-8a6ec9cf/UD-IQ1_S`, NVMe shards 1-4 (122 GB) + SATA shard 5 (symlinked), 233 GB total (shared) |
 | `deepseek-unsloth-strata` | same checkpoint | Strata 0.2.13 (engine 0.1.59, DSV4.1 build); frozen, later Strata versions do not run DeepSeek | 32,768 | same as above |
 | `inkling-strata` | Inkling 2 Mini 26B SQ-10 | Strata 0.2.24 (control 0.1.72, `strata-inkling` 0.1.72), both cards with automatic layer split | 131,072 | `models/strata/models/inkling-2-mini`, NVMe, 10.5 GB |
+| `qwen4-35b-strata` | Qwen4-35B-A3B UD-IQ4_XS (Unsloth) | Strata pull request 7774 build (`ac85058`, engine 0.1.73, the PR's own control; pinned) + MTP spec 2; both cards with automatic layer split, int8 K/V, about 7,480 experts in VRAM; thinking off by default | 131,072 | `models/strata/models/qwen4-35b-a3b`, NVMe, 56.79 GB (32.04 GB source GGUF) |
 | `kolibri-llamacpp` | Aleph Alpha Kolibri 1.1 75B-A3.4B Q5_K_M | llama.cpp pull request 32891 build (`5f4d2228`, pinned); experts of layers 2-6 on the 3080 Ti and 45-49 on the 3080, the rest in RAM; thinking off by default | 131,072 | `models/engine-tests/kolibri-1.1-gguf`, SATA, 53.4 GB |
 | `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B SQ-96 | Strata 0.2.24 (control 0.1.72), separate Hy4 engine 0.1.67 | 131,072 | `models/strata/models/hy4-flash`, NVMe, 158.10 GB |
 | `hy4-flash-maya` | Tencent Hy4-Flash 220B-A12B Maya-L | Maya 1.1.89, separate Hy4 engine on both cards | 131,072 | `models/maya-hy4/hy4-flash-maya-l`, SATA SSD, 152.87 GB served (162.5 GB installed) |
@@ -52,6 +53,7 @@ Owner's decision, November 24: models are ranked by the short tool-use test, sco
 
 ## Recent changes (newest first)
 
+- **Dec 4:** `qwen4-35b-strata` added at the owner's request: Qwen4-35B-A3B UD-IQ4_XS on the Strata pull request 7774 build (`ac85058`, engine 0.1.73), MTP spec 2, both cards, int8 K/V, 131,072 context, NVMe (56.79 GB). NVIDIA-only extra route in the shared model list. Validation through the router: 5,724-token prompt read at 2,509 tok/s, first token 2.40 s, 139.5 tok/s generation, tool call and follow-up passed, owned unload. Pinned outside the signed Strata updates. [QWEN4-35B-A3B-STRATA-ENTRY-20261204.md](evidence/QWEN4-35B-A3B-STRATA-ENTRY-20261204.md)
 - **Dec 4:** two test types on both servers (owner): the **validation test** (the short DSH check plus gBench's six cases, minutes per entry) runs after every engine update, new model, new weights or route setting change; the **quality ranking** (short tool-use test, mix test, 390-item test) runs only when the owner asks, also for new models. [Shared tests](../benchmarks/shared/README.md#tests)
 - **Dec 2:** Strata 0.2.24 installed by hand (control 0.1.72, `strata-inkling` 0.1.72 with FP8 K/V by default); the `.strata` Hy4 engine is unchanged (the release's Hy4 work is a new GGUF path for other weights) and `flash-next-strata` keeps Qwen engine 0.1.65 (0.1.72: 57.1 and 54.6 against 69.0 tok/s). All four Strata entries pass the short DSH check and gBench 6/6 at the same speed. [Strata](evidence/ENGINE-UPDATES-20261202-STRATA-0224.md)
 - **Dec 1:** Maya 1.1.89 installed by hand for all three Maya entries; all pass the short DSH check and gBench 6/6 at the same speed (`hy4-flash-maya` first token 39.1 s settled; generation 16.2 against 20.5 tok/s on a measuring start, warning). Both Maya patches applied with line offsets only. Strata, HyperQwen and sglang unchanged. [ENGINE-UPDATES-20261201-MAYA-1189.md](evidence/ENGINE-UPDATES-20261201-MAYA-1189.md)

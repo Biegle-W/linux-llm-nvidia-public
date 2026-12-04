@@ -270,7 +270,7 @@ def main():
     try:
         # SGLang first verifies native metric availability before the slow streamed models.
         rank = {name: index for index, name in enumerate(['qwen27b-sglang', 'qwen27b-hyperqwen', 'flash-next-strata', 'glm-maya', 'deepseek-maya', 'deepseek-unsloth-strata',
-                                                           'inkling-strata', 'hy4-flash-strata', 'hy4-flash-maya'])}
+                                                           'inkling-strata', 'hy4-flash-strata', 'hy4-flash-maya', 'qwen4-35b-strata'])}
         order = sorted(catalog['profiles'], key=lambda p: rank.get(p['id'], len(rank)))
         for profile in order:
             active[0] = profile['id']; event('loading', profile=profile['id'])

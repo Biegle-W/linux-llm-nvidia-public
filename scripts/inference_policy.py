@@ -5,6 +5,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE_SOURCES = {'Strata': 'runtimes/strata-terminal/terminal/current/serve/server.py',
                   'Maya': 'runtimes/project-maya/serve/server.py'}
+# Entries served by their own pinned control instead of the installed one.
+PROFILE_NATIVE_SOURCES = {'deepseek-unsloth-strata': 'runtimes/strata-unsloth-029/source/serve/server.py',
+                          'qwen4-35b-strata': 'runtimes/strata-qwen4-pr7774-ac85058/terminal/serve/server.py'}
 
 
 def load_policy(root=ROOT):
@@ -19,9 +22,7 @@ def load_policy(root=ROOT):
 
 def apply_native_idle(config, profile, root=ROOT):
     policy = load_policy(root)
-    native_source = ('runtimes/strata-unsloth-029/source/serve/server.py'
-                     if profile['id'] == 'deepseek-unsloth-strata'
-                     else NATIVE_SOURCES[profile['engine']])
+    native_source = PROFILE_NATIVE_SOURCES.get(profile['id']) or NATIVE_SOURCES[profile['engine']]
     source = (root / native_source).read_text()
     for marker in ['# Managed NVIDIA idle reservation', 'idle_activity_path', 'idle_lock_path']:
         if marker not in source:

@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Qwen4-35B-A3B on the Strata PR #7774 build added (December 4, 2026)
+
+At the owner's request the morning's trial setup became the router entry `qwen4-35b-strata`: Unsloth UD-IQ4_XS with the MTP drafter, served by the Strata pull request 7774 build (`ac85058`, engine 0.1.73, CUDA 13 sm_86, `q4_lite` geometry) and its own control with the managed idle adapter, both cards with automatic layer split, MTP spec 2, int8 K/V, 131,072 context, weights on NVMe (56.79 GB). Every weight, converted file, engine file and tokenizer file is pinned in `config/qwen4-35b-strata-runtime.json`; the entry is pinned outside the signed Strata updates. It is an NVIDIA-only extra route in `benchmarks/shared/models.json`. Router validation: 2,509 tok/s prompt reading on 5,724 tokens, first token 2.40 s, 139.5 tok/s generation, tool call and follow-up, owned unload. [Evidence](evidence/QWEN4-35B-A3B-STRATA-ENTRY-20261204.md)
+
 ## Two test types on both servers (December 4, 2026)
 
 The owner set two kinds of test for both servers: a validation test that finishes in minutes and shows a model really works in the harness, and a longer quality test for ranking that runs only when the owner asks. The validation test is the existing shared engine-update check (the short DSH read-tool round trip with owned unload, then gBench's six template and tool cases), renamed in `benchmarks/shared/`; it runs after every engine update, new model, new weights or route setting change. The short tool-use test no longer runs automatically for new models and new weights (the November 22 rule); it, the mix test and the 390-item test run on request.

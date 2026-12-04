@@ -4,14 +4,14 @@ from pathlib import Path
 import sys,tempfile,unittest
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'))
-from inference_policy import load_policy,apply_native_idle,NATIVE_SOURCES
+from inference_policy import load_policy,apply_native_idle,NATIVE_SOURCES,PROFILE_NATIVE_SOURCES
 
 class SharedPolicy(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name)
         (self.root/'config').mkdir();self.policy={'schema':1,'idle_timeout_s':600,'lifecycle_telemetry':True,'visible_terminals_required':True}
         self.save()
-        for rel in [*NATIVE_SOURCES.values(), 'runtimes/strata-unsloth-029/source/serve/server.py']:
+        for rel in [*NATIVE_SOURCES.values(), *PROFILE_NATIVE_SOURCES.values()]:
             p=self.root/rel;p.parent.mkdir(parents=True);p.write_text('# Managed NVIDIA idle reservation\nidle_activity_path=None\nidle_lock_path=None\n')
     def save(self):(self.root/'config/inference-policy.json').write_text(json.dumps(self.policy))
     def test_all_maintained_profiles_receive_the_same_timeout(self):
