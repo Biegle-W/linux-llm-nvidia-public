@@ -1,5 +1,13 @@
 # NVIDIA daily engine updates
 
+## 2026-12-05: daily run — Strata 0.2.28; HyperQwen ecec722 rolled back
+
+Owner: engines to the latest version on both servers every day, verified only by the short tool-call validation test. Upstream review, before and after: [ENGINE-UPDATES-20261205-DAILY.md](evidence/ENGINE-UPDATES-20261205-DAILY.md).
+
+- strata: **promoted**; `e654c31512de` (v0.2.28, control 0.1.75.0). No new Linux CUDA engine: `flash-next-strata` keeps Qwen engine 0.1.65 (68.0 against 66.4 tok/s), `inkling-strata` (65.7 against 65.7), `hy4-flash-strata` (26.4 against 26.3) and `deepseek-unsloth-strata` (12.3 against 12.2) pass at the same speed.
+- hyperqwen: **rolled back**; `ecec7220618a` moves to vLLM 0.34.0, which removed `VLLM_MARLIN_INPUT_DTYPE` (the profile's int8 activations now need `--quantization humming`). The worker did not load; `cb84f44` restored and passes (62.7 tok/s). Needs a profile change on the owner's word.
+- Validation test only (short DSH check). sglang, maya **unchanged**; comfyui `v0.47.0`, raylight `1.12.0` pinned, not installed; mesh, gguf **pinned-current**; `qwen4-35b-strata` pinned.
+
 ## 2026-12-04: daily run — Strata 0.2.25, Maya 1.1.94, HyperQwen cb84f44
 
 Owner: engines to the latest version on both servers every day, verified only by the short tool-call validation test. Upstream review, before and after: [ENGINE-UPDATES-20261204-DAILY.md](evidence/ENGINE-UPDATES-20261204-DAILY.md).

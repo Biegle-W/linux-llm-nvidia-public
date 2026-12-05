@@ -3,7 +3,7 @@
     "source_commit": "cb84f44aafdf59de957e0ce86ff42c50da250562",
     "qualified_on": "2026-12-04T06:40:00",
     "method": "environment rebuilt by hand (owner: \"do all of them\"); short DSH check twice",
-    "note": "vLLM 0.33.0, patch series 65 + 4 KVarN; same speed (62.6 and 62.8 against 62.9 tok/s).",
+    "note": "vLLM 0.33.0, patch series 65 + 4 KVarN; same speed (62.6 and 62.8 against 62.9 tok/s). December 5: ecec722 (vLLM 0.34.0) rejected and rolled back: VLLM_MARLIN_INPUT_DTYPE removed in vLLM 0.34 (int8 activations need --quantization humming); needs a profile change.",
     "evidence": "docs/evidence/ENGINE-UPDATES-20261204-DAILY.md"
   },
   "sglang": {
@@ -46,10 +46,10 @@
     "evidence": "docs/evidence/ENGINE-UPDATES-20261204-DAILY.md"
   },
   "strata": {
-    "source_commit": "781d7d55abe30e99eb9394a8601f68536cf99f6c",
-    "qualified_on": "2026-12-04T05:45:00",
+    "source_commit": "e654c31512de7dce66cd767c210ffb28d8e26fb9",
+    "qualified_on": "2026-12-05T05:00:00",
     "method": "hands-on short DSH check (validation test only, owner December 4)",
-    "note": "Strata v0.2.25: control 0.1.73 for all Strata entries; inkling-strata on strata-inkling 0.1.73; hy4-flash-strata keeps strata-hy4 0.1.67 (same package in the feed). flash-next-strata keeps Qwen engine 0.1.65 (0.1.73 tried: 57.1 against 64.8 tok/s). deepseek-unsloth-strata stays on v0.2.13 (d2f0964, dsv41 0.1.59).",
-    "evidence": "docs/evidence/ENGINE-UPDATES-20261204-DAILY.md"
+    "note": "Strata v0.2.28: control 0.1.75.0 for all Strata entries (qwen4-35b-strata excluded: pinned). Engines unchanged: flash-next-strata keeps Qwen engine 0.1.65 (the feed's 0.1.73 is the package tried on December 4, 57.1 against 64.8 tok/s), inkling-strata strata-inkling 0.1.73, hy4-flash-strata strata-hy4 0.1.67. deepseek-unsloth-strata stays on v0.2.13 (d2f0964, dsv41 0.1.59).",
+    "evidence": "docs/evidence/ENGINE-UPDATES-20261205-DAILY.md"
   }
 }

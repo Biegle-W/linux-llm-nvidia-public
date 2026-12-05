@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Daily engine run — December 5, 2026
+
+Strata 0.2.28 (control 0.1.75.0; engines unchanged) promoted at the same speed. HyperQwen `ecec722` moved to vLLM 0.34.0, which no longer accepts the profile's `VLLM_MARLIN_INPUT_DTYPE` (int8 activations now go through Humming); it did not load and was rolled back to `cb84f44`. [Evidence](evidence/ENGINE-UPDATES-20261205-DAILY.md)
+
 ## Qwen4-35B-A3B moved to the Strata 0.2.27 release (December 4, 2026)
 
 Owner: "yes, update both". `qwen4-35b-strata` now runs the signed q4_lite CUDA 13 shape engine 0.1.74 and release control 0.1.74.4 from `runtimes/strata-manual/0.2.27-qwen4-20261204`, with the same weights, flags and MTP drafter. Strict DSH check passed; prompt read 2,734 tok/s (2,509), first token 2.17 s (2.40), decode 153.0 tok/s (139.5). Still pinned; the PR build stays for rollback. [Evidence](evidence/QWEN4-STRATA-0227-20261204.md)
