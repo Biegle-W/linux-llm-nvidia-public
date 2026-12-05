@@ -15,4 +15,4 @@ Afterwards the hub and router were restarted: `/v1/models` lists the ten remaini
 
 ## Weights and build
 
-Not deleted. The Q5_K_M GGUF (`models/engine-tests/kolibri-1.1-gguf`, on sharedSATA2, 50 GiB on disk) and the PR 32891 build (`runtimes/llamacpp-manual/`, 873 MiB) stay as unused files until the owner decides.
+Deleted at the owner's request (card "Delete all of it", then "go go go", December 5): the Q5_K_M GGUF (`models/engine-tests/kolibri-1.1-gguf`, 50 GiB on sharedSATA2) and the PR 32891 build (`runtimes/llamacpp-manual/kolibri-pr32891-5f4d222-20261124`, 873 MiB). Free space on sharedSATA2 516 → 566 GiB. Before that: the Q5_K_M GGUF (`models/engine-tests/kolibri-1.1-gguf`, on sharedSATA2, 50 GiB on disk) and the PR 32891 build (`runtimes/llamacpp-manual/`, 873 MiB) stay as unused files until the owner decides.

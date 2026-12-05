@@ -4,6 +4,8 @@
 
 `kolibri-llamacpp` was retired at the owner's request. Its Q5_K_M GGUF (53.4 GB, `models/engine-tests/kolibri-1.1-gguf`, SATA) and the llama.cpp pull-request 32891 build (`runtimes/llamacpp-manual/kolibri-pr32891-5f4d222-20261124/`) stay on disk as unused files; deleting them needs the owner's yes. `scripts/weights_tracker.py` now reports the GGUF as unused.
 
+Deleted at the owner's request (card "Delete all of it", then "go go go", December 5): the Q5_K_M GGUF (`models/engine-tests/kolibri-1.1-gguf`, 50 GiB on sharedSATA2) and the PR 32891 build (`runtimes/llamacpp-manual/kolibri-pr32891-5f4d222-20261124`, 873 MiB). Free space on sharedSATA2 516 → 566 GiB.
+
 ## Retired Flash-Next IQ4_XS and Inkling GGUF weights deleted — November 25, 2026
 
 Deleted at the owner's request; no enabled route, launch configuration or running process used them. Freed about 106 GB:
