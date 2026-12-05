@@ -46,15 +46,6 @@
    "verbosity": 1.0,
    "source": "inkling-strata daily smoke 2026-12-04 (DSH tool-benchmark, router)"
   },
-  "kolibri-1.1-llamacpp": {
-   "class": "small",
-   "budget_min": 15,
-   "decode_tok_s": 36.4,
-   "prefill_tok_s": 527,
-   "overhead_s": 0.2,
-   "verbosity": 1.0,
-   "source": "docs/evidence/KOLIBRI-1.1-ROUTER-ENTRY-20261124.md, short DSH check (mean of two runs) (DSH tool-benchmark, router)"
-  },
   "glm-5.3-flash-maya": {
    "class": "large",
    "budget_min": 30,

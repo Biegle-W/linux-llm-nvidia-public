@@ -1,6 +1,6 @@
 {
   "purpose": "The model set both LLM servers serve. Each server picks its own weights, quant, context and placement for its hardware (owner, November 26, 2026: different weights are fine, the same models are the goal). A model is matched when both servers list at least one route for it. Routes only one server runs are listed under extra and stay as they are.",
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "api_names_note": "Owner, November 26: the model names clients see through each server's API match. Each key of api_names is the shared API name; amd and nvidia give the internal route it serves on that server. /v1/models lists the shared names. The internal route ids are still accepted, so saved client selections keep working. Extra routes keep their own name.",
   "api_names": {
     "qwen3.8-27b-vllm": {
@@ -30,10 +30,6 @@
     "inkling-2-mini-strata": {
       "amd": "inkling-2-mini-sq-20-strata-2gpu",
       "nvidia": "inkling-strata"
-    },
-    "kolibri-1.1-llamacpp": {
-      "amd": "kolibri-1.1-iq4_xs",
-      "nvidia": "kolibri-llamacpp"
     },
     "hy4-flash-strata": {
       "amd": "hy4-flash-sq-64-strata",
@@ -138,24 +134,6 @@
       }
     },
     {
-      "model": "Kolibri 1.1",
-      "engines": [
-        "llama.cpp"
-      ],
-      "amd": {
-        "routes": [
-          "kolibri-1.1-iq4_xs"
-        ],
-        "weights": "IQ4_XS GGUF"
-      },
-      "nvidia": {
-        "routes": [
-          "kolibri-llamacpp"
-        ],
-        "weights": "Q5_K_M GGUF"
-      }
-    },
-    {
       "model": "Hy4-Flash",
       "engines": [
         "Strata"
@@ -175,15 +153,6 @@
     }
   ],
   "extra": [
-    {
-      "model": "Ripple-65B-Preview",
-      "server": "amd",
-      "routes": [
-        "ripple-65b-vllm"
-      ],
-      "note": "GPTQ W4A16, about 35 GB in VRAM. Runs only on AMD; kept as it is.",
-      "api_name": "ripple-65b-vllm"
-    },
     {
       "model": "Hy4-Flash (Maya engine)",
       "server": "nvidia",

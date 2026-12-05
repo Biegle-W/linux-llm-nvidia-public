@@ -1,8 +1,8 @@
-# Current state — December 4, 2026
+# Current state — December 5, 2026
 
 Snapshot of what is live. Replace facts here when they change; dated detail goes in evidence docs and [HISTORY.md](HISTORY.md).
 
-## Eleven enabled text models (`/v1/models`)
+## Ten enabled text models (`/v1/models`)
 
 | API id | Model / quant | Engine | Context | Weights (location, size) |
 |---|---|---|---:|---|
@@ -14,7 +14,6 @@ Snapshot of what is live. Replace facts here when they change; dated detail goes
 | `deepseek-unsloth-strata` | same checkpoint | Strata 0.2.13 (engine 0.1.59, DSV4.1 build); frozen, later Strata versions do not run DeepSeek | 32,768 | same as above |
 | `inkling-strata` | Inkling 2 Mini 26B SQ-10 | Strata 0.2.28 (control 0.1.75.0, `strata-inkling` 0.1.73), both cards with automatic layer split | 131,072 | `models/strata/models/inkling-2-mini`, NVMe, 10.5 GB |
 | `qwen4-35b-strata` | Qwen4-35B-A3B UD-IQ4_XS (Unsloth) | Strata 0.2.27 release (signed q4_lite CUDA 13 engine 0.1.74, control 0.1.74.4; pinned) + MTP spec 2; both cards with automatic layer split, int8 K/V, about 7,480 experts in VRAM; thinking off by default | 131,072 | `models/strata/models/qwen4-35b-a3b`, NVMe, 56.79 GB (32.04 GB source GGUF) |
-| `kolibri-llamacpp` | Aleph Alpha Kolibri 1.1 75B-A3.4B Q5_K_M | llama.cpp pull request 32891 build (`5f4d2228`, pinned); experts of layers 2-6 on the 3080 Ti and 45-49 on the 3080, the rest in RAM; thinking off by default | 131,072 | `models/engine-tests/kolibri-1.1-gguf`, SATA, 53.4 GB |
 | `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B SQ-96 | Strata 0.2.28 (control 0.1.75.0), separate Hy4 engine 0.1.67 | 131,072 | `models/strata/models/hy4-flash`, NVMe, 158.10 GB |
 | `hy4-flash-maya` | Tencent Hy4-Flash 220B-A12B Maya-L | Maya 1.1.94, separate Hy4 engine on both cards | 131,072 | `models/maya-hy4/hy4-flash-maya-l`, SATA SSD, 152.87 GB served (162.5 GB installed) |
 
@@ -24,7 +23,7 @@ Last long-prompt speeds for `flash-next-strata` (Nov 7 on Strata 0.2.11, no cach
 
 ## Main quality ranking: rank tier
 
-Shared with the AMD server since December 4 (owner: "they should be the same"; [benchmarks/shared/rank](../benchmarks/shared/rank/README.md)). All eleven enabled routes ran it on December 4. Correct of the first 75 items (the checkpoint all share): qwen3.8-27b-sglang, qwen3.8-27b-vllm and qwen3.8-flash-next-strata 62, deepseek-v4.1-flash-strata 60, deepseek-v4.1-flash-maya 58, kolibri-1.1-llamacpp 56, hy4-flash-maya and hy4-flash-strata 54, qwen4-35b-strata 53, glm-5.3-flash-maya 44, inkling-2-mini-strata 27. Paired McNemar/Holm separates 12 of 55 pairs: Inkling below all, GLM below both Qwen3.8-27B routes and DeepSeek on Strata; the top nine form one group. [Results](evidence/RANK-TIER-ALL-ROUTES-20261204.md)
+Shared with the AMD server since December 4 (owner: "they should be the same"; [benchmarks/shared/rank](../benchmarks/shared/rank/README.md)). All eleven routes enabled then ran it on December 4. Correct of the first 75 items (the checkpoint all share): qwen3.8-27b-sglang, qwen3.8-27b-vllm and qwen3.8-flash-next-strata 62, deepseek-v4.1-flash-strata 60, deepseek-v4.1-flash-maya 58, kolibri-1.1-llamacpp 56 (retired December 5), hy4-flash-maya and hy4-flash-strata 54, qwen4-35b-strata 53, glm-5.3-flash-maya 44, inkling-2-mini-strata 27. Paired McNemar/Holm separates 12 of 55 pairs: Inkling below all, GLM below both Qwen3.8-27B routes and DeepSeek on Strata; the top nine form one group. [Results](evidence/RANK-TIER-ALL-ROUTES-20261204.md)
 
 ## Tool-calling ranking: short tool-use test
 
@@ -38,8 +37,7 @@ Owner's decision, November 24: models are ranked by the short tool-use test, sco
 | 4 | Qwen4-35B-A3B UD-IQ4_XS | `qwen4-35b-strata` | 56.2 (38.6–73.8) | none |
 | 5 | GLM-5.3-Flash Maya-S24 | `glm-maya` | 49.3 (37.8–60.8) | none |
 | 6 | Inkling 2 Mini 26B SQ-10 | `inkling-strata` | 47.5 (44.1–50.9) | retired llama.cpp UD-Q4_K_M 40.0 (2026-11-22, cut, 1 of 9 episodes reached) |
-| 7 | Kolibri 1.1 Q5_K_M | `kolibri-llamacpp` | 41.8 (29.4–54.2) | thinking at medium (not as served) 60.0 (2026-11-24, 3 of 5 scored episodes) |
-| 8 | Qwen3.8-Flash-Next IQ3_XXS | `flash-next-strata` | 40.6 (28.1–53.0) | retired UD-IQ4_XS-v31 47.4 (stored answers of 2026-11-10) |
+| 7 | Qwen3.8-Flash-Next IQ3_XXS | `flash-next-strata` | 40.6 (28.1–53.0) | retired UD-IQ4_XS-v31 47.4 (stored answers of 2026-11-10) |
 
 ## Archived: 390-item test (November 10–18, not the ranking)
 
@@ -58,6 +56,7 @@ Owner's decision, November 24: models are ranked by the short tool-use test, sco
 
 ## Recent changes (newest first)
 
+- **Dec 5:** `kolibri-llamacpp` retired at the owner's request ("retire Kolibri 1.1 and Ripple-65B from both server"; Ripple-65B only ran on AMD). Registry entry, pinned llama.cpp runtime manifest and launcher, the shared llama.cpp worker code (no route uses llama.cpp any more), guards, launcher, DSH listing and tests removed; the shared API name `kolibri-1.1-llamacpp` is gone from `benchmarks/shared/models.json` (six shared models now). Saved web-client selections move to `qwen27b-hyperqwen`. The 53.4 GB GGUF (`models/engine-tests/kolibri-1.1-gguf`, SATA) and the PR 32891 build under `runtimes/llamacpp-manual/` are kept, unused, until the owner decides. Afterwards the hub and router were restarted: `/v1/models` lists the ten remaining names and none of the retired ones, and `kolibri-1.1-llamacpp`, `kolibri-llamacpp` and `ripple-65b-vllm` get `model_not_found` (HTTP 404). The validation test was held (stale active model after the restart; see the evidence). [KOLIBRI-RETIRED-20261205.md](evidence/KOLIBRI-RETIRED-20261205.md)
 - **Dec 5 (later):** HyperQwen moved to `ecec722` (vLLM 0.34.0) on the owner's word ("switch hyperqwen"): int8 MLP activations now run through Humming (`--hf-overrides`, as upstream's launchers do) instead of the removed Marlin int8 path; same weights. Short DSH check passed at the same speed (63.4 against 62.7 tok/s). [Evidence](evidence/HYPERQWEN-ECEC722-HUMMING-20261205.md)
 - **Dec 5:** daily engine run (validation test only): Strata 0.2.28 (control 0.1.75.0; no new Linux CUDA engine) promoted, every Strata entry passes at the same speed. HyperQwen `ecec722` (vLLM 0.34.0) did not load: vLLM 0.34 removed `VLLM_MARLIN_INPUT_DTYPE`, which the profile uses for int8 activations; rolled back to `cb84f44` (passes, 62.7 tok/s). [Evidence](evidence/ENGINE-UPDATES-20261205-DAILY.md)
 - **Dec 4:** `qwen4-35b-strata` moved from the PR #7774 build to the Strata 0.2.27 release (owner: "yes, update both"): signed q4_lite CUDA 13 engine 0.1.74 and control 0.1.74.4, same weights, flags and MTP. Strict DSH check passed; first token 2.17 s (2.40), decode 153.0 tok/s (139.5). Still pinned. [Evidence](evidence/QWEN4-STRATA-0227-20261204.md)
@@ -121,7 +120,6 @@ Entries before November 15 are in [HISTORY.md](HISTORY.md).
 - **`glm-maya`** skipped the tool call once in four short checks on Maya 1.1.61; on 1.1.65 it called the tool in 3 of 3 on 1.1.67 in 2 of 2 on 1.1.70 in 1 of 1, on 1.1.71 in 1 of 1, on 1.1.72 in 2 of 2, on 1.1.73 in 1 of 1 and on 1.1.74 in 2 of 2. Keep watching in the daily checks. Maya 1.1.67 fixes wrong expert weights on this kind of setup; its quality score has not been re-run on the fixed engine.
 - **ComfyUI 0.46.0** has only the short 1024² image and 512x288 video checks; the earlier image models' 2048² and the 720p and 1080p video sizes were not re-run on 0.45.0 or 0.46.0 (MiniMax H3 Image was measured on 0.45.0 at 2048² and 4096²). The LTX Mesh entry and the Raylight trial stage give different bytes from run to run on 0.45.0 and 0.46.0, so a changed clip after an update is expected (Raylight was byte-stable on 0.44.0). Open upstream issue 17922 reports a browser-page queue hang with MiniMax H3 on frontend 1.59.6; not tried here (fallback: frontend 1.58.5). [ENGINE-UPDATES-20261126-COMFYUI-046.md](evidence/ENGINE-UPDATES-20261126-COMFYUI-046.md)
 - **Strata 0.2.20, Maya 1.1.74, HyperQwen vLLM 0.34.0** have only short-check numbers; no long-context or sustained run yet. The Nov 7 Flash-Next figures above are still from 0.2.11. Strata 0.2.17 changed the engine and turned the route tail skip off for `flash-next-strata`, so only its short-check speed has been re-measured since (same speed); its long-prompt speed figures and its quality score (measured on engine 0.1.60 with the skip on) have not.
-- **`kolibri-llamacpp`** runs on an unmerged llama.cpp pull request with no human review yet, pinned in `config/daily-update.json`; update it by hand when the pull request merges. Generation falls with context (11 tok/s at 111K, CPU-bound sparse-attention masks), and the web-client prompt is read in several small batches; no multi-hour run. [KOLIBRI-1.1-ROUTER-ENTRY-20261124.md](evidence/KOLIBRI-1.1-ROUTER-ENTRY-20261124.md)
 - **Quality benchmark gaps:** none of the eight ranked entries was run with thinking on (only the Inkling 2 Mini trial, which cannot turn it off); samples are screening-size. From November 22 new models get only the short tool-use test, which does not measure knowledge, maths or coding, and has not yet been run live. [QUALITY-FAST-TEST-PLAN.md](QUALITY-FAST-TEST-PLAN.md)
 - **`data/`** holds many private trial and evidence directories (all gitignored). Pruning them needs the owner's OK.
 - Possible follow-up from Nov 7 research: the DeepSeek entries still use the automatic layer split and might gain from the same hand-set split sweep that helped Flash-Next.

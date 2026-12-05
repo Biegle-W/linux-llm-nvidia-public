@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 from profile_catalog import load_catalog, worker_budget, profile_enabled, budget_systemd_size
 from inference_policy import load_policy
 from visible_terminal import open_monitor, close_backend_monitor
-from inference_swap_guard import WorkerWatch, llama_requests_busy, TelemetryError
+from inference_swap_guard import WorkerWatch, TelemetryError
 from request_admission import RequestAdmission, QueueFull
 from idle_control import claim as claim_idle, release as release_idle, owned_native_idle
 
@@ -69,16 +69,9 @@ class Workers:
         self._idle_probe = None
 
     def native_status(self, profile):
-        metrics = profile.get('native_request_protocol') == 'llama.cpp'
-        path = '/metrics' if metrics else '/status'
-        request = urllib.request.Request('http://127.0.0.1:10000' + path,
+        request = urllib.request.Request('http://127.0.0.1:10000/status',
                                          headers={'Authorization': 'Bearer ' + self.key})
         with OPENER.open(request, timeout=3) as response:
-            if metrics:
-                data = response.read(2 * 1024 * 1024 + 1)
-                if len(data) > 2 * 1024 * 1024:
-                    raise TelemetryError('Worker telemetry too large')
-                return {'busy': llama_requests_busy(data.decode())}
             return json.load(response)
 
     def backend_models(self):
@@ -262,7 +255,7 @@ class Workers:
         # Native Strata/Maya pages call their worker directly, outside this router lock.
         # Observe their status as well before starting a switch.
         previous = all_profiles().get(self.active, {})
-        if previous.get('engine') in ('Strata', 'Maya') or previous.get('native_request_protocol') == 'llama.cpp':
+        if previous.get('engine') in ('Strata', 'Maya'):
             deadline = time.monotonic() + 7200
             while True:
                 try:
@@ -295,8 +288,7 @@ class Workers:
                 unit = MOE_UNIT
                 if os.environ.get('NVIDIA_API_ONLY') != '1':
                     open_monitor('NVIDIA MoE backend', unit, [ROOT / 'data/router' / (p['id'] + '-engine.log')
-                                 for p in profiles().values() if p['engine'] in ('Strata', 'Maya', 'vLLM-offload')] +
-                                 [ROOT / 'data/router/kolibri/engine.log'])
+                                 for p in profiles().values() if p['engine'] in ('Strata', 'Maya', 'vLLM-offload')])
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=30,
                                     env=dict(os.environ, LOCAL_LLM_ROUTER_WORKER='1'))
             if result.returncode:

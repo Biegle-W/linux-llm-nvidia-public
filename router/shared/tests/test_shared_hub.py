@@ -234,7 +234,7 @@ class NamesTests(unittest.TestCase):
         from fixture import ROOT
         for server in ('amd', 'nvidia'):
             names = shared_names.api_names(ROOT, server)
-            self.assertGreaterEqual(len(names), 9, server)
+            self.assertGreaterEqual(len(names), 8, server)
 
     def test_frames_renamed_and_other_lines_unchanged(self):
         raw = b'data: {"model":"internal","choices":[]}\n\n'
