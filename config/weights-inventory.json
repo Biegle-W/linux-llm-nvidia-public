@@ -30,7 +30,6 @@
   "min_weight_bytes": 50000000,
   "min_bytes": 500000000,
   "router_manifest_receipts": [
-    "kolibri-llamacpp",
     "inkling-strata",
     "hy4-flash-strata",
     "hy4-flash-maya",

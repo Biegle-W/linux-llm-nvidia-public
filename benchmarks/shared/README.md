@@ -14,15 +14,15 @@ Hardware-specific parts stay in each repo: engines and their launch settings, qu
 
 ## Models
 
-Seven models run on both servers, on the same engines: Qwen3.8-27B (vLLM and SGLang), Qwen3.8-Flash-Next (Strata), DeepSeek-V4.1-Flash-1017 (Maya and Strata DeepSeek), GLM-5.3-Flash (Maya), Inkling 2 Mini (Strata), Kolibri 1.1 (llama.cpp) and Hy4-Flash (Strata). Each server picks the quant that fits it, so Inkling, Hy4-Flash, Kolibri and GLM use different weights on each side.
+Six models run on both servers, on the same engines: Qwen3.8-27B (vLLM and SGLang), Qwen3.8-Flash-Next (Strata), DeepSeek-V4.1-Flash-1017 (Maya and Strata DeepSeek), GLM-5.3-Flash (Maya), Inkling 2 Mini (Strata) and Hy4-Flash (Strata). Each server picks the quant that fits it, so Inkling, Hy4-Flash and GLM use different weights on each side.
 
-Extra routes, kept as they are: `ripple-65b-vllm` on AMD, `hy4-flash-maya` on NVIDIA (a second engine for Hy4-Flash), and `qwen4-35b-strata` on both servers (Qwen4-35B-A3B UD-IQ4_XS on the Strata PR #7774 build; on AMD since December 4). They are listed under `extra` in `models.json`; an item's `server` names one server or lists both.
+Extra routes, kept as they are: `hy4-flash-maya` on NVIDIA (a second engine for Hy4-Flash), and `qwen4-35b-strata` on both servers (Qwen4-35B-A3B UD-IQ4_XS on the Strata PR #7774 build; on AMD since December 4). They are listed under `extra` in `models.json`; an item's `server` names one server or lists both.
 
 When a model is added on one server, list it in `models.json`: under `models` if both servers run it, under `extra` if only one does.
 
 ## API names
 
-The model names clients see through each server's OpenAI-compatible API are the same on both servers (owner, November 26). `api_names` in `models.json` maps each shared name to the internal route that serves it on AMD and on NVIDIA. `/v1/models` lists the shared names, and requests may use either the shared name or the old internal route id, so saved client selections keep working. A response carries the name the request used. The extra routes keep their names: `ripple-65b-vllm`, `hy4-flash-maya` and `qwen4-35b-strata`.
+The model names clients see through each server's OpenAI-compatible API are the same on both servers (owner, November 26). `api_names` in `models.json` maps each shared name to the internal route that serves it on AMD and on NVIDIA. `/v1/models` lists the shared names, and requests may use either the shared name or the old internal route id, so saved client selections keep working. A response carries the name the request used. The extra routes keep their names: `hy4-flash-maya` and `qwen4-35b-strata`.
 
 | API name | AMD route | NVIDIA route |
 |---|---|---|
@@ -33,7 +33,6 @@ The model names clients see through each server's OpenAI-compatible API are the 
 | `deepseek-v4.1-flash-strata` | `deepseek-v4.1-flash-1017-strata-unsloth-q1` | `deepseek-unsloth-strata` |
 | `glm-5.3-flash-maya` | `glm-5.3-flash-maya` | `glm-maya` |
 | `inkling-2-mini-strata` | `inkling-2-mini-sq-20-strata-2gpu` | `inkling-strata` |
-| `kolibri-1.1-llamacpp` | `kolibri-1.1-iq4_xs` | `kolibri-llamacpp` |
 | `hy4-flash-strata` | `hy4-flash-sq-64-strata` | `hy4-flash-strata` |
 
 ## Tests

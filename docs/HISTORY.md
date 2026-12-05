@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Kolibri 1.1 retired — December 5, 2026
+
+At the owner's request ("retire Kolibri 1.1 and Ripple-65B from both server") `kolibri-llamacpp` was retired: registry entry, pinned llama.cpp runtime, the shared llama.cpp worker and its guards, launcher, DSH listing and tests removed; saved selections move to `qwen27b-hyperqwen`; `benchmarks/shared` drops Kolibri 1.1 and the AMD-only Ripple-65B. Weights and the PR build were deleted later that day at the owner's request (about 51 GB freed on SATA). The router rejects the old names; the validation test passed on `inkling-strata` after a stale active-model state from the restart was cleared ([evidence](evidence/KOLIBRI-RETIRED-20261205.md)).
+
 ## Daily engine run — December 5, 2026
 
 Strata 0.2.28 (control 0.1.75.0; engines unchanged) promoted at the same speed. HyperQwen `ecec722` moved to vLLM 0.34.0, which no longer accepts the profile's `VLLM_MARLIN_INPUT_DTYPE` (int8 activations now go through Humming); it did not load and was rolled back to `cb84f44`. [Evidence](evidence/ENGINE-UPDATES-20261205-DAILY.md)

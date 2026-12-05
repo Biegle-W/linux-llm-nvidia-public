@@ -13,7 +13,7 @@
     "shared_transport.py": "80e205746705b14facc2c309cd4a01e06bee197898a1378b77113cb1bd3be89a",
     "shared_web_search.py": "66afc8731a3cf6ccc66a434e4cd47d50b7f23b54a9061ec48361888924a3b0f0",
     "tests/fixture.py": "99a690ab666d3f9721cb71a5630291d4c76785d242dab586fc18c0e0d1dbded5",
-    "tests/test_shared_hub.py": "0dd3e64d1206d27accee5aada9cfa1785c35d19e263d7bf1ec85b99d6cbfe64f",
+    "tests/test_shared_hub.py": "326dfd9c93d6cf314e74ce60cf0c9e5eaabb719d43a484ae9cbc3aae5b882647",
     "tests/test_shared_manifest.py": "63af966073c8c38b4dee4652b2cfcada767317d1d301363503d2330d88b49a38",
     "tests/test_shared_transport.py": "998a4c40f8f7ec63416697bdcee02a6052471449afe31925fdb3aed4e9054827",
     "tests/test_shared_web_search.py": "fad220fbb2011a2e820c97c611bfdb4000c7be717069cea7a3ad786740d2357b"
