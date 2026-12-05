@@ -8,7 +8,7 @@ This file supplies the NVIDIA tables on the biegle.ca test-results page. Models 
 
 | Route | Model | Quant | Engine | Engine version | Context (tokens) | Weight size (GB) | Disk | Placement |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen27b-hyperqwen | Qwen3.8-27B | AutoRound-INT4-fast-heads-INT8-embedding | HyperQwen-vLLM | vLLM 0.33.0 (HyperQwen cb84f44aafdf) | 86016 | 15.792 | SATA | VRAM only |
+| qwen27b-hyperqwen | Qwen3.8-27B | AutoRound-INT4-fast-heads-INT8-embedding | HyperQwen-vLLM | vLLM 0.34.0 (HyperQwen ecec7220618a) | 86016 | 15.792 | SATA | VRAM only |
 | qwen27b-sglang | Qwen3.8-27B | AutoRound-INT4-fast-heads-INT8-embedding | SGLang | d61ded5b9e2d | 57344 | 15.792 | SATA | VRAM only |
 | flash-next-strata | Qwen3.8-Flash-Next | IQ3_XXS | Strata | 0.2.28 (control 0.1.75.0, Qwen 0.1.65) | 131072 | 75.840 | NVMe | streamed from SSD |
 | glm-maya | GLM-5.3-Flash | Maya-S24 | Maya | 1.1.94 | 65536 | 94.702 | NVMe | streamed from SSD |
@@ -32,7 +32,7 @@ One short DSH web-client tool call on a roughly 5.6K–7K-token prompt, followed
 
 | Route | Prefill (tok/s) | Time to first token (s) | Decode (tok/s) | Prompt tokens | Date | Engine version measured | Source | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen27b-hyperqwen | 2089.7 | 3.01 | 62.6 | not recorded | 2026-12-04 | vLLM 0.33.0 (cb84f44) | docs/evidence/ENGINE-UPDATES-20261204-DAILY.md (cb84f44aafdf) | First load after the rebuild; 62.8 on the repeat, 62.9 before. |
+| qwen27b-hyperqwen | 2086.8 | 2.81 | 63.4 | not recorded | 2026-12-05 | vLLM 0.34.0 (ecec722) | docs/evidence/HYPERQWEN-ECEC722-HUMMING-20261205.md (ecec7220618a) | First load on vLLM 0.34 with int8 MLP activations through Humming; 62.7 on vLLM 0.33 the same morning. |
 | qwen27b-sglang | 2219.46 | 2.785 | 60.135 | 6095 | 2026-11-05 | d61ded5b9e2d | docs/evidence/ALL-ENTRY-BENCHMARKS-20261105.md (d61ded5b9e2d) | Zero native cached tokens. |
 | flash-next-strata | 1273.6 | 4.53 | 68.0 | not recorded | 2026-12-05 | 0.2.28 (control 0.1.75.0, Qwen 0.1.65) | docs/evidence/ENGINE-UPDATES-20261205-DAILY.md (e654c31512de) | Single run; 66.4 before the swap. |
 | glm-maya | 535.9 | 10.35 | 14.1 | not recorded | 2026-12-04 | 1.1.94 | docs/evidence/ENGINE-UPDATES-20261204-DAILY.md (cacbe736262f) | Single run. |

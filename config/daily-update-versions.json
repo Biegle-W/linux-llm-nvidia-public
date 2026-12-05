@@ -1,10 +1,10 @@
 {
   "hyperqwen": {
-    "source_commit": "cb84f44aafdf59de957e0ce86ff42c50da250562",
-    "qualified_on": "2026-12-04T06:40:00",
-    "method": "environment rebuilt by hand (owner: \"do all of them\"); short DSH check twice",
-    "note": "vLLM 0.33.0, patch series 65 + 4 KVarN; same speed (62.6 and 62.8 against 62.9 tok/s). December 5: ecec722 (vLLM 0.34.0) rejected and rolled back: VLLM_MARLIN_INPUT_DTYPE removed in vLLM 0.34 (int8 activations need --quantization humming); needs a profile change.",
-    "evidence": "docs/evidence/ENGINE-UPDATES-20261204-DAILY.md"
+    "source_commit": "ecec7220618a690eb557964f3e03fd7e8880d6ea",
+    "qualified_on": "2026-12-05T08:03:00",
+    "method": "owner: \"switch hyperqwen\"; staged environment swapped in by hand, profile moved from Marlin int8 to Humming int8 (--hf-overrides from scripts/int8_overrides.py, INT8_LAYERS=mlp) with --disable-extensible-kv-cache; short DSH check",
+    "note": "vLLM 0.34.0, patch series 62 + 4 KVarN; same speed (63.4 against 62.7 tok/s on cb84f44). Rollback: data/hyperqwen-switch-20261205/rollback.sh",
+    "evidence": "docs/evidence/HYPERQWEN-ECEC722-HUMMING-20261205.md"
   },
   "sglang": {
     "source_commit": "d61ded5b9e2dc46453d924a3d4db06ec2c373f54",

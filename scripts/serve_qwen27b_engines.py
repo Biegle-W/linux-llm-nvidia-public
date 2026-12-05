@@ -132,6 +132,11 @@ def main():
         binary = ROOT / 'runtimes/env-hyperqwen/bin/vllm'
         if not binary.is_file():
             sys.exit('Missing qualified HyperQwen environment.')
+        # vLLM 0.34 runs int8 activations through Humming, which compiles with NVRTC and loads
+        # libnvrtc-builtins.so.13.0 by soname from the venv (as HyperQwen's own launchers set it).
+        nvrtc = ROOT / 'runtimes/env-hyperqwen/lib/python3.12/site-packages/nvidia/cu13/lib'
+        if nvrtc.is_dir():
+            env['LD_LIBRARY_PATH'] = str(nvrtc) + (':' + env['LD_LIBRARY_PATH'] if env.get('LD_LIBRARY_PATH') else '')
     log = ROOT / 'data/qwen27b-server.log'
     fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     os.fchmod(fd, 0o600)

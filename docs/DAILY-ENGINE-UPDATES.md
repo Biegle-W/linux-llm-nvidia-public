@@ -1,5 +1,9 @@
 # NVIDIA daily engine updates
 
+## 2026-12-05 (later): HyperQwen ecec722 on vLLM 0.34 with Humming int8 (owner: "switch hyperqwen")
+
+- hyperqwen: **promoted**; `cb84f44aafdf` (vLLM 0.33.0) → `ecec7220618a` (vLLM 0.34.0), the environment staged that morning. The profile drops `VLLM_MARLIN_INPUT_DTYPE` and the two `VLLM_MARLIN_INT8_*` patterns (vLLM 0.34 removed Marlin's int8 activations) and gets upstream's `--hf-overrides` group from `scripts/int8_overrides.py` (`INT8_LAYERS=mlp`: int8 per-token activations on the MLP layers through Humming; lm_head, embeddings and MTP keep their own groups, as the old exclude did), `--disable-extensible-kv-cache` (keeps 0.33's KV sizing) and the venv's NVRTC folder on `LD_LIBRARY_PATH` (set by the launcher). Same weights. Short DSH check: **pass**, prefill 2,087 tok/s (2,097), first token 2.81 s (2.79), decode 63.4 tok/s (62.7); the server log shows `Humming layer config: a_dtype=int8` on both cards. [Evidence](evidence/HYPERQWEN-ECEC722-HUMMING-20261205.md)
+
 ## 2026-12-05: daily run — Strata 0.2.28; HyperQwen ecec722 rolled back
 
 Owner: engines to the latest version on both servers every day, verified only by the short tool-call validation test. Upstream review, before and after: [ENGINE-UPDATES-20261205-DAILY.md](evidence/ENGINE-UPDATES-20261205-DAILY.md).
