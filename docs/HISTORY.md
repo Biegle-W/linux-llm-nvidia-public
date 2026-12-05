@@ -6,7 +6,7 @@ Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that nam
 
 ## Kolibri 1.1 retired — December 5, 2026
 
-At the owner's request ("retire Kolibri 1.1 and Ripple-65B from both server") `kolibri-llamacpp` was retired: registry entry, pinned llama.cpp runtime, the shared llama.cpp worker and its guards, launcher, DSH listing and tests removed; saved selections move to `qwen27b-hyperqwen`; `benchmarks/shared` drops Kolibri 1.1 and the AMD-only Ripple-65B. Weights and the PR build kept. The router rejects the old names; the validation test was held after the restart ([evidence](evidence/KOLIBRI-RETIRED-20261205.md)).
+At the owner's request ("retire Kolibri 1.1 and Ripple-65B from both server") `kolibri-llamacpp` was retired: registry entry, pinned llama.cpp runtime, the shared llama.cpp worker and its guards, launcher, DSH listing and tests removed; saved selections move to `qwen27b-hyperqwen`; `benchmarks/shared` drops Kolibri 1.1 and the AMD-only Ripple-65B. Weights and the PR build kept. The router rejects the old names; the validation test passed on `inkling-strata` after a stale active-model state from the restart was cleared ([evidence](evidence/KOLIBRI-RETIRED-20261205.md)).
 
 ## Daily engine run — December 5, 2026
 

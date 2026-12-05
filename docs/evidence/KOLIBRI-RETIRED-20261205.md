@@ -11,7 +11,7 @@ At the owner's request ("retire Kolibri 1.1 and Ripple-65B from both server") `k
 
 ## API check
 
-Afterwards the hub and router were restarted: `/v1/models` lists the ten remaining names and none of the retired ones, and `kolibri-1.1-llamacpp`, `kolibri-llamacpp` and `ripple-65b-vllm` get `model_not_found` (HTTP 404). The validation test (`scripts/daily_engine_update.py --smoke-current inkling-strata`) was held: after the restart the router reported `deepseek-maya` as active although its worker had stopped and both GPUs were at 1 MiB, so the test's idle-and-unloaded precondition failed; it waits for the owner.
+Afterwards the hub and router were restarted: `/v1/models` lists the ten remaining names and none of the retired ones, and `kolibri-1.1-llamacpp`, `kolibri-llamacpp` and `ripple-65b-vllm` get `model_not_found` (HTTP 404). The validation test (`scripts/daily_engine_update.py --smoke-current inkling-strata`) was held: after the restart the router reported `deepseek-maya` as active although its worker had stopped and both GPUs were at 1 MiB, so the test's idle-and-unloaded precondition failed. At the owner's word ("fix them") the stale state was cleared with the owned unload (`POST /router/unload`); the test then **passed** on `inkling-strata`: one strict DSH read-tool round trip, prompt read 2,146.6 tok/s, first token 3.32 s, decode 65.7 tok/s, owned unload, both GPUs back at 1 MiB.
 
 ## Weights and build
 
