@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "profile": "deepseek-maya",
-  "source_commit": "cacbe736262f938ef11fa459d006001da81006f8",
+  "source_commit": "6c46c34f4727059e2f9c5d4bf624ae567ce100f9",
   "binary": {
     "path": "runtimes/maya-unsloth-v1146/maya-ds4",
-    "sha256": "a1ba4557c775049f9c01e07d03c29678cff3642322e1570662e91cbeb6ee47c3"
+    "sha256": "ccbaa5c6425d61aa97b7da4f11e9a59d6c752fc94c9f59a4f480dbf4f7492b14"
   },
   "bounded_cache_cpu_test": "pass",
   "status": "Short daily DSH qualification required; see daily ledger",

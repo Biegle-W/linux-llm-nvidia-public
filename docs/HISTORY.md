@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Daily engine run — December 6, 2026
+
+Only Maya had a new upstream revision: v1.2.1 (`6c46c34`), which with 1.2.0 adds and speeds up a separate Qwen4 engine; the release notes say nothing changes for the other models. Staged in isolation, swapped with pre-images, and all three Maya entries passed the short DSH check (`deepseek-maya` generation 7.9 against 8.4 tok/s, a warning; `hy4-flash-maya` 16.3 against a measuring before-run). Promoted ([evidence](evidence/ENGINE-UPDATES-20261206-MAYA-121.md)).
+
 ## Kolibri 1.1 retired — December 5, 2026
 
 At the owner's request ("retire Kolibri 1.1 and Ripple-65B from both server") `kolibri-llamacpp` was retired: registry entry, pinned llama.cpp runtime, the shared llama.cpp worker and its guards, launcher, DSH listing and tests removed; saved selections move to `qwen27b-hyperqwen`; `benchmarks/shared` drops Kolibri 1.1 and the AMD-only Ripple-65B. Weights and the PR build were deleted later that day at the owner's request (about 51 GB freed on SATA). The router rejects the old names; the validation test passed on `inkling-strata` after a stale active-model state from the restart was cleared ([evidence](evidence/KOLIBRI-RETIRED-20261205.md)).
