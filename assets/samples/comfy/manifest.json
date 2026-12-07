@@ -868,7 +868,54 @@
       "run": "213940-ltx23-mesh-entry-1080p-seed27001",
       "run_result": "pass",
       "validation": "Remux only; decoded RGB frames and audio identical; embedded workflow metadata removed"
+    },
+    {
+      "id": "tela-h3-1k",
+      "date": "2026-12-07",
+      "file": "tela-h3-1k.png",
+      "kind": "image",
+      "width": 1024,
+      "height": 1024,
+      "seed": 27001,
+      "report": "docs/evidence/TELA-H3-TRIAL-20261207.md",
+      "original_sha256": "6dd0d9fe50d362f04af8ef5072b94d42a8352ee0a7fa07c13472d1e6afa133d9",
+      "sha256": "30678c6bec24c4143223721ff97bd71ccab203a1fe1189afded9777b79506b20",
+      "bytes": 1979679,
+      "model": "Tela v0.5.1 MiniMax H3 Image INT4 (W4A8), 6-step PDD, Ostris VAE",
+      "validation": "Compressed pixel data byte-identical; pHYs chunk removed; the Dec 7 entry validation through tela serve produced byte-identical original bytes"
+    },
+    {
+      "id": "tela-h3-2k",
+      "date": "2026-12-07",
+      "file": "tela-h3-2k.png",
+      "kind": "image",
+      "width": 2048,
+      "height": 2048,
+      "seed": 27001,
+      "report": "docs/evidence/TELA-H3-TRIAL-20261207.md",
+      "original_sha256": "e56e3ddaf1afb5321f1ef0e76423dd9ae4c293ba4d2a108632c0e14a31aaa917",
+      "sha256": "2ce5bf978314649503a4ba6ceb6a2d4befb691299e69e9daf691c47e5bac269d",
+      "bytes": 7447296,
+      "model": "Tela v0.5.1 MiniMax H3 Image INT4 (W4A8), 6-step PDD, Ostris VAE",
+      "validation": "Compressed pixel data byte-identical; pHYs chunk removed"
+    },
+    {
+      "id": "tela-h3-fl2va-512x288",
+      "date": "2026-12-07",
+      "file": "tela-h3-fl2va-512x288.mp4",
+      "kind": "video",
+      "width": 512,
+      "height": 288,
+      "seed": 27001,
+      "report": "docs/evidence/TELA-H3-TRIAL-20261207.md",
+      "original_sha256": "19ef62dd23ea3e57ef51c4f58ac46f815ba9bf5d8d40d808cf3df3509c785965",
+      "sha256": "e68828b527cdbfb5d645d340abc45a05ea10e0d2f5da2e7e04fb39df3c74b18b",
+      "bytes": 271105,
+      "model": "Tela v0.5.1 MiniMax H3 FL2VA INT4 (W4A8) + lightx2v 8-step turbo LoRA, generated stereo audio",
+      "frames": 39,
+      "fps": 24.0,
+      "validation": "Remux only, container metadata removed; the Dec 7 entry validation through tela serve produced byte-identical original bytes"
     }
   ],
-  "updated": "2026-11-16"
+  "updated": "2026-12-07"
 }

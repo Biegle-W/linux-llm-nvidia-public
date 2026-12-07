@@ -1,4 +1,4 @@
-"""Install only the guarded ComfyUI desktop shortcut; preserve existing apps."""
+"""Install only the guarded ComfyUI and Tela desktop shortcuts; preserve existing apps."""
 from pathlib import Path
 import subprocess
 
@@ -19,16 +19,26 @@ def content(name,model,video=False):
         text+='\n[Desktop Action '+resolution+']\nName='+resolution+' video\n'+base+' --video-resolution '+resolution+'\n'
     return text
 
+def tela_content(name='Tela MiniMax H3'):
+    """Guarded `tela serve` API on 127.0.0.1:8765 (MiniMax H3 image and FL2VA video), 3080 Ti only."""
+    return '\n'.join([
+        '[Desktop Entry]','Type=Application','Name='+name,
+        'Comment=Tela MiniMax H3 image and video API on http://127.0.0.1:8765 after readiness (RTX 3080 Ti)',
+        'Exec=/usr/bin/python3 "'+str(ROOT/'scripts/visible_terminal.py')+'" foreground --title "'+name+'" -- /usr/bin/python3 "'+str(ROOT/'scripts/tela_run.py')+'" --serve --foreground-backend',
+        'Path='+str(ROOT),'Terminal=true','Icon=applications-graphics','Categories=Graphics;',''])
+
+def install(desktop,text,accepted=()):
+    if desktop.exists() and desktop.read_text() not in (text,*accepted):
+        raise SystemExit('Different existing shortcut preserved: '+desktop.name)
+    desktop.write_text(text);desktop.chmod(0o755)
+    subprocess.run(['desktop-file-validate',str(desktop)],check=True)
+    subprocess.run(['gio','set',str(desktop),'metadata::trusted','true'],check=False)
+    print('Installed Desktop-only '+desktop.stem)
+
 def main():
     for name,model,video in [('ComfyUI Qwen Turbo','qwen-image-2.1-turbo',False),('ComfyUI FLUX3 Klein','flux3-klein',False),('ComfyUI MiniMax H3 Image','minimax-h3-image',False),('ComfyUI Wan 2.2 5B','wan22-5b',True),('ComfyUI LTX 2.3 Mesh','ltx23-mesh',True)]:
-        desktop=Path.home()/'Desktop'/(name+'.desktop')
-        text=content(name,model,video)
-        if desktop.exists() and desktop.read_text() not in (text,legacy_content(name,model,video)):
-            raise SystemExit('Different existing shortcut preserved: '+desktop.name)
-        desktop.write_text(text);desktop.chmod(0o755)
-        subprocess.run(['desktop-file-validate',str(desktop)],check=True)
-        subprocess.run(['gio','set',str(desktop),'metadata::trusted','true'],check=False)
-        print('Installed Desktop-only '+name)
+        install(Path.home()/'Desktop'/(name+'.desktop'),content(name,model,video),(legacy_content(name,model,video),))
+    install(Path.home()/'Desktop/Tela MiniMax H3.desktop',tela_content())
 
     # Retire only the exact generic shortcut created during this setup.
     old=Path.home()/'Desktop/ComfyUI Dual GPU.desktop'

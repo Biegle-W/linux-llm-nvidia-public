@@ -51,6 +51,15 @@ These are native padded-latent generations cropped to exact output dimensions, w
 
 MiniMax H3 Image with the 3-bit GGUF denoiser (AD-Q3_K) and the int8 text encoder streamed from system RAM: 6 Euler steps, CFG 1. The fox images use the same caption and seed 27001 as the other image models and are native generations at each size; the model is tuned for 2048x2048 and above, so 1024 is below its rated range. The sign image comes from the serve-mode check (seed 31001). These are existing test outputs with the embedded workflow metadata removed; the compressed pixel data is unchanged. Every MiniMax H3 image generated on November 15 is kept here: the second seed of each fox run ([1024](minimax-h3-1k-seed27002.png) · [2048](minimax-h3-2k-seed27002.png) · [4096](minimax-h3-4k-seed27002.png)) and the two lighthouse images from the serve-mode check ([seed 31000](minimax-h3-lighthouse-1536x1024-seed31000.png) · [seed 31002](minimax-h3-lighthouse-1536x1024-seed31002.png)). [Research, setup and measurements](../../../docs/evidence/MINIMAX-H3-IMAGE-20261115.md).
 
+## Tela MiniMax H3 — December 7, 2026
+
+| Image | Video |
+|---|---|
+| ![Tela MiniMax H3 2K fox in snow](tela-h3-2k.png) | [512x288 FL2VA clip with audio](tela-h3-fl2va-512x288.mp4) |
+| [Native 1024 PNG](tela-h3-1k.png) · [Native 2048 PNG](tela-h3-2k.png) | 39 frames, 24 fps, AAC stereo |
+
+The Tela v0.5.1 engine on the RTX 3080 Ti alone: MiniMax H3 Image INT4 (W4A8) with the Ostris image VAE, 6-step schedule, and FL2VA INT4 with the lightx2v 8-step turbo LoRA and generated audio. Same fox caption and seed 27001 as the other image models; the video uses the fox prompt of the video entries. These are the trial outputs with metadata removed (pixel and stream data unchanged); the December 7 entry validation through `tela serve` produced byte-identical 1024 image and clip. [Trial](../../../docs/evidence/TELA-H3-TRIAL-20261207.md) · [Entry](../../../docs/evidence/TELA-H3-ENTRY-20261207.md).
+
 ## All other outputs of the November 4-5 runs and later repeats — added November 16
 
 At the owner's request every remaining generated image and clip from the test runs is kept here too, not only the selected first-request samples above. They are existing outputs: second seeds, repeated runs and the interactive-entry runs. Clips whose decoded frames and audio are identical to a sample already kept were not added twice. Metadata was removed the same way as above; no poster frames were made for these.

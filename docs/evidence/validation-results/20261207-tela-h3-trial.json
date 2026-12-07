@@ -1,0 +1,698 @@
+{
+ "img-1024": {
+  "cmd": [
+   "render",
+   "--checkpoint",
+   "minimax-h3-image-int4.safetensors",
+   "--quant",
+   "dit=w4a8",
+   "--lora",
+   "none",
+   "--image-vae",
+   "auto",
+   "--size",
+   "1024x1024",
+   "--seed",
+   "27001",
+   "--vram-budget",
+   "10gb",
+   "--preview",
+   "off",
+   "--prompt",
+   "@data/tela-trial-20261207/fox_prompt.txt",
+   "-o",
+   "fox-1024.png"
+  ],
+  "guard": {
+   "policy": {
+    "worker_ram_high_GiB": 87.76984786987305,
+    "worker_ram_max_GiB": 89.76984786987305,
+    "host_available_min_GiB": 2,
+    "gpu_free_min_MiB": 256,
+    "temperature_max_C": 100,
+    "sample_interval_s": 2,
+    "bad_samples": 3,
+    "swap_occupancy": "unlimited",
+    "swap_write_MiB_s": 1,
+    "swap_combined_MiB_s": 8,
+    "swap_window_s": 30,
+    "active_full_PSI_percent": 10,
+    "loading_full_PSI_percent": 15,
+    "idle_unload_s": 600,
+    "parallel_execution": 1
+   },
+   "memory_high": "94242156544",
+   "memory_max": "96389640192",
+   "gpu_free_min_MiB": 256,
+   "host_available_min_GiB": 2,
+   "bad_samples": 3,
+   "sample_s": 2,
+   "swapguard": {
+    "window_s": 30,
+    "write_mib_s": 1,
+    "combined_mib_s": 8,
+    "pressure_pct": 10
+   },
+   "relaxation": "pinned host RAM for DiT blocks + text encoder (Tela trial only)"
+  },
+  "baseline": {
+   "gpu_free_used_temp": [
+    [
+     11963.0,
+     1.0,
+     29.0
+    ],
+    [
+     9928.0,
+     1.0,
+     23.0
+    ]
+   ],
+   "host_available_KiB": 91430332,
+   "swap_free_KiB": 8388604
+  },
+  "peaks": {
+   "min_free_MiB": [
+    2513.0,
+    9928.0
+   ],
+   "max_temp_C": [
+    36.0,
+    23.0
+   ],
+   "min_host_available_KiB": 82797584,
+   "max_cgroup_bytes": 8783609856,
+   "max_swap_bytes": 0,
+   "max_pressure": 0.0
+  },
+  "violation": null,
+  "unload_confirmed": true,
+  "after": {
+   "gpu_free_used": [
+    [
+     11963.0,
+     1.0
+    ],
+    [
+     9928.0,
+     1.0
+    ]
+   ],
+   "compute_apps": "",
+   "unit_state": "inactive"
+  },
+  "guard_wall_s": 11.5,
+  "perf": [
+   "[tela:perf] qkv_chunk=OFF(rows<=32k) quant_norm=ON attn_gate=ON swiglu_quant=ON mlp_gate=ON cuda_graph=OFF(disabled) ref_cache=OFF text_evictions=1 heap_parks=1 streamed_blocks=6/50 overlap_encode=OFF enc=1.26s dit=2.19s vae=0.15s total=5.11s"
+  ],
+  "ready": [
+   "ready in 1.4 s"
+  ],
+  "stages": [
+   "stages prompt_ms=1264.7 sheet_ms=0.0 keyframe_ms=0.0 guide_ms=0.0 sound_ms=0.0 pack_ms=0.7 restore_ms=238.5 sample_ms=2191.1 decode_ms=153.7"
+  ],
+  "dit": [
+   "dit_load budget_mib=10240 refiner=pinned resident=33/50 heap_mapped_mib=6530.0 heap_used_mib=9862.0 checkpoint_tail_bytes=0",
+   "dit_stream resident=44/50 streamed=6 ring_mib=388.5 arena_mib=494.2 heap_mib=8686.0"
+  ]
+ },
+ "img-2048": {
+  "cmd": [
+   "render",
+   "--preview",
+   "off",
+   "--vram-budget",
+   "10gb",
+   "--checkpoint",
+   "minimax-h3-image-int4.safetensors",
+   "--quant",
+   "dit=w4a8",
+   "--lora",
+   "none",
+   "--image-vae",
+   "auto",
+   "--size",
+   "2048x2048",
+   "--seed",
+   "27001",
+   "--prompt",
+   "@data/tela-trial-20261207/fox_prompt.txt",
+   "-o",
+   "fox-2048.png"
+  ],
+  "guard": {
+   "policy": {
+    "worker_ram_high_GiB": 87.76984786987305,
+    "worker_ram_max_GiB": 89.76984786987305,
+    "host_available_min_GiB": 2,
+    "gpu_free_min_MiB": 256,
+    "temperature_max_C": 100,
+    "sample_interval_s": 2,
+    "bad_samples": 3,
+    "swap_occupancy": "unlimited",
+    "swap_write_MiB_s": 1,
+    "swap_combined_MiB_s": 8,
+    "swap_window_s": 30,
+    "active_full_PSI_percent": 10,
+    "loading_full_PSI_percent": 15,
+    "idle_unload_s": 600,
+    "parallel_execution": 1
+   },
+   "memory_high": "94242156544",
+   "memory_max": "96389640192",
+   "gpu_free_min_MiB": 256,
+   "host_available_min_GiB": 2,
+   "bad_samples": 3,
+   "sample_s": 2,
+   "swapguard": {
+    "window_s": 30,
+    "write_mib_s": 1,
+    "combined_mib_s": 8,
+    "pressure_pct": 10
+   },
+   "relaxation": "pinned host RAM for DiT blocks + text encoder (Tela trial only)"
+  },
+  "baseline": {
+   "gpu_free_used_temp": [
+    [
+     11963.0,
+     1.0,
+     31.0
+    ],
+    [
+     9928.0,
+     1.0,
+     23.0
+    ]
+   ],
+   "host_available_KiB": 91474644,
+   "swap_free_KiB": 8388604
+  },
+  "peaks": {
+   "min_free_MiB": [
+    2171.0,
+    9928.0
+   ],
+   "max_temp_C": [
+    45.0,
+    23.0
+   ],
+   "min_host_available_KiB": 79525080,
+   "max_cgroup_bytes": 12178739200,
+   "max_swap_bytes": 0,
+   "max_pressure": 0.0
+  },
+  "violation": null,
+  "unload_confirmed": true,
+  "after": {
+   "gpu_free_used": [
+    [
+     11963.0,
+     1.0
+    ],
+    [
+     9928.0,
+     1.0
+    ]
+   ],
+   "compute_apps": "",
+   "unit_state": "inactive"
+  },
+  "guard_wall_s": 17.6,
+  "perf": [
+   "[tela:perf] qkv_chunk=OFF(rows<=32k) quant_norm=ON attn_gate=ON swiglu_quant=ON mlp_gate=ON cuda_graph=OFF(disabled) ref_cache=OFF text_evictions=1 heap_parks=0 streamed_blocks=7/50 overlap_encode=OFF enc=1.27s dit=6.64s vae=0.41s total=8.57s"
+  ],
+  "ready": [
+   "ready in 1.3 s"
+  ],
+  "stages": [
+   "stages prompt_ms=1266.3 sheet_ms=0.0 keyframe_ms=0.0 guide_ms=0.0 sound_ms=0.0 pack_ms=3.1 restore_ms=222.0 sample_ms=6643.3 decode_ms=413.4"
+  ],
+  "dit": [
+   "dit_load budget_mib=10240 refiner=pinned resident=33/50 heap_mapped_mib=6530.0 heap_used_mib=9862.0 checkpoint_tail_bytes=0",
+   "dit_stream resident=43/50 streamed=7 ring_mib=388.5 arena_mib=772.4 heap_mib=8490.0"
+  ]
+ },
+ "vid-512x288": {
+  "cmd": [
+   "render",
+   "--preview",
+   "off",
+   "--vram-budget",
+   "10gb",
+   "--checkpoint",
+   "minimax-h3-fl2va-int4.safetensors",
+   "--quant",
+   "dit=w4a8",
+   "--quant",
+   "vae-video-dec=int8",
+   "--lora",
+   "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors:1.0:branch",
+   "--sampler",
+   "euler",
+   "--cfg",
+   "1.0",
+   "--shift",
+   "6/3",
+   "--knots",
+   "1.0,0.976744,0.947368,0.909091,0.857143,0.782609,0.666667,0.461538,0.0",
+   "--size",
+   "512x288",
+   "--frames",
+   "39",
+   "--audio",
+   "generate",
+   "--seed",
+   "27001",
+   "--prompt",
+   "@data/tela-trial-20261207/fox_video_prompt.txt",
+   "-o",
+   "fox-512x288.mp4"
+  ],
+  "guard": {
+   "policy": {
+    "worker_ram_high_GiB": 87.76984786987305,
+    "worker_ram_max_GiB": 89.76984786987305,
+    "host_available_min_GiB": 2,
+    "gpu_free_min_MiB": 256,
+    "temperature_max_C": 100,
+    "sample_interval_s": 2,
+    "bad_samples": 3,
+    "swap_occupancy": "unlimited",
+    "swap_write_MiB_s": 1,
+    "swap_combined_MiB_s": 8,
+    "swap_window_s": 30,
+    "active_full_PSI_percent": 10,
+    "loading_full_PSI_percent": 15,
+    "idle_unload_s": 600,
+    "parallel_execution": 1
+   },
+   "memory_high": "94242156544",
+   "memory_max": "96389640192",
+   "gpu_free_min_MiB": 256,
+   "host_available_min_GiB": 2,
+   "bad_samples": 3,
+   "sample_s": 2,
+   "swapguard": {
+    "window_s": 30,
+    "write_mib_s": 1,
+    "combined_mib_s": 8,
+    "pressure_pct": 10
+   },
+   "relaxation": "pinned host RAM for DiT blocks + text encoder (Tela trial only)"
+  },
+  "baseline": {
+   "gpu_free_used_temp": [
+    [
+     11963.0,
+     1.0,
+     38.0
+    ],
+    [
+     9928.0,
+     1.0,
+     23.0
+    ]
+   ],
+   "host_available_KiB": 91448688,
+   "swap_free_KiB": 8388604
+  },
+  "peaks": {
+   "min_free_MiB": [
+    2275.0,
+    9928.0
+   ],
+   "max_temp_C": [
+    51.0,
+    23.0
+   ],
+   "min_host_available_KiB": 76923932,
+   "max_cgroup_bytes": 14366670848,
+   "max_swap_bytes": 0,
+   "max_pressure": 0.0
+  },
+  "violation": null,
+  "unload_confirmed": true,
+  "after": {
+   "gpu_free_used": [
+    [
+     11963.0,
+     1.0
+    ],
+    [
+     9928.0,
+     1.0
+    ]
+   ],
+   "compute_apps": "",
+   "unit_state": "inactive"
+  },
+  "guard_wall_s": 17.6,
+  "perf": [
+   "[tela:perf] qkv_chunk=OFF(rows<=32k) quant_norm=ON attn_gate=ON swiglu_quant=ON mlp_gate=ON cuda_graph=OFF(disabled) ref_cache=OFF text_evictions=1 heap_parks=2 streamed_blocks=16/50 overlap_encode=OFF enc=1.58s dit=5.98s vae=1.03s total=9.24s"
+  ],
+  "ready": [
+   "ready in 1.6 s"
+  ],
+  "stages": [
+   "stages prompt_ms=1261.4 sheet_ms=0.0 keyframe_ms=0.0 guide_ms=0.0 sound_ms=0.0 pack_ms=1.4 restore_ms=287.7 sample_ms=5976.8 decode_ms=1032.3"
+  ],
+  "dit": [
+   "dit_load budget_mib=10240 refiner=pinned resident=33/50 heap_mapped_mib=6524.0 heap_used_mib=9856.0 checkpoint_tail_bytes=0",
+   "dit_stream resident=34/50 streamed=16 ring_mib=388.5 arena_mib=563.5 heap_mib=6720.0"
+  ]
+ },
+ "serve": {
+  "cmd": [
+   "serve",
+   "--listen",
+   "127.0.0.1:8765",
+   "--checkpoint",
+   "minimax-h3-image-int4.safetensors",
+   "--quant",
+   "dit=w4a8",
+   "--lora",
+   "none",
+   "--image-vae",
+   "auto",
+   "--vram-budget",
+   "10gb",
+   "--preview",
+   "off"
+  ],
+  "guard": {
+   "policy": {
+    "worker_ram_high_GiB": 87.76984786987305,
+    "worker_ram_max_GiB": 89.76984786987305,
+    "host_available_min_GiB": 2,
+    "gpu_free_min_MiB": 256,
+    "temperature_max_C": 100,
+    "sample_interval_s": 2,
+    "bad_samples": 3,
+    "swap_occupancy": "unlimited",
+    "swap_write_MiB_s": 1,
+    "swap_combined_MiB_s": 8,
+    "swap_window_s": 30,
+    "active_full_PSI_percent": 10,
+    "loading_full_PSI_percent": 15,
+    "idle_unload_s": 600,
+    "parallel_execution": 1
+   },
+   "memory_high": "94242156544",
+   "memory_max": "96389640192",
+   "gpu_free_min_MiB": 256,
+   "host_available_min_GiB": 2,
+   "bad_samples": 3,
+   "sample_s": 2,
+   "swapguard": {
+    "window_s": 30,
+    "write_mib_s": 1,
+    "combined_mib_s": 8,
+    "pressure_pct": 10
+   },
+   "relaxation": "pinned host RAM for DiT blocks + text encoder (Tela trial only)"
+  },
+  "baseline": {
+   "gpu_free_used_temp": [
+    [
+     11963.0,
+     1.0,
+     38.0
+    ],
+    [
+     9928.0,
+     1.0,
+     23.0
+    ]
+   ],
+   "host_available_KiB": 91411212,
+   "swap_free_KiB": 8388604
+  },
+  "peaks": {
+   "min_free_MiB": [
+    2271.0,
+    9928.0
+   ],
+   "max_temp_C": [
+    53.0,
+    23.0
+   ],
+   "min_host_available_KiB": 76524728,
+   "max_cgroup_bytes": 14638067712,
+   "max_swap_bytes": 0,
+   "max_pressure": 0.0
+  },
+  "violation": null,
+  "unload_confirmed": true,
+  "after": {
+   "gpu_free_used": [
+    [
+     11963.0,
+     1.0
+    ],
+    [
+     9928.0,
+     1.0
+    ]
+   ],
+   "compute_apps": "",
+   "unit_state": "inactive"
+  },
+  "guard_wall_s": 27.9,
+  "perf": [
+   "[tela:perf] qkv_chunk=OFF(rows<=32k) quant_norm=ON attn_gate=ON swiglu_quant=ON mlp_gate=ON cuda_graph=OFF(disabled) ref_cache=OFF text_evictions=1 heap_parks=1 streamed_blocks=6/50 overlap_encode=OFF enc=1.28s dit=2.21s vae=0.16s total=5.17s",
+   "[tela:perf] qkv_chunk=OFF(rows<=32k) quant_norm=ON attn_gate=ON swiglu_quant=ON mlp_gate=ON cuda_graph=OFF(disabled) ref_cache=OFF text_evictions=1 heap_parks=2 streamed_blocks=16/50 overlap_encode=OFF enc=1.59s dit=5.89s vae=1.03s total=9.15s"
+  ],
+  "ready": [
+   "ready in 1.4 s"
+  ],
+  "stages": [
+   "stages prompt_ms=1282.2 sheet_ms=0.0 keyframe_ms=0.0 guide_ms=0.0 sound_ms=0.0 pack_ms=0.7 restore_ms=241.2 sample_ms=2214.9 decode_ms=155.5"
+  ],
+  "dit": [
+   "dit_load budget_mib=10240 refiner=pinned resident=33/50 heap_mapped_mib=6530.0 heap_used_mib=9862.0 checkpoint_tail_bytes=0",
+   "dit_stream resident=44/50 streamed=6 ring_mib=388.5 arena_mib=494.2 heap_mib=8686.0",
+   "dit_load budget_mib=10240 refiner=pinned resident=33/50 heap_mapped_mib=6524.0 heap_used_mib=9856.0 checkpoint_tail_bytes=0",
+   "dit_stream resident=34/50 streamed=16 ring_mib=388.5 arena_mib=563.5 heap_mib=6720.0"
+  ],
+  "requests": {
+   "health": {
+    "abi_version": 4,
+    "gpu": "RTX 3080 Ti",
+    "jobs_in_progress": 0,
+    "jobs_queued": 0,
+    "ok": true,
+    "preload_codecs": true,
+    "ready": true,
+    "renders": 0,
+    "status": "ok",
+    "version": "0.5.1",
+    "vram_free_mb": 5174,
+    "vram_total_mb": 11963
+   },
+   "ready_s": 2.0,
+   "image": {
+    "status": 200,
+    "wall_s": 5.35
+   },
+   "vram_after_image": [
+    "9722",
+    "1"
+   ],
+   "video_enqueue": {
+    "status": 202,
+    "job": {
+     "completed_at": null,
+     "created_at": 1796630991,
+     "elapsed_s": 0.0,
+     "error": null,
+     "frames": 39,
+     "id": "vid_00000002_424c6def",
+     "model": "minimax-h3-fl2va-int4.safetensors",
+     "object": "video",
+     "progress": 0,
+     "seconds": 1.63,
+     "size": "512x288",
+     "status": "queued"
+    }
+   },
+   "video": {
+    "final": {
+     "completed_at": 1796631003,
+     "created_at": 1796630991,
+     "elapsed_s": 11.1,
+     "error": null,
+     "frames": 39,
+     "height": 288,
+     "id": "vid_00000002_424c6def",
+     "model": "minimax-h3-fl2va-int4.safetensors",
+     "object": "video",
+     "progress": 100,
+     "seconds": 1.63,
+     "size": "512x288",
+     "status": "completed",
+     "tela": {
+      "cache_hit": false,
+      "decode_ms": 1026.443666,
+      "dit_ms": 5724.891906738281,
+      "encode_ms": 1587.845413,
+      "io_ms": 132.535586,
+      "wall_ms": 11099.450268
+     },
+     "width": 512
+    },
+    "wall_s": 12.01
+   },
+   "vram_before_free": [
+    "9694",
+    "1"
+   ],
+   "free": {
+    "status": 200,
+    "body": "{\"ok\":true,\"status\":\"ok\",\"vram_free_mb\":11690,\"vram_total_mb\":11963}",
+    "s": 1.17
+   },
+   "vram_after_free": [
+    "274",
+    "1"
+   ],
+   "vram_after_stop": [
+    "1",
+    "1"
+   ],
+   "procs": "289040 bash -c cd data/tela-trial-20261207; python3 serve_test.py; echo ---; cat guard-serve.out | head -40\n"
+  }
+ },
+ "comfy": {
+  "031105-minimax-h3-image-1024": {
+   "phase": "pass",
+   "runs": [
+    {
+     "seed": 27001,
+     "wall_s": 48.12,
+     "sha256": "c4eeab03804932c6173dfa011fddd608e37ded13061b1db2329a6105e3b0fd5d"
+    },
+    {
+     "seed": 27002,
+     "wall_s": 7.11,
+     "sha256": "e3b3a98a4e2a8f6c6c9c29f86d64e06826112d756101d6d2123ca0ba803bbfb9"
+    }
+   ],
+   "min_free_MiB": [
+    2121.0,
+    6962.0
+   ],
+   "max_temp_C": [
+    55.0,
+    31.0
+   ],
+   "min_host_available_GiB": 60.0,
+   "reservation_released": true
+  },
+  "031355-minimax-h3-image-2048": {
+   "phase": "pass",
+   "runs": [
+    {
+     "seed": 27001,
+     "wall_s": 27.48,
+     "sha256": "18fc43d29cbf7a21f781767a16bd3ab25f5e82d5a0631353cb46199f5bc93e9d"
+    },
+    {
+     "seed": 27002,
+     "wall_s": 15.21,
+     "sha256": "432bafb41a82ebe318f320a1ad0e3199a91182a641cb658aecb094967ea0180e"
+    }
+   ],
+   "min_free_MiB": [
+    1961.0,
+    6962.0
+   ],
+   "max_temp_C": [
+    61.0,
+    39.0
+   ],
+   "min_host_available_GiB": 60.1,
+   "reservation_released": true
+  }
+ },
+ "weights": [
+  {
+   "repo": "sfumato-ai/MiniMax-H3-INT4",
+   "rev": "7b3aca37f1a8447cf60e64108a0e6ae12a5cec2b",
+   "path": "text_encoders/qwen3vl_32b_minimax_h3_int4.safetensors",
+   "size": 14725124160,
+   "sha256": "55aa13b2a012ca32f09f1c898e93f66344f3b897559068d11733dabff6ac0a6b",
+   "dest": "text_encoders/qwen3vl_32b_minimax_h3_int4.safetensors",
+   "download_s": 111.3,
+   "verified": true
+  },
+  {
+   "repo": "sfumato-ai/MiniMax-H3-INT4",
+   "rev": "7b3aca37f1a8447cf60e64108a0e6ae12a5cec2b",
+   "path": "dit/minimax-h3-fl2va-int4.safetensors",
+   "size": 11776375210,
+   "sha256": "2ac9f51e2aa70aa4e2808fd0c8d3f8d45965a5b5bf2e2242728fb0bccee47153",
+   "dest": "diffusion_models/minimax-h3-fl2va-int4.safetensors",
+   "download_s": 96.1,
+   "verified": true
+  },
+  {
+   "repo": "sfumato-ai/MiniMax-H3-INT4",
+   "rev": "7b3aca37f1a8447cf60e64108a0e6ae12a5cec2b",
+   "path": "dit/minimax-h3-image-int4.safetensors",
+   "size": 11785306586,
+   "sha256": "4dadf4aaef6200671e774066249eaa2faf06aa3184bef11f913f4230930ffa05",
+   "dest": "diffusion_models/minimax-h3-image-int4.safetensors",
+   "download_s": 84.2,
+   "verified": true
+  },
+  {
+   "repo": "Comfy-Org/MiniMax-H3",
+   "rev": "4b53a35191437de05370da548e59aeabe2a5a09a",
+   "path": "vae/minimax_h3_video_vae_int8_convrot.safetensors",
+   "size": 2811065184,
+   "sha256": "52a2c8c73583c86e4f41cdcce3a6ad0ea562987bc0bf3d60a0cef5f5c8e60c0e",
+   "dest": "vae/minimax_h3_video_vae_int8_convrot.safetensors",
+   "download_s": 22.1,
+   "verified": true
+  },
+  {
+   "repo": "Comfy-Org/MiniMax-H3",
+   "rev": "4b53a35191437de05370da548e59aeabe2a5a09a",
+   "path": "vae/minimax_h3_audio_vae_fp32.safetensors",
+   "size": 605254808,
+   "sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48",
+   "dest": "vae/minimax_h3_audio_vae_fp32.safetensors",
+   "download_s": 4.9,
+   "verified": true
+  },
+  {
+   "repo": "ostris/ostris_h3_image_vae",
+   "rev": "98d01c458011fb20f48c27a81ec260729daf4a3f",
+   "path": "ostris_h3_image_vae_fp16.safetensors",
+   "size": 1168505512,
+   "sha256": "4df6e2d4f36682c1c3c61bb11fcf862467a1ac261033cd520ec9a873d73a029c",
+   "dest": "vae/ostris_h3_image_vae_fp16.safetensors",
+   "download_s": 8.5,
+   "verified": true
+  },
+  {
+   "repo": "lightx2v/Minimax-h3-Turbo",
+   "rev": "ff0edf44b7a96e1b1b4a0c84287dfe9f6a7d133e",
+   "path": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+   "size": 1956193000,
+   "sha256": "08cfe946033af7d27719b964b6e0a0e50c32138daabbd6ce4137e23df6bf9980",
+   "dest": "loras/minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+   "download_s": 14.4,
+   "verified": true
+  }
+ ],
+ "binaries_sha256": [
+  "771831e48242e0dfb9640a73dabbf29c6d2188bcf217f65909c9e2567696e180  ~/.hermes/tools/ffmpeg-9.0.1-linux-x64/bin/ffmpeg",
+  "59e81a320a5da37e8f12b61035bb88479cc54d7331f2f5a6f0a9db9b798e56c0  ~/.hermes/tools/ffmpeg-9.0.1-linux-x64/bin/ffprobe",
+  "2068b5d2245802529492db056183e73737b17822086294345fed8179a4846f8d  runtimes/tela/v0.5.1/bin/tela",
+  "f4a9559c63ebe00671d55afed7341cd79eea5a643b34d76b39ac538e179d470c  runtimes/tela/v0.5.1/lib/libtela.so",
+  "f4a9559c63ebe00671d55afed7341cd79eea5a643b34d76b39ac538e179d470c  runtimes/tela/v0.5.1/lib/libh3.so",
+  ""
+ ]
+}
