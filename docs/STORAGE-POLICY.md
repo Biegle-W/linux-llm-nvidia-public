@@ -1,5 +1,9 @@
 # Model storage policy
 
+## Tela MiniMax H3 weights — December 7, 2026
+
+The 44.83 GB of Tela MiniMax H3 weights (7 files: INT4 Image and FL2VA DiTs, W4A8 Qwen3-VL text encoder, video, audio and Ostris image VAEs, 8-step turbo LoRA) were moved from the trial folder `engine-tests/tela-h3-trial` to `llm-models/linux-nvidia/tela-h3` on the same SATA drive (a rename; nothing was downloaded). They are linked as `models/tela-h3`. `scripts/tela_run.py` checks SATA placement and every publisher SHA-256 at each start.
+
 ## Kolibri 1.1 retired — December 5, 2026
 
 `kolibri-llamacpp` was retired at the owner's request. Its Q5_K_M GGUF (53.4 GB, `models/engine-tests/kolibri-1.1-gguf`, SATA) and the llama.cpp pull-request 32891 build (`runtimes/llamacpp-manual/kolibri-pr32891-5f4d222-20261124/`) stay on disk as unused files; deleting them needs the owner's yes. `scripts/weights_tracker.py` now reports the GGUF as unused.
@@ -57,6 +61,7 @@ Per-drive usage and unused weights: run `python3 scripts/weights_tracker.py` (re
 | DeepSeek-V4.1-Flash-1017 UD-IQ1_S, shared by Strata and Maya | SSD-streaming with GPU/RAM caches | NVMe shards 1-4; SATA shard 5 (symlinked) | `models/unsloth/deepseek-v41-1017-dynamic31-8a6ec9cf/UD-IQ1_S` |
 | ComfyUI images (Qwen Image 2.1 Turbo, FLUX3 Klein, MiniMax H3 Image) | GPU-resident after loading; the MiniMax H3 text encoder (27 GB) stays in system RAM | Samsung SSD 870 QVO SATA | `models/comfy-images` |
 | ComfyUI video (Wan 2.2 5B, LTX 2.3 Mesh) | GPU-resident after loading | Samsung SSD 870 QVO SATA | `models/comfy-video` |
+| Tela MiniMax H3 (Image and FL2VA INT4, text encoder, VAEs, turbo LoRA) | DiT partly resident on the 3080 Ti, partly streamed from pinned host RAM; text encoder memory-mapped in RAM (owner-approved exception) | Samsung SSD 870 QVO SATA | `models/tela-h3` |
 
 The complete `models/engine-tests` directory is a link to
 `llm-models/linux-nvidia/engine-tests` on the mounted SATA SSD. It includes the

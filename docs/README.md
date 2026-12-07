@@ -47,6 +47,8 @@ Each file records one piece of work and is not updated afterwards, so later work
 
 ### ComfyUI image and video
 
+- [TELA-H3-ENTRY-20261207.md](evidence/TELA-H3-ENTRY-20261207.md): Tela MiniMax H3 added as a desktop entry (`tela serve` on the 3080 Ti, Tela-only RAM exception), short validation — December 7, 2026
+- [TELA-H3-TRIAL-20261207.md](evidence/TELA-H3-TRIAL-20261207.md): Tela v0.5.1 engine trial for MiniMax H3 image, FL2VA video and serve on the RTX 3080 Ti, with a side-by-side against ComfyUI (trial only) — December 7, 2026
 - [WAN1080-FIX-20261105.md](evidence/WAN1080-FIX-20261105.md): Wan 1080p VRAM and Raylight repair — November 5, 2026
 - [COMFY-VIDEO-HD-ENTRIES-20261105.md](evidence/COMFY-VIDEO-HD-ENTRIES-20261105.md): 720p and 1080p video entries and desktop actions — November 5, 2026
 - [COMFY-VIDEO-720P1080P-20261105.md](evidence/COMFY-VIDEO-720P1080P-20261105.md): GPU-only video benchmarks at 720p and 1080p — November 5, 2026

@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "id": "tela-minimax-h3",
+  "name": "Tela MiniMax H3",
+  "status": "maintained-desktop-entry",
+  "approved": "Owner, 2026-12-07 (\"add the Tela entry\"), after the trial in docs/evidence/TELA-H3-TRIAL-20261207.md",
+  "source": "https://github.com/sfumato-ai/tela",
+  "version": "v0.5.1",
+  "tag_commit": "63118a0963d7bd734fa6f07fce010bf032485e5b",
+  "release_asset": "tela-linux-x86_64.tar.gz",
+  "release_asset_sha256": "7bc1b9b867c69da75e1ee7537f43bc279816f87f3cc8e76def5c0985e9bd0b7b",
+  "runtime": "runtimes/tela/v0.5.1",
+  "binary_sha256": {
+    "bin/tela": "2068b5d2245802529492db056183e73737b17822086294345fed8179a4846f8d",
+    "lib/libtela.so": "f4a9559c63ebe00671d55afed7341cd79eea5a643b34d76b39ac538e179d470c"
+  },
+  "ffmpeg": {
+    "directory": "runtimes/tela/ffmpeg-9.0.1/bin",
+    "version": "n9.0.1-11-ge47273f4d9-20260831 (static GPL build with libx264 and AAC)",
+    "sha256": {
+      "ffmpeg": "771831e48242e0dfb9640a73dabbf29c6d2188bcf217f65909c9e2567696e180",
+      "ffprobe": "59e81a320a5da37e8f12b61035bb88479cc54d7331f2f5a6f0a9db9b798e56c0"
+    }
+  },
+  "cache_directory": "runtimes/tela/cache",
+  "checkpoint_directory": "models/tela-h3",
+  "required_transport": "sata",
+  "files": [
+    {
+      "file": "text_encoders/qwen3vl_32b_minimax_h3_int4.safetensors",
+      "bytes": 14725124160,
+      "sha256": "55aa13b2a012ca32f09f1c898e93f66344f3b897559068d11733dabff6ac0a6b",
+      "source": "https://huggingface.co/sfumato-ai/MiniMax-H3-INT4@7b3aca37f1a8:text_encoders/qwen3vl_32b_minimax_h3_int4.safetensors"
+    },
+    {
+      "file": "diffusion_models/minimax-h3-fl2va-int4.safetensors",
+      "bytes": 11776375210,
+      "sha256": "2ac9f51e2aa70aa4e2808fd0c8d3f8d45965a5b5bf2e2242728fb0bccee47153",
+      "source": "https://huggingface.co/sfumato-ai/MiniMax-H3-INT4@7b3aca37f1a8:dit/minimax-h3-fl2va-int4.safetensors"
+    },
+    {
+      "file": "diffusion_models/minimax-h3-image-int4.safetensors",
+      "bytes": 11785306586,
+      "sha256": "4dadf4aaef6200671e774066249eaa2faf06aa3184bef11f913f4230930ffa05",
+      "source": "https://huggingface.co/sfumato-ai/MiniMax-H3-INT4@7b3aca37f1a8:dit/minimax-h3-image-int4.safetensors"
+    },
+    {
+      "file": "vae/minimax_h3_video_vae_int8_convrot.safetensors",
+      "bytes": 2811065184,
+      "sha256": "52a2c8c73583c86e4f41cdcce3a6ad0ea562987bc0bf3d60a0cef5f5c8e60c0e",
+      "source": "https://huggingface.co/Comfy-Org/MiniMax-H3@4b53a3519143:vae/minimax_h3_video_vae_int8_convrot.safetensors"
+    },
+    {
+      "file": "vae/minimax_h3_audio_vae_fp32.safetensors",
+      "bytes": 605254808,
+      "sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48",
+      "source": "https://huggingface.co/Comfy-Org/MiniMax-H3@4b53a3519143:vae/minimax_h3_audio_vae_fp32.safetensors"
+    },
+    {
+      "file": "vae/ostris_h3_image_vae_fp16.safetensors",
+      "bytes": 1168505512,
+      "sha256": "4df6e2d4f36682c1c3c61bb11fcf862467a1ac261033cd520ec9a873d73a029c",
+      "source": "https://huggingface.co/ostris/ostris_h3_image_vae@98d01c458011:ostris_h3_image_vae_fp16.safetensors"
+    },
+    {
+      "file": "loras/minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+      "bytes": 1956193000,
+      "sha256": "08cfe946033af7d27719b964b6e0a0e50c32138daabbd6ce4137e23df6bf9980",
+      "source": "https://huggingface.co/lightx2v/Minimax-h3-Turbo@ff0edf44b7a9:minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors"
+    }
+  ],
+  "device": {
+    "cuda_visible_devices": "0",
+    "gpu": "RTX 3080 Ti (PCI 01:00.0)",
+    "second_card": "unused, must stay idle"
+  },
+  "vram_budget": "10gb",
+  "listen": "127.0.0.1:8765",
+  "serve_checkpoint": "minimax-h3-image-int4.safetensors",
+  "serve_args": [
+    "--quant",
+    "dit=w4a8",
+    "--lora",
+    "none",
+    "--image-vae",
+    "auto"
+  ],
+  "host_ram_streaming_exception": {
+    "scope": "This entry only (tela serve under unit llm-tela-h3.service). Every other model keeps cpu_weight_offload false and the all-on-GPU checks.",
+    "what": "Tela keeps part of the DiT (refiner=pinned host heap, about 10 GB) and the 13.95 GB W4A8 Qwen3-VL text encoder (memory-mapped) in host RAM and streams them to the 3080 Ti.",
+    "approved": "Owner, 2026-12-07"
+  },
+  "modes": {
+    "image": {
+      "endpoint": "/v1/images/generations",
+      "request": {
+        "model": "minimax-h3-image-int4.safetensors",
+        "size": "1024x1024",
+        "response_format": "b64_json"
+      },
+      "notes": "6-step PDD schedule (checkpoint default), euler, cfg 1, Ostris image VAE"
+    },
+    "video": {
+      "endpoint": "/v1/videos",
+      "request": {
+        "model": "minimax-h3-fl2va-int4.safetensors",
+        "size": "512x288",
+        "frames": 39,
+        "audio": "generate",
+        "cfg": 1.0,
+        "sampler": "euler",
+        "quant": [
+          "dit=w4a8",
+          "vae-video-dec=int8"
+        ],
+        "options": [
+          "lora=minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors:1.0:branch",
+          "shift=6/3",
+          "knots=1.0,0.976744,0.947368,0.909091,0.857143,0.782609,0.666667,0.461538,0.0"
+        ]
+      },
+      "notes": "FL2VA text-to-video with generated stereo audio, lightx2v 8-step turbo LoRA as a runtime branch on the INT4 checkpoint; frames must be 17k+5"
+    }
+  },
+  "guard_policy": "config/comfy-runtime.json guard_policy (shared: worker RAM 87.77/89.77 GiB, 2 GiB host reserve, 256 MiB per-card VRAM floor, 3 bad 2 s samples, swap/PSI limits, 100 C stop, 600 s idle stop, one GPU owner via data/GPU-LOCK)",
+  "unit": "llm-tela-h3.service",
+  "desktop_launcher": "Tela MiniMax H3.desktop",
+  "validation": "short: one 1024 image and one 512x288x39 video through the served API, owned stop, both cards back to 1 MiB",
+  "licence": "Tela: Sfumato Source-Available Community License 1.0 (runtimes/tela/v0.5.1/LICENSE; commercial use needs a separate licence). MiniMax H3 weights: MiniMax community licence (territory and commercial limits, see docs/evidence/MINIMAX-H3-IMAGE-20261115.md)"
+}

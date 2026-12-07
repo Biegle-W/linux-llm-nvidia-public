@@ -1,0 +1,93 @@
+{
+ "entry": "tela-minimax-h3",
+ "version": "v0.5.1",
+ "launcher_path": "visible_terminal.py foreground -- scripts/tela_run.py --validate --foreground-backend (same coordinator and worker as the desktop launcher, which uses --serve)",
+ "state": {
+  "phase": "pass",
+  "entry": "tela-minimax-h3",
+  "version": "v0.5.1",
+  "started": 1796651089.0097911,
+  "baseline_free_MiB": [
+   11963,
+   9928
+  ],
+  "invocation": "ec4d4899195841518dba3d4566c5236a",
+  "ready_s": 3.1,
+  "image": {
+   "wall_s": 37.3,
+   "sha256": "6dd0d9fe50d362f04af8ef5072b94d42a8352ee0a7fa07c13472d1e6afa133d9"
+  },
+  "video": {
+   "wall_s": 42.2,
+   "tela": {
+    "cache_hit": false,
+    "decode_ms": 1059.84413,
+    "dit_ms": 5740.7117919921875,
+    "encode_ms": 1845.29942,
+    "io_ms": 143.30884700000001,
+    "wall_ms": 41257.052837
+   },
+   "streams": [
+    {
+     "codec_name": "h264",
+     "codec_type": "video",
+     "width": 512,
+     "height": 288,
+     "nb_frames": "39"
+    },
+    {
+     "codec_name": "aac",
+     "codec_type": "audio",
+     "nb_frames": "52"
+    }
+   ],
+   "sha256": "19ef62dd23ea3e57ef51c4f58ac46f815ba9bf5d8d40d808cf3df3509c785965"
+  },
+  "reservation_released": true,
+  "after_used_MiB": [
+   "1",
+   "1"
+  ],
+  "worker_inactive": true,
+  "guard_stop": false,
+  "idle_stop": false,
+  "finished": 1796651289.4206579
+ },
+ "resources": {
+  "samples": 41,
+  "min_free_MiB": [
+   2271.0,
+   9928.0
+  ],
+  "max_temp_C": [
+   54.0,
+   27.0
+  ],
+  "peak_cgroup_GiB": 30.31,
+  "min_host_available_GiB": 80.3,
+  "max_swap_bytes": 0,
+  "max_full_psi": 0.0,
+  "violations": [],
+  "phases": [
+   "idle",
+   "inference",
+   "loading"
+  ]
+ },
+ "engine": {
+  "ready": [
+   "ready_s=1.88"
+  ],
+  "loads": [
+   "loaded in 1.45 s \u00b7 minimax-h3-image-int4.safetensors",
+   "loaded in 30.58 s \u00b7 minimax-h3-fl2va-int4.safetensors"
+  ],
+  "stages": [
+   "stages prompt_ms=31980.8 sheet_ms=0.0 keyframe_ms=0.0 guide_ms=0.0 sound_ms=0.0 pack_ms=1.8 restore_ms=294.6 sample_ms=2238.3 decode_ms=172.1"
+  ],
+  "renders": [
+   "render \u00b7 render \u00b7 still at 1.00 MP \u00b7 37.1 s (DiT 2.2 \u00b7 encode 32.0 \u00b7 decode 0.2 \u00b7 other 2.7) \u00b7 vae ostris_h3_image_vae_fp16.safetensors (MiniMaxH3ImageVAE 24L 1024d 2D)",
+   "render \u00b7 render \u00b7 1.6 s at 0.14 MP \u00b7 9.8 s (DiT 5.9 \u00b7 encode 1.8 \u00b7 decode 1.1 \u00b7 other 1.0) \u00b7 6.1 s per output second \u00b7 vae minimax_h3_video_vae_int8_convrot.safetensors (ViT3DDecoder int8)"
+  ]
+ }
+}

@@ -4,6 +4,14 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Tela MiniMax H3 desktop entry — December 7, 2026
+
+At the owner's request ("add the Tela entry"), Tela became a maintained desktop entry: launcher "Tela MiniMax H3", `scripts/tela_run.py` and `scripts/tela_worker.py`, and `config/tela-runtime.json`. It runs `tela serve` on the RTX 3080 Ti under the ComfyUI guards and GPU-LOCK. Its host-RAM streaming is an owner-approved exception for this entry only. The trial weights moved to `models/tela-h3` (SATA), and ffmpeg is pinned under `runtimes/tela`. Tela is tracked as a monitored engine. The short validation through the entry's coordinator passed, with outputs byte-identical to the trial's. The trial samples joined the public sample set ([evidence](evidence/TELA-H3-ENTRY-20261207.md)).
+
+## Tela trial for MiniMax H3 — December 7, 2026
+
+At the owner's request (test plan approved December 7), the Tela engine v0.5.1 was tried for MiniMax H3 on the RTX 3080 Ti only. It ran under the ComfyUI guards plus the approved host-RAM streaming exception. Image renders at 1024² and 2048², FL2VA text-to-video with audio (512x288, 39 frames, 8-step turbo LoRA) and the `tela serve` API with `/free` and unload all passed. No guard trip, swap or leftover process. Against the ComfyUI `minimax-h3-image` entry, DiT sampling was 2.19 against 6.1 s at 1024² and 6.64 against 13.5 s at 2048². Trial only: nothing in production changed ([evidence](evidence/TELA-H3-TRIAL-20261207.md)).
+
 ## Daily engine run — December 6, 2026
 
 Only Maya had a new upstream revision: v1.2.1 (`6c46c34`), which with 1.2.0 adds and speeds up a separate Qwen4 engine; the release notes say nothing changes for the other models. Staged in isolation, swapped with pre-images, and all three Maya entries passed the short DSH check (`deepseek-maya` generation 7.9 against 8.4 tok/s, a warning; `hy4-flash-maya` 16.3 against a measuring before-run). Promoted ([evidence](evidence/ENGINE-UPDATES-20261206-MAYA-121.md)).
