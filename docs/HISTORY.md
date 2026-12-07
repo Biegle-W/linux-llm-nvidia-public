@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Qwen4-35B-A3B moved to Strata 0.2.28 + PR #7797 with the DFlash2 drafter (December 7, 2026)
+
+Owner: "switch both". `qwen4-35b-strata` now runs a source build of Strata main `f60fcb3` (v0.2.28 merged) with pull request #7797 from `runtimes/strata-qwen4-df2-f60fcb3` and the DFlash2 drafter (`RadixArk/Qwen4-35B-A3B-Dflash2`, Q8 pack, block-input tap) instead of the MTP layer; same weights, context, cards and K/V. Side test, same prompts, medians of 3: chat 212 against 197 tok/s, agent 381 against 321, 4K prefill 4,305 against 2,947, 16K prefill 7,261 against 4,907; 8,308 experts in VRAM (7,476). Strict DSH check passed; prompt read 3,792 tok/s (2,734), first token 1.62 s (2.17), decode 132.1 tok/s on the short tool call (153.0). Seppia 0.5.0 (one GPU only) was 39-46% slower to generate on the 3080 Ti alone. Still pinned; the 0.2.27 release stays for rollback. [Evidence](evidence/QWEN4-STRATA-DFLASH2-20261207.md)
+
 ## Tela MiniMax H3 desktop entry — December 7, 2026
 
 At the owner's request ("add the Tela entry"), Tela became a maintained desktop entry: launcher "Tela MiniMax H3", `scripts/tela_run.py` and `scripts/tela_worker.py`, and `config/tela-runtime.json`. It runs `tela serve` on the RTX 3080 Ti under the ComfyUI guards and GPU-LOCK. Its host-RAM streaming is an owner-approved exception for this entry only. The trial weights moved to `models/tela-h3` (SATA), and ffmpeg is pinned under `runtimes/tela`. Tela is tracked as a monitored engine. The short validation through the entry's coordinator passed, with outputs byte-identical to the trial's. The trial samples joined the public sample set ([evidence](evidence/TELA-H3-ENTRY-20261207.md)).

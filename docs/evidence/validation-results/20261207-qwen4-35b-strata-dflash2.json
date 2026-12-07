@@ -1,0 +1,83 @@
+{
+ "model": "qwen4-35b-strata",
+ "engine": "Strata source build: main f60fcb3 (v0.2.28 merged) + PR #7797, q4_lite CUDA 13 sm_86, engine and control 0.1.75.0, DFlash2 drafter",
+ "measurement": "strict DSH tool-call check (daily_engine_update.py --smoke-current), first generation",
+ "loading_excluded": true,
+ "prompt_tokens": 5727,
+ "output_tokens": 40,
+ "native_timings": {
+  "cache_n": 0,
+  "prompt_n": 5727,
+  "prompt_ms": 1510.1,
+  "prompt_per_token_ms": 0.264,
+  "prompt_per_second": 3792.5,
+  "predicted_n": 40,
+  "predicted_ms": 302.8,
+  "predicted_per_token_ms": 7.57,
+  "predicted_per_second": 132.1,
+  "draft_n": 46,
+  "draft_n_accepted": 20
+ },
+ "prefill_tps": 3792.5,
+ "ttft_s": 1.616420371006825,
+ "decode_tps": 132.1,
+ "checks": {
+  "tool": true,
+  "tool_result": true,
+  "followup": true,
+  "unload": true
+ },
+ "before": {
+  "engine": "Strata v0.2.27 release (q4_lite engine 0.1.74), MTP spec 2",
+  "prefill_tps": 2733.5,
+  "ttft_s": 2.1704334739915794,
+  "decode_tps": 153.0,
+  "source": "docs/evidence/validation-results/20261204-qwen4-35b-strata-0227.json"
+ },
+ "side_test_medians_of_3": {
+  "prompts": "chat: 256 tokens of prose; agent: code rewrite after a tool result, 256 tokens; cold prefill at 3,689 and 14,795 tokens; temperature 0, thinking off, engine timings",
+  "prod_0.2.27_mtp_spec2_router": {
+   "chat_decode_tps": 197.2,
+   "agent_decode_tps": 320.5,
+   "prefill_4k_tps": 2946.5,
+   "prefill_16k_tps": 4907.0
+  },
+  "new_build_mtp_spec2": {
+   "chat_decode_tps": 205.6,
+   "agent_decode_tps": 284.2,
+   "prefill_4k_tps": 2922.9,
+   "prefill_16k_tps": 4910.7
+  },
+  "new_build_mtp_spec4_minp05": {
+   "chat_decode_tps": 190.0,
+   "agent_decode_tps": 314.1,
+   "prefill_4k_tps": 2952.7,
+   "prefill_16k_tps": 4997.0
+  },
+  "new_build_dflash2_spec6_conf035": {
+   "chat_decode_tps": 212.0,
+   "agent_decode_tps": 380.5,
+   "prefill_4k_tps": 4304.6,
+   "prefill_16k_tps": 7261.4
+  },
+  "new_build_dflash2_spec5_conf02": {
+   "chat_decode_tps": 212.3,
+   "agent_decode_tps": 388.5,
+   "prefill_4k_tps": 4286.5,
+   "prefill_16k_tps": 7242.2
+  },
+  "new_build_dflash2_spec6_conf07": {
+   "chat_decode_tps": 196.9,
+   "agent_decode_tps": 396.0,
+   "prefill_4k_tps": 4294.6,
+   "prefill_16k_tps": 7249.7
+  },
+  "seppia_0.5.0_3080ti_only": {
+   "chat_decode_tps": 120.8,
+   "agent_decode_tps": 174.1,
+   "prefill_4k_tps": 4000,
+   "prefill_16k_tps": 5060,
+   "note": "stream rate and logged prefill time; the engine returns no timings"
+  }
+ }
+}

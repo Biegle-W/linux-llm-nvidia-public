@@ -1,4 +1,4 @@
-"""Exercise the Qwen4-35B-A3B Strata v0.2.27 launch with small fixture files and no GPU."""
+"""Exercise the Qwen4-35B-A3B Strata source-build (DFlash2) launch with small fixture files and no GPU."""
 from contextlib import ExitStack
 from copy import deepcopy
 import hashlib
@@ -52,27 +52,30 @@ class Qwen4StrataRuntime(unittest.TestCase):
     def test_config_matches_trial(self):
         config = prepare_config(self.profile, self.root)
         args = config['args']
-        self.assertEqual(args[args.index('--spec') + 1], '2')
+        self.assertFalse([a for a in args if a.startswith(('--spec', '--mtp', '--draft'))])
         self.assertEqual(args[args.index('--kv') + 1], 'int8')
         self.assertEqual(args[args.index('--expert-cache') + 1], 'auto')
         self.assertEqual(args[args.index('--max-context') + 1], '131072')
-        self.assertEqual(args[args.index('--mtp') + 1], str(self.weights / 'mtp/rt'))
+        self.assertEqual((config['drafting'], config['draft_tap']), ('dflash2', 'block-input'))
+        self.assertEqual(config['draft_model'], str(self.weights / 'dflash2/dflash2-qwen4-q8.pack'))
         self.assertEqual((config['gpu'], config['layer_split'], config['parallel']), ([0, 1], 'auto', 1))
         self.assertEqual(config['env']['STRATA_MTP_STAGE0'], '1')
         self.assertNotIn('--layer-split', args)
 
     def test_drift_is_refused(self):
-        for change in ('engine', 'size', 'settings', 'publisher', 'commit'):
+        for change in ('engine', 'size', 'settings', 'publisher', 'commit', 'drafter'):
             with self.subTest(change=change):
                 pins, profile = deepcopy(self.pins), deepcopy(self.profile)
                 if change == 'engine':
-                    pins['engine_files_sha256']['packages/q4lite/strata'] = '0' * 64
+                    pins['engine_files_sha256']['build-q4lite-sm86/strata'] = '0' * 64
                 elif change == 'size':
                     pins['files'][0]['bytes'] = 6
                 elif change == 'settings':
-                    profile['selected_settings']['spec'] = 4
+                    profile['selected_settings']['draft_tap'] = 'output'
                 elif change == 'publisher':
                     pins['files'][1]['publisher_sha256_matched'] = False
+                elif change == 'drafter':
+                    pins['files'] = [row for row in pins['files'] if not row['file'].startswith('dflash2/')]
                 else:
                     pins['engine_commit'] = 'f' * 40
                 self.save(pins)
@@ -80,10 +83,10 @@ class Qwen4StrataRuntime(unittest.TestCase):
                     prepare_config(profile, self.root)
         self.save()
 
-    def test_launch_command_uses_the_release_control(self):
+    def test_launch_command_uses_the_build_control(self):
         command, cwd, environment = launch_command(self.profile, '/fixture.json', self.root)
         engine = self.root / self.pins['engine_directory']
-        self.assertEqual(command, [str(engine / 'terminal/python/bin/python3'), '-W', 'ignore', str(engine / 'terminal/strata.py'),
+        self.assertEqual(command, [str(engine / '.venv/bin/python'), '-W', 'ignore', str(engine / 'terminal/strata.py'),
                                    'serve', '--profile', '/fixture.json', '--offline'])
         self.assertEqual(cwd, str(engine / 'terminal'))
         self.assertTrue(environment['XDG_STATE_HOME'].startswith(str(self.root / 'data/strata-qwen4')))
@@ -132,7 +135,7 @@ class Qwen4StrataRuntime(unittest.TestCase):
                 launcher.main()
         self.assertEqual(result.exception.code, 0)
         engine = self.root / self.pins['engine_directory']
-        popen.assert_called_once_with([str(engine / 'terminal/python/bin/python3'), '-W', 'ignore', str(engine / 'terminal/strata.py'),
+        popen.assert_called_once_with([str(engine / '.venv/bin/python'), '-W', 'ignore', str(engine / 'terminal/strata.py'),
                                        'serve', '--profile', str(target), '--offline'],
                                       start_new_session=True, cwd=str(engine / 'terminal'))
         config = json.loads(target.read_text())

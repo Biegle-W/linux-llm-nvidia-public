@@ -16,7 +16,7 @@ Speeds are from the latest short check through the router: one real tool call fr
 | `qwen27b-sglang` | same weights | SGLang | 57,344 | 2,130 | 2.9 | 60.1 |
 | `flash-next-strata` | Qwen3.8 Flash Next 125B-A6B, IQ3_XXS (default Flash-Next) | Strata 0.2.28 (Qwen engine 0.1.65) + MTP | 131,072 | 1,274 | 4.5 | 68.0 |
 | `inkling-strata` | Inkling 2 Mini 26B, Strata SQ-10, both cards | Strata 0.2.28 (`strata-inkling` 0.1.73) | 131,072 | 2,138 | 3.3 | 65.7 |
-| `qwen4-35b-strata` | Qwen4-35B-A3B, Unsloth UD-IQ4_XS, both cards | Strata 0.2.27 (q4_lite engine 0.1.74) + MTP | 131,072 | 2,734 | 2.2 | 153.0 |
+| `qwen4-35b-strata` | Qwen4-35B-A3B, Unsloth UD-IQ4_XS, both cards | Strata 0.2.28 source build + PR #7797 (engine 0.1.75.0) + DFlash2 | 131,072 | 3,792 | 1.6 | 132.1 |
 | `glm-maya` | GLM-5.3 Flash 320B-A18B, Maya-S24 | Maya 1.1.94 | 65,536 | 536 | 10.3 | 14.1 |
 | `deepseek-maya` | DeepSeek V4.1 Flash, Unsloth UD-IQ1_S | Maya 1.1.94 | 32,768 | 180-211 | 29-33 | 7.7-9.0 |
 | `deepseek-unsloth-strata` | same weights | Strata 0.2.13 (frozen: later Strata dropped DeepSeek) | 32,768 | 87 (cold; 28 with prompt reuse) | 65.6 (6.0) | 12.0 |

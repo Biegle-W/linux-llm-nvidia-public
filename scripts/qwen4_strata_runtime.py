@@ -1,7 +1,7 @@
-"""Build and check the Qwen4-35B-A3B launch on the Strata v0.2.27 release (q4_lite shape engine 0.1.74, control 0.1.74.4) before the router starts it.
+"""Build and check the Qwen4-35B-A3B launch on the Strata source build (main f60fcb3 with v0.2.28 merged + PR #7797, q4_lite CUDA 13 sm_86, DFlash2 drafter) before the router starts it.
 
 The configuration is generated from the registry and config/qwen4-35b-strata-runtime.json (no private preset).
-It matches the trial's MTP spec 2 arm (docs/evidence/QWEN4-35B-A3B-STRATA-ENTRY-20261204.md) except for the
+It matches arm C of the December 7 side test (docs/evidence/QWEN4-STRATA-DFLASH2-20261207.md) except for the
 log path and the keys the router adds for every Strata entry.
 """
 import hashlib
@@ -14,19 +14,21 @@ PROFILE = 'qwen4-35b-strata'
 MANIFEST = 'config/qwen4-35b-strata-runtime.json'
 MODEL = 'qwen4-35b-a3b-ud-iq4_xs'
 SELECTOR = {'kind': 'strata-generated-config', 'name': MODEL}
-COMMIT = '117c554a849ee34b46be7055de552d32fb1aa2b1'
-EXE = 'packages/q4lite/strata'
-PYTHON = 'terminal/python/bin/python3'
-ENGINE_FILES = {EXE, 'terminal/strata.py', 'terminal/serve/server.py'}
+COMMIT = 'f60fcb314f0e6e58f0609fbcd1b1e83eb263e800'
+EXE = 'build-q4lite-sm86/strata'
+PYTHON = '.venv/bin/python'
+DRAFT_VOCAB = 'terminal/data/draft_vocab.bin'
+DRAFTER = 'dflash2/dflash2-qwen4-q8.pack'
+ENGINE_FILES = {EXE, 'terminal/strata.py', 'terminal/serve/server.py', DRAFT_VOCAB}
 LIBRARY_FILES = {'libcudart.so.13', 'libcublas.so.13', 'libcublasLt.so.13'}
 TOKENIZER_FILES = {'chat_template.jinja', 'merges.txt', 'tokenizer.json', 'token_type.json', 'vocab.json'}
 SOURCE_SHARD = 'UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf'
 TRUNK = 'qwen4-35b-a3b-trunk40.gguf'
 ENVIRONMENT = {'CUDA_DEVICE_ORDER': 'PCI_BUS_ID', 'STRATA_NO_ARENA_THP': '1', 'STRATA_MTP_STAGE0': '1'}
-SETTINGS = {'context': 131072, 'gpu': [0, 1], 'layer_split': 'auto', 'parallel': 1, 'drafting': 'mtp',
-            'spec': 2, 'kv': 'int8', 'expert_cache': 'auto', 'prefill': 4096, 'vram_reserve_mib': 512,
+SETTINGS = {'context': 131072, 'gpu': [0, 1], 'layer_split': 'auto', 'parallel': 1, 'drafting': 'dflash2',
+            'draft_tap': 'block-input', 'kv': 'int8', 'expert_cache': 'auto', 'prefill': 4096, 'vram_reserve_mib': 512,
             'thinking': 'hidden', 'environment': ENVIRONMENT}
-NATIVE_SOURCE = 'runtimes/strata-manual/0.2.27-qwen4-20261204/terminal/serve/server.py'
+NATIVE_SOURCE = 'runtimes/strata-qwen4-df2-f60fcb3/terminal/serve/server.py'
 
 
 def verify_hashes(folder, hashes, required):
@@ -62,19 +64,23 @@ def prepare_config(profile, root=ROOT):
     verify_hashes(tokenizer, pins['tokenizer_files_sha256'], TOKENIZER_FILES)
     if profile['selected_settings'] != SETTINGS:
         raise ValueError('Qwen4 registry settings differ from the trial')
+    if sum(row['file'] == DRAFTER for row in pins['files']) != 1:
+        raise ValueError('Qwen4 DFlash2 drafter pack is not in the runtime manifest')
     return dict(
         engine='strata', exe=str(engine / EXE), cwd=str(weights),
         args=['--pack', str(weights / 'pack-trunk40'), '--native', str(weights / TRUNK),
               '--native-dense-gguf', str(weights / TRUNK), '--ple-gguf', str(weights / SOURCE_SHARD),
               '--expert-profile', str(weights / 'expert-profile.bin'), '--expert-cache', 'auto',
-              '--prefill', '4096', '--max-context', '131072', '--kv', 'int8', '--vram-reserve-mib', '512',
-              '--spec', '2', '--mtp', str(weights / 'mtp/rt')],
+              '--prefill', '4096', '--max-context', '131072', '--kv', 'int8', '--vram-reserve-mib', '512'],
+        # The control writes the DFlash2 flags itself (--draft dflash2 --draft-fallback none --spec 6 --draft-conf by expert slots, its bundled
+        # draft vocabulary) once the run config names the pack; a Qwen4 config with --draft flags in args has them dropped.
+        drafting='dflash2', draft_model=str(weights / DRAFTER), draft_tap='block-input',
         model_name=MODEL, lib_dirs=[str(libraries)], gpu=[0, 1], layer_split='auto', parallel=1,
         env=dict(ENVIRONMENT), tokenizer=str(tokenizer))
 
 
 def launch_command(profile, target, root=ROOT):
-    """The release control with its bundled Python: (command, working directory, extra environment)."""
+    """The source build's own control, run with the folder's .venv: (command, working directory, extra environment)."""
     root = Path(root).resolve()
     pins = json.loads((root / MANIFEST).read_text())
     engine = root / pins['engine_directory']

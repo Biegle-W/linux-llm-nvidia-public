@@ -153,6 +153,7 @@ Each file records one piece of work and is not updated afterwards, so later work
 - [KOLIBRI-1.1-TRIAL-20261124.md](evidence/KOLIBRI-1.1-TRIAL-20261124.md): Kolibri 1.1 Q5_K_M on a llama.cpp pull-request build, both cards, 128K; trial only — November 24, 2026
 - [KOLIBRI-RETIRED-20261205.md](evidence/KOLIBRI-RETIRED-20261205.md): Kolibri 1.1 router entry `kolibri-llamacpp` retired, llama.cpp worker code removed, validation test on `inkling-strata` — December 5, 2026
 - [FLASH-NEXT-IQ4XS-RETIRED-20261124.md](evidence/FLASH-NEXT-IQ4XS-RETIRED-20261124.md): Flash-Next UD-IQ4_XS router entry retired, IQ3_XXS kept — November 24, 2026
+- [QWEN4-STRATA-DFLASH2-20261207.md](evidence/QWEN4-STRATA-DFLASH2-20261207.md): `qwen4-35b-strata` moved to a Strata 0.2.28 source build with pull request #7797 and the DFlash2 drafter; side test against the 0.2.27 release and Seppia 0.5.0, strict DSH check — December 7, 2026
 - [QWEN4-35B-A3B-STRATA-ENTRY-20261204.md](evidence/QWEN4-35B-A3B-STRATA-ENTRY-20261204.md): Qwen4-35B-A3B UD-IQ4_XS on the Strata pull request 7774 build, MTP spec 2, both cards, 128K; trial and router validation — December 4, 2026
 - [INKLING2-MINI-STRATA-ENTRY-20261124.md](evidence/INKLING2-MINI-STRATA-ENTRY-20261124.md): Inkling 2 Mini on Strata, both cards, 128K, replaces the llama.cpp entry — November 24, 2026
 - [GBENCH-TEMPLATE-CHECK-20261123.md](evidence/GBENCH-TEMPLATE-CHECK-20261123.md): gBench chat-template check added to engine updates; baseline 6/6 on all entries — November 23, 2026

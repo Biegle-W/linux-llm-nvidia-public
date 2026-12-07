@@ -103,24 +103,32 @@
       "sha256": "8765f26a2b1733859fac05904299c432a715c48b655ab78bb5e796bd071cb253",
       "publisher_sha256_matched": false,
       "role": "converted MTP drafter (--mtp)"
+    },
+    {
+      "file": "dflash2/dflash2-qwen4-q8.pack",
+      "bytes": 539374592,
+      "sha256": "1893319cd75f00ca72338a63bba42c810de7d9a02e38481a47026856fd835284",
+      "publisher_sha256_matched": false,
+      "role": "DFlash2 drafter (draft_model), Q8 pack made with terminal/tools/dflash2_pack.py from RadixArk/Qwen4-35B-A3B-Dflash2 model.safetensors (sha256 50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d, matches the publisher LFS id)"
     }
   ],
-  "engine_source": "https://github.com/Niko1221/Strata release v0.2.27 (signed feed sequence 145): control package strata-control-0.1.74.4-linux-x86_64 and shape engine strata-q4-lite-0.1.74-linux-x86_64-cuda-cuda13 (the feed entry dates from v0.2.26; 0.2.27 kept it)",
-  "engine_commit": "117c554a849ee34b46be7055de552d32fb1aa2b1",
-  "engine_version": "0.1.74",
-  "engine_build": "signed release package, build_id release-0.1.74-cuda13-13.0 (archs sm_75/86/89/120, q4_lite shape engine, its GGUF-build program strata); feed signature, package digests and the component manifest signature verified with the tag's strata_control on 2026-12-04",
-  "engine_directory": "runtimes/strata-manual/0.2.27-qwen4-20261204",
+  "engine_source": "https://github.com/Niko1221/Strata main f60fcb314 (v0.2.28 e654c31512de merged) + cherry-pick of pull request 7797 (9ebb780e29a35106be4387cdaf075de3d1f33445, Qwen4 DFlash2 shapes for q4_lite)",
+  "engine_commit": "f60fcb314f0e6e58f0609fbcd1b1e83eb263e800",
+  "engine_version": "0.1.75.0",
+  "engine_build": "CUDA 13.0 nvcc, sm_86-real, STRATA_NATIVE_EXPERTS=ON, STRATA_GEOMETRY=q4_lite, gcc-13; built 2026-12-07 (data/qwen4-dflash2-2026-12-07/build-strata-df2.sh)",
+  "engine_directory": "runtimes/strata-qwen4-df2-f60fcb3",
   "engine_files_sha256": {
-    "packages/q4lite/strata": "9344fa71408e8468d76175f361d34388faf21bd3722c4a7852d114141c12d068",
+    "build-q4lite-sm86/strata": "e833299ca1cf1808a776bfc1c9aa927410e1e3984f138a968ba097f594a7cdf3",
     "terminal/strata.py": "ec581fdc88a215ca1cdab3f5b0aed32bbff52bf915ac71e5932314ae45fbc7b0",
-    "terminal/serve/server.py": "f7c83ea8204250ce2495cb42adbc52efc147c59254a2746b0e902474d2046e30"
+    "terminal/serve/server.py": "f7c83ea8204250ce2495cb42adbc52efc147c59254a2746b0e902474d2046e30",
+    "terminal/data/draft_vocab.bin": "b1e1d3a7a9e4bf862dcd5923ce661fb59bbd07907e594df5cf86a62ac235cb91"
   },
-  "control_note": "The release control 0.1.74.4 (terminal/strata.py, run with its bundled Python terminal/python/bin/python3) serves the entry. Its serve/server.py carries the managed idle adapter (scripts/native_idle_policy.py); the unpatched file had sha256 38cc968d15d7cae6b3dc0b4037299a9eb9c3a4b42a1b9cd199760dcf2222b807. Rollback: the PR #7774 build stays in runtimes/strata-qwen4-pr7774-ac85058 and the pre-images are in runtimes/strata-manual/0.2.27-qwen4-20261204/pre-images.",
-  "library_directory": "runtimes/strata-manual/0.2.27-qwen4-20261204/packages/q4lite",
+  "control_note": "The source build's own control (terminal/strata.py, run with the folder's .venv, copied from the PR #7774 build) serves the entry. Its serve/server.py carries the managed idle adapter (scripts/native_idle_policy.py); the unpatched file had sha256 38cc968d15d7cae6b3dc0b4037299a9eb9c3a4b42a1b9cd199760dcf2222b807. Rollback: the v0.2.27 release stays in runtimes/strata-manual/0.2.27-qwen4-20261204 and the pre-images are in data/qwen4-dflash2-2026-12-07/pre-images.",
+  "library_directory": "runtimes/engine-tools/lib/python3.12/site-packages/nvidia/cu13/lib",
   "library_files_sha256": {
     "libcudart.so.13": "96c42e418cec19054186b9429c321603cc190bf26a18104e19408117a2a817b0",
-    "libcublas.so.13": "e70f38efabe986acd5eb683497c62f0f1730a6176ee291d9d24c6e339d1fbf86",
-    "libcublasLt.so.13": "656298c804f5adbb0df930545c17911b9584ab4e5101c0eeb65d1fe881d880f8"
+    "libcublas.so.13": "25cde432108543626df85d887c730bf2cab96803ca16f9654e4abc8d2b45833e",
+    "libcublasLt.so.13": "1489aeb75d55ee55782798343ac66f57771d561cc1fe1e0491568deefa0e6515"
   },
   "tokenizer_directory": "models/strata/models/qwen4-35b-a3b/pack-trunk40/tokenizer",
   "tokenizer_files_sha256": {
@@ -130,12 +138,21 @@
     "token_type.json": "4b6efcb1612066847b5ad7522d44908d311484f022bd521f470daa621c29db36",
     "vocab.json": "4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4"
   },
-  "control_commit": "619a0d3d9d4a48bc4abd1b5c3e1cb73a3b616ff1",
-  "control_version": "0.1.74.4",
+  "control_version": "0.1.75.0",
   "previous_engine": {
-    "engine_source": "Strata PR 7774 build",
-    "engine_commit": "ac85058cad203cbd5aa2ea726fe2156a162eb0ef",
-    "engine_version": "0.1.73",
-    "engine_directory": "runtimes/strata-qwen4-pr7774-ac85058"
-  }
+    "engine_source": "https://github.com/Niko1221/Strata release v0.2.27 (signed feed sequence 145): control package strata-control-0.1.74.4-linux-x86_64 and shape engine strata-q4-lite-0.1.74-linux-x86_64-cuda-cuda13 (the feed entry dates from v0.2.26; 0.2.27 kept it)",
+    "engine_commit": "117c554a849ee34b46be7055de552d32fb1aa2b1",
+    "engine_version": "0.1.74",
+    "engine_directory": "runtimes/strata-manual/0.2.27-qwen4-20261204",
+    "engine_files_sha256": {
+      "packages/q4lite/strata": "9344fa71408e8468d76175f361d34388faf21bd3722c4a7852d114141c12d068",
+      "terminal/strata.py": "ec581fdc88a215ca1cdab3f5b0aed32bbff52bf915ac71e5932314ae45fbc7b0",
+      "terminal/serve/server.py": "f7c83ea8204250ce2495cb42adbc52efc147c59254a2746b0e902474d2046e30"
+    },
+    "library_directory": "runtimes/strata-manual/0.2.27-qwen4-20261204/packages/q4lite",
+    "control_version": "0.1.74.4",
+    "drafting": "MTP mtp/rt, --spec 2"
+  },
+  "engine_pull_request_commit": "9ebb780e29a35106be4387cdaf075de3d1f33445",
+  "drafting": "DFlash2 drafter since 2026-12-07: dflash2/dflash2-qwen4-q8.pack with the block-input tap, named in the run config; the control writes --draft dflash2 --draft-fallback none --spec 6 --draft-conf 0.35 and its bundled draft vocabulary. The MTP files stay on disk for rollback."
 }
