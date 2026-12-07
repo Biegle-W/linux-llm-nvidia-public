@@ -1,5 +1,12 @@
 # NVIDIA daily engine updates
 
+## 2026-12-07: daily run — Maya 1.2.5
+
+Owner's standing daily task, validation test only (short DSH check). Upstream review, before and after: [ENGINE-UPDATES-20261207-MAYA-125.md](evidence/ENGINE-UPDATES-20261207-MAYA-125.md).
+
+- maya: **promoted**; `6c46c34f4727` (v1.2.1) → `0131599a9178` (v1.2.5; 1.2.2 to 1.2.4 speed up the Qwen4 engine, 1.2.5 adds Qwen4 refusal ablation and small DeepSeek, Hy4 and server fixes). `glm-maya` 14.2 against 14.2 tok/s, `deepseek-maya` 8.4 against 8.5, `hy4-flash-maya` 17.0 against 20.8 (the before-run measured its prompt route; first token 40.6 against 191.0 s). Both local patches applied with line offsets only.
+- strata, hyperqwen, sglang **unchanged**; comfyui `v0.47.0`, raylight `1.12.0` pinned, not installed; mesh, gguf **pinned-current**; `qwen4-35b-strata` pinned.
+
 ## 2026-12-06: daily run — Maya 1.2.1
 
 Owner's standing daily task, validation test only (short DSH check). Upstream review, before and after: [ENGINE-UPDATES-20261206-MAYA-121.md](evidence/ENGINE-UPDATES-20261206-MAYA-121.md).

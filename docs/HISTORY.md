@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Daily engine run — December 7, 2026
+
+Only Maya had a new upstream revision: v1.2.5 (`0131599`). 1.2.2 to 1.2.4 speed up the separate Qwen4 engine; 1.2.5 adds Qwen4 refusal ablation and small fixes for DeepSeek, Hy4 and the server. Staged in isolation, swapped with pre-images, and all three Maya entries passed the short DSH check at the same speed (`glm-maya` 14.2 against 14.2 tok/s, `deepseek-maya` 8.4 against 8.5, `hy4-flash-maya` 17.0 against 20.8 (the before-run measured its prompt route; first token 40.6 against 191.0 s)). Promoted ([evidence](evidence/ENGINE-UPDATES-20261207-MAYA-125.md)).
+
 ## Qwen4-35B-A3B moved to Strata 0.2.28 + PR #7797 with the DFlash2 drafter (December 7, 2026)
 
 Owner: "switch both". `qwen4-35b-strata` now runs a source build of Strata main `f60fcb3` (v0.2.28 merged) with pull request #7797 from `runtimes/strata-qwen4-df2-f60fcb3` and the DFlash2 drafter (`RadixArk/Qwen4-35B-A3B-Dflash2`, Q8 pack, block-input tap) instead of the MTP layer; same weights, context, cards and K/V. Side test, same prompts, medians of 3: chat 212 against 197 tok/s, agent 381 against 321, 4K prefill 4,305 against 2,947, 16K prefill 7,261 against 4,907; 8,308 experts in VRAM (7,476). Strict DSH check passed; prompt read 3,792 tok/s (2,734), first token 1.62 s (2.17), decode 132.1 tok/s on the short tool call (153.0). Seppia 0.5.0 (one GPU only) was 39-46% slower to generate on the 3080 Ti alone. Still pinned; the 0.2.27 release stays for rollback. [Evidence](evidence/QWEN4-STRATA-DFLASH2-20261207.md)
