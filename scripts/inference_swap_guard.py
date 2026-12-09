@@ -1,9 +1,12 @@
 """Observe owned-cgroup swap churn; loading and parked pages are not violations."""
 from collections import deque
 import json
+import math
 import os
 from pathlib import Path
 import re
+import signal
+import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -28,6 +31,64 @@ PRESSURE_15_PROFILES = frozenset({'flash-next-strata', 'deepseek-maya', 'deepsee
 
 class TelemetryError(RuntimeError):
     pass
+
+
+def terminate_process_group(child, term_timeout=20, kill_timeout=10):
+    """Stop a start_new_session child process group with SIGKILL escalation."""
+    if child is None:
+        return
+    pid = getattr(child, 'pid', None)
+    if child.poll() is None:
+        if pid is not None:
+            try:
+                os.killpg(pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+        else:
+            child.terminate()
+    try:
+        child.wait(timeout=term_timeout)
+    except subprocess.TimeoutExpired:
+        if pid is not None:
+            try:
+                os.killpg(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        else:
+            child.kill()
+        try:
+            child.wait(timeout=kill_timeout)
+        except subprocess.TimeoutExpired:
+            pass
+
+
+def parse_gpu_telemetry(raw, expected_cards=2):
+    """Parse `temperature.gpu,memory.free` CSV lines from nvidia-smi, failing closed."""
+    cards = []
+    for line in raw.splitlines():
+        if not line.strip():
+            continue
+        parts = [part.strip() for part in line.split(',')]
+        if len(parts) != 2:
+            raise TelemetryError('Malformed nvidia-smi telemetry row')
+        temp, free = float(parts[0]), float(parts[1])
+        if not (math.isfinite(temp) and math.isfinite(free)) or free < 0 or temp < -50:
+            raise TelemetryError('Non-finite or out-of-range GPU telemetry')
+        cards.append([temp, free])
+    if expected_cards is not None and len(cards) != expected_cards:
+        raise TelemetryError(f'Expected GPU telemetry for {expected_cards} cards, got {len(cards)}')
+    return cards
+
+
+def swap_guard_from_policy(policy):
+    """Construct SwapGuard using config/comfy-runtime.json guard_policy fields."""
+    return SwapGuard(
+        window_s=policy.get('swap_window_s', 30),
+        write_mib_s=policy.get('swap_write_MiB_s', 1),
+        combined_mib_s=policy.get('swap_combined_MiB_s', 8),
+        pressure_pct=policy.get('active_full_PSI_percent', 10),
+        bad_samples=policy.get('bad_samples', 3),
+    )
 
 
 class SwapGuard:
@@ -146,7 +207,7 @@ class WorkerWatch:
                 status = json.loads(self.get('/status'))
                 if type(status.get('busy')) is not bool:
                     raise TelemetryError('Native busy status missing')
-                busy = status['busy'] or bool(status.get('compute_active'))
+                busy = status['busy'] or bool(status.get('compute_active')) or bool(status.get('queued'))
                 if status.get('loading'):
                     return 'loading'
                 if status.get('loaded') is False and not busy:
@@ -186,8 +247,30 @@ class WorkerWatch:
             stream.write(json.dumps(row) + '\n')
         self.evidence.chmod(0o600)
         if reason and self.latch:
-            path = ROOT / 'data/router/guard-stops' / (self.profile + '.json')
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(row, indent=2) + '\n')
-            path.chmod(0o600)
+            self._write_latch(row)
         return reason
+
+    def _write_latch(self, row):
+        path = ROOT / 'data/router/guard-stops' / (self.profile + '.json')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(row, indent=2) + '\n')
+        path.chmod(0o600)
+
+    def record_latch(self, reason, extra=None):
+        """Latch a supervisor-detected violation without re-polling worker HTTP telemetry."""
+        violation = self.guard.fail(reason)
+        row = {'time': time.time(), 'profile': self.profile, 'phase': self.last_phase,
+               'limits': {'window_s': self.guard.window_s,
+                          'write_mib_s': self.guard.write_limit,
+                          'combined_mib_s': self.guard.combined_limit,
+                          'pressure_pct': self.guard.pressure_limit},
+               'rates': self.guard.last_rates, 'violation': violation}
+        if extra:
+            row.update(extra)
+        self.evidence.parent.mkdir(parents=True, exist_ok=True)
+        with self.evidence.open('a') as stream:
+            stream.write(json.dumps(row) + '\n')
+        self.evidence.chmod(0o600)
+        if self.latch:
+            self._write_latch(row)
+        return violation

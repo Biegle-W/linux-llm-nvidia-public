@@ -111,6 +111,20 @@ class WeightsTracker(unittest.TestCase):
         for prefix in ('home', 'run/media'):  # no machine-specific absolute paths
             self.assertNotIn(f'/{prefix}/', json.dumps(cfg))
 
+    def test_tela_weights_are_claimed_and_unmounted_sata_kept_does_not_crash(self):
+        write(self.root / 'config/tela-runtime.json', json.dumps({
+            'id': 'tela-minimax-h3', 'checkpoint_directory': 'models/tela-h3',
+            'files': [{'file': 'diffusion_models/h3.safetensors'}],
+        }))
+        write(self.root / 'models/tela-h3/diffusion_models/h3.safetensors', b't' * 250)
+        r = self.report()
+        used = {Path(u['path']).name: u['owners'] for u in r['used']}
+        self.assertEqual(used['h3.safetensors'], ['tela:tela-minimax-h3'])
+        self.assertNotIn('h3.safetensors', {Path(u['path']).name for u in r['unused']})
+        (self.root / 'data/storage-mount.json').unlink()
+        r2 = self.report()
+        self.assertEqual(r2['kept'], [])
+
 
 if __name__ == '__main__':
     unittest.main()

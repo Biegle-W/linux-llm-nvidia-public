@@ -88,22 +88,32 @@ def build(root, component, revision, directory):
         # Copied patched files absent from a new wheel would survive pip uninstall.
         shutil.rmtree(package)
         run([py,'-m','pip','install','--force-reinstall','--no-deps','vllm=='+wheel_version],log,timeout=3600)
+        before_patch = log.stat().st_size if log.exists() else 0
         run(['bash', track / 'patches/apply.sh', package], log)
         run(['bash', track / 'patches/apply.sh', '--kvarn', package], log)
+        patch_out = log.read_bytes()[before_patch:].decode(errors='replace')
+        if re.search(r'\bFAILED\b', patch_out):
+            raise RuntimeError('HyperQwen patch application reported FAILED hunks; inspect build.log')
         # Keep production's separately qualified KVarN and launcher choices. A changed
         # patch layout fails rather than silently rebuilding different architecture.
         production_env = subprocess.check_output([str(root / 'runtimes/env-hyperqwen/bin/python'), '-c',
             'import importlib.metadata as m; print(m.version("vllm"))'], text=True).strip()
         receipt['production_vllm_version'] = production_env
         run([py, '-m', 'compileall', '-q', package], log)
-        # New wheel console scripts name the staging interpreter. Activation moves
-        # this environment to the canonical path, so retain valid shebangs there.
-        old_prefix = ('#!' + str(env)).encode()
+        # New wheel console scripts and pip /bin/sh exec trampolines name the staging
+        # interpreter. Rewrite every text entry in bin/ to the canonical production path.
+        old_env_bytes = str(env).encode()
+        new_env_bytes = str(root / 'runtimes/env-hyperqwen').encode()
         for script in (env / 'bin').iterdir():
             if script.is_file() and not script.is_symlink():
                 raw = script.read_bytes()
-                if raw.startswith(old_prefix):
-                    script.write_bytes(raw.replace(old_prefix, ('#!' + str(root / 'runtimes/env-hyperqwen')).encode(), 1))
+                if b'\x00' not in raw and old_env_bytes in raw:
+                    script.write_bytes(raw.replace(old_env_bytes, new_env_bytes))
+        for script in (env / 'bin').iterdir():
+            if script.is_file() and not script.is_symlink():
+                raw = script.read_bytes()
+                if b'\x00' not in raw and old_env_bytes in raw:
+                    raise RuntimeError('Staging path remains in HyperQwen bin script: ' + script.name)
         receipt['directories'].append({'target': str(root / 'runtimes/env-hyperqwen'), 'candidate': str(env)})
     elif kind == 'sglang':
         patch = root / json.loads((root/'config/sglang-runtime.json').read_text())['patch']

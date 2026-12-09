@@ -8,13 +8,15 @@ API id, model and quantization, engine and its runtime manifest, allocated conte
 
 The catalog rejects duplicate model/quant/engine combinations, dense context that does not match the engine arguments, and unqualified CPU weight offload. Flash-Next has one entry, `flash-next-strata` (IQ3_XXS); the second entry `flash-next-iq4xs-strata` (UD-IQ4_XS-v31) was retired on November 24, 2026 and its weights were deleted on November 25, 2026. Two pairs share one checkpoint on disk: `qwen27b-hyperqwen` / `qwen27b-sglang`, and `deepseek-maya` / `deepseek-unsloth-strata`.
 
-Inkling 2 Mini is Thinking Machines Lab's Apache 2.0 26B looped MoE. `inkling-strata` (since November 24, 2026) serves the Strata SQ-10 pack (10.5 GB, NVMe) on Strata's own `strata-inkling` engine across both cards with an automatic layer split and 131,072 tokens, text only, thinking hidden. `scripts/inkling_strata_runtime.py` writes and checks its launch preset. It replaced `inkling-llamacpp` (UD-Q4_K_M on llama.cpp, 32K, thinking always on), which was retired the same day; its GGUF stays on SATA until space is needed.
+Inkling 2 Mini is Thinking Machines Lab's Apache 2.0 26B looped MoE. `inkling-strata` (since November 24, 2026) serves the Strata SQ-10 pack (10.5 GB, NVMe) on Strata's own `strata-inkling` engine across both cards with an automatic layer split and 131,072 tokens, text only, thinking hidden. `scripts/inkling_strata_runtime.py` writes and checks its launch preset. It replaced `inkling-llamacpp` (UD-Q4_K_M on llama.cpp, 32K, thinking always on), which was retired the same day; its GGUF was deleted on November 25, 2026.
 
-Kolibri 1.1 (`kolibri-llamacpp`, Q5_K_M on a pinned llama.cpp pull-request build, added November 24, 2026) was retired on December 5, 2026 at the owner's request; no entry runs on llama.cpp since then. Its GGUF and build stay on disk, unused, until the owner decides.
+Kolibri 1.1 (`kolibri-llamacpp`, Q5_K_M on a pinned llama.cpp pull-request build, added November 24, 2026) was retired on December 5, 2026 at the owner's request; no entry runs on llama.cpp since then. Its GGUF and PR build were deleted the same day at the owner's request.
+
+Qwen4-35B-A3B (`qwen4-35b-strata`, Unsloth UD-IQ4_XS, added December 4, 2026) runs on a pinned Strata 0.2.28 + PR #7797 source build with the DFlash2 drafter (`config/qwen4-35b-strata-runtime.json`), 131,072 context, 8,308 experts in VRAM across both cards, thinking off by default.
 
 Tencent Hy4-Flash 220B-A12B uses SQ-96 on the 12 GB card with the experts in RAM and Engram on NVMe. `hy4-flash-strata` serves text and small pictures with 131,072 tokens (context memory reserved at start; pictures of 1024 pixels and larger are refused). The trial passed a tool call and follow-up. Router load, the short check and an owned unload passed on November 22.
 
-The text entry `hy4-flash-maya` splits Maya-L across both cards at 131,072 tokens and reads the n-gram table from the SATA SSD. It is the only entry whose soft memory cap equals its hard limit (89.77 GiB), approved by the owner on November 23 because the shared soft cap throttled its memory-mapped model into the pressure guard. It passed the router checks; its short tool-use test scored 43.3 (`hy4-flash-strata` 57.9); under that sustained load the memory-pressure guard stopped it at minute 30. A separate Inkling SQ-10 entry on Strata was tried and dropped (see the Inkling trial note).
+The text entry `hy4-flash-maya` splits Maya-L across both cards at 131,072 tokens and reads the n-gram table from the SATA SSD. It is the only entry whose soft memory cap equals its hard limit (89.77 GiB), approved by the owner on November 23 because the shared soft cap throttled its memory-mapped model into the pressure guard. On the Nov 24-25 49-item short tool-use rerun it scored 48.1 (`hy4-flash-strata` 58.5), and on the Dec 4 rank tier both Hy4 routes scored 54/75.
 
 ## Selection rule
 
@@ -24,4 +26,4 @@ Keep a qualified configuration that no other configuration beats on prefill/TTFT
 
 - Measurements must follow [BENCHMARK-REPORTING.md](BENCHMARK-REPORTING.md); weights must follow [STORAGE-POLICY.md](STORAGE-POLICY.md).
 - After editing the registry run the unit tests and `python3 dsh/configure.py`, then a short real DSH tool-call check through the router and an unload.
-- Retiring an entry touches many files; the checklist is in [AGENTS.md](../AGENTS.md) and commit `b517776` is a worked example.
+- Adding or retiring an entry: follow [MODEL-LIFECYCLE-RUNBOOK.md](MODEL-LIFECYCLE-RUNBOOK.md) (commit `b517776` is a worked retirement example).

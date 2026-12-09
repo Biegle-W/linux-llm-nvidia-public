@@ -33,22 +33,25 @@
       ],
       "upstream": "https://github.com/mw00/project-maya.git",
       "builder": "maya-pair",
-      "channel": "stable"
+      "channel": "latest"
     },
     {
       "id": "strata",
       "profiles": [
         "flash-next-strata",
-        "deepseek-unsloth-strata",
         "hy4-flash-strata",
         "inkling-strata"
       ],
       "upstream": "https://github.com/Niko1221/Strata.git",
       "builder": "strata-signed",
-      "channel": "stable"
+      "channel": "latest"
     }
   ],
   "pinned_profiles": [
+    {
+      "profile": "deepseek-unsloth-strata",
+      "reason": "Frozen on Strata v0.2.13 (engine dsv41 0.1.59, commit d2f0964) under runtimes/strata-unsloth-029; upstream dropped DeepSeek support in Strata 0.2.14 (config/deepseek-unsloth-runtime.json)."
+    },
     {
       "profile": "qwen4-35b-strata",
       "reason": "Strata source build (main f60fcb3 with v0.2.28 merged + PR #7797 9ebb780e, q4_lite CUDA 13 sm_86) with the DFlash2 drafter in runtimes/strata-qwen4-df2-f60fcb3, moved from the v0.2.27 release on the owner's word on 2026-12-07 (\"switch both\"). Move it by hand, only on the owner's word (config/qwen4-35b-strata-runtime.json)"
@@ -65,8 +68,6 @@
       "config/maya-hy4-runtime.json"
     ],
     "strata": [
-      "config/deepseek-unsloth-runtime.json",
-      "scripts/strata_unsloth_runtime.py",
       "config/hy4-flash-strata-runtime.json",
       "scripts/hy4_flash_strata_runtime.py",
       "config/inkling-strata-runtime.json",
@@ -77,14 +78,14 @@
     {
       "id": "comfyui",
       "upstream": "https://github.com/Comfy-Org/ComfyUI.git",
-      "channel": "stable",
+      "channel": "latest",
       "installed_release": "v0.46.0",
       "reason": "GPU-only image/video stack requires workflow/residency qualification."
     },
     {
       "id": "raylight",
       "upstream": "https://github.com/komikndr/raylight.git",
-      "channel": "stable",
+      "channel": "latest",
       "installed_release": "1.11.0",
       "reason": "Shared ComfyUI video stack; keep qualified collective/placement patches."
     },
@@ -105,7 +106,7 @@
     {
       "id": "tela",
       "upstream": "https://github.com/sfumato-ai/tela.git",
-      "channel": "stable",
+      "channel": "latest",
       "installed_release": "v0.5.1",
       "reason": "Tela MiniMax H3 desktop entry (config/tela-runtime.json); install the prebuilt Linux release by hand, pin its SHA-256 and run the short validation (scripts/tela_run.py --validate)."
     }

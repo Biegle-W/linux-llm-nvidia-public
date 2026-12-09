@@ -7,18 +7,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from update_policy import compare
+from update_policy import compare_short
 from update_transaction import Transaction, write_json
 from daily_update_owner import allowed_reservation, owner_valid
-
-
-def good():
-    return {'profile':'test','context':32768,'fixture_sha256':'fixed','settings_sha256':'settings',
-            'hardware_sha256':'hardware','prompt_tokens':[2200]*3,'output_tokens':[128]*3,
-            'repetitions':3,'prefill_tps':100,'decode_tps':50,'ttft_s':2,
-            'checks':dict.fromkeys(['json','arithmetic','retrieval','sustained','reload'],True),
-            'resources_passed':True,'telemetry_samples':50,'retrieval_input_tokens':29450,
-            'sustained_generation_s':120}
 
 
 def short_good():
@@ -26,25 +17,15 @@ def short_good():
 
 
 class PromotionTests(unittest.TestCase):
-    def test_matched_passing_candidate_and_inclusive_speed_boundaries(self):
-        baseline=good(); candidate=good();candidate.update(prefill_tps=95,decode_tps=47.5,ttft_s=2.5)
-        self.assertTrue(compare(baseline,candidate)['passed'])
-        candidate['decode_tps']=47.49;self.assertFalse(compare(baseline,candidate)['passed'])
-
-    def test_quality_resource_and_measurement_fail_closed(self):
-        for field,value in [('resources_passed',False),('telemetry_samples',0),('sustained_generation_s',89),
-                            ('retrieval_input_tokens',10000),('repetitions',2),('output_tokens',[127]*3),
-                            ('decode_tps',float('nan')),('prefill_tps',0),('fixture_sha256','changed'),
-                            ('settings_sha256','changed'),('hardware_sha256','changed'),('context',16384)]:
-            with self.subTest(field=field):
-                candidate=good();candidate[field]=value;self.assertFalse(compare(good(),candidate)['passed'])
-        candidate=good();candidate['checks']['reload']=False;self.assertFalse(compare(good(),candidate)['passed'])
-        candidate=good();candidate['vision']=True;self.assertFalse(compare(good(),candidate)['passed'])
-        candidate=good();candidate['tools']=True;self.assertFalse(compare(good(),candidate)['passed'])
-
-    def test_bad_production_cannot_be_used_to_promote(self):
-        baseline=good();baseline['checks']['json']=False
-        self.assertFalse(compare(baseline,good())['passed'])
+    def test_short_policy_promotes_small_slowdown_and_rejects_severe_or_broken(self):
+        baseline=short_good(); candidate=short_good(); candidate.update(prefill_tps=80,decode_tps=40,ttft_s=3)
+        res=compare_short(baseline,candidate)
+        self.assertTrue(res['passed']); self.assertTrue(res['warnings'])
+        candidate['decode_tps']=24.9
+        res=compare_short(baseline,candidate)
+        self.assertFalse(res['passed']); self.assertTrue(res['speed_only_failure'])
+        bad=short_good(); bad['cached_tokens']=None
+        self.assertFalse(compare_short(baseline,bad)['passed'])
 
 
 class TransactionTests(unittest.TestCase):
@@ -362,92 +343,13 @@ class CommitIdentityTests(unittest.TestCase):
 
 class MemoryEventTests(unittest.TestCase):
     def test_soft_throttle_does_not_hide_hard_failure_or_missing_counters(self):
-        from update_qualification import check_memory_events
+        from update_short_qualification import check_memory_events
         self.assertEqual(check_memory_events('high 530\nmax 0\noom 0\noom_kill 0\n')['high'],530)
         for name in ('max','oom','oom_kill'):
             values={'high':530,'max':0,'oom':0,'oom_kill':0};values[name]=1
             with self.assertRaises(RuntimeError):check_memory_events('\n'.join(k+' '+str(v) for k,v in values.items()))
         with self.assertRaises(RuntimeError):check_memory_events('high 0\n')
         with self.assertRaises(ValueError):check_memory_events('high unknown\nmax 0\noom 0\noom_kill 0\n')
-
-
-
-
-class RetrievalCountingTests(unittest.TestCase):
-    def qualification(self, root, engine, actual=29450):
-        from update_qualification import Qualification
-        from unittest.mock import Mock
-        profile = 'flash-next-strata' if engine == 'Strata' else 'glm-maya'
-        cfg = root / 'data/router' / (profile + '-runtime.json')
-        cfg.parent.mkdir(parents=True, exist_ok=True)
-        cfg.write_text(json.dumps({'tokenizer': str(root / 'pinned-tokenizer')}))
-        (root / 'pinned-tokenizer').mkdir(exist_ok=True)
-        (root / 'pinned-tokenizer/tokenizer.json').write_text(json.dumps({'model': {'type':'BPE'}}))
-        q = object.__new__(Qualification)
-        q.root, q.p = root, {'id': profile, 'engine': engine, 'allocated_context': 32768}
-        q.request = Mock(return_value={'answer': json.dumps({'start':'COPPER-8271-ORBIT',
-            'middle':'VELVET-4936-HARBOR','end':'QUARTZ-6182-RIVER'}),
-            'usage': {'prompt_tokens': actual, 'prompt_tokens_details': {'cached_tokens':0}}})
-        return q
-
-    def test_strata_uses_pinned_tokenizer_without_unsupported_endpoint(self):
-        from unittest.mock import Mock
-        with tempfile.TemporaryDirectory() as temp:
-            root=Path(temp); q=self.qualification(root, 'Strata')
-            q.http=Mock(side_effect=AssertionError('Strata has no token-count endpoint'))
-            with patch('update_qualification.subprocess.check_output', return_value='29491') as count:
-                self.assertEqual(q.retrieval(),29450)
-            q.http.assert_not_called()
-            payload=json.loads(count.call_args.kwargs['input'])
-            self.assertEqual(payload['path'],str(root/'pinned-tokenizer/tokenizer.json'))
-            q.request.assert_called_once()
-
-    def test_maya_keeps_native_token_counter(self):
-        import io
-        from unittest.mock import Mock
-        with tempfile.TemporaryDirectory() as temp:
-            q=self.qualification(Path(temp), 'Maya')
-            q.http=Mock(return_value=io.BytesIO(b'{"tokens":29491}'))
-            with patch('update_qualification.subprocess.check_output') as count:
-                self.assertEqual(q.retrieval(),29450)
-            count.assert_not_called();self.assertEqual(q.http.call_args.args[0],'/api/tokens')
-
-    def test_estimate_does_not_replace_actual_usage_coverage_gate(self):
-        from unittest.mock import Mock
-        with tempfile.TemporaryDirectory() as temp:
-            q=self.qualification(Path(temp), 'Strata',actual=10000);q.http=Mock()
-            with patch('update_qualification.subprocess.check_output', return_value='29491'):
-                with self.assertRaisesRegex(RuntimeError,'Retrieval below allocated context'):
-                    q.retrieval()
-
-
-class NativeCheckpointCountingTests(unittest.TestCase):
-    def test_native_format_uses_resolved_terminal_bundle(self):
-        from update_qualification import checkpoint_token_count
-        with tempfile.TemporaryDirectory() as temp:
-            root=Path(temp); directory=root/'pack-tokenizer';directory.mkdir()
-            (directory/'tokenizer.json').write_text('{"model":"gpt2","pre":"qwen35"}')
-            bundle=root/'pinned-terminal';(bundle/'bin').mkdir(parents=True)
-            (bundle/'bin/strata').touch();(root/'runtimes/bin').mkdir(parents=True)
-            (root/'runtimes/bin/strata').symlink_to(bundle/'bin/strata')
-            with patch('update_qualification.subprocess.check_output',return_value='29498') as count:
-                self.assertEqual(checkpoint_token_count(root,directory,'archive'),29498)
-            args=count.call_args.args[0];payload=json.loads(count.call_args.kwargs['input'])
-            self.assertEqual(args[0],str(bundle/'python/bin/python3'))
-            self.assertEqual(payload['tools'],str(bundle/'tools'))
-            self.assertEqual(payload['directory'],str(directory))
-            self.assertIn('from strata_tokenizer import Tokenizer',args[2])
-            self.assertEqual(count.call_args.kwargs['timeout'],120)
-
-    def test_native_counter_failure_remains_fail_closed(self):
-        import subprocess
-        from update_qualification import checkpoint_token_count
-        with tempfile.TemporaryDirectory() as temp:
-            root=Path(temp);directory=root/'tokenizer';directory.mkdir()
-            (directory/'tokenizer.json').write_text('{"model":"gpt2","pre":"qwen35"}')
-            with patch('update_qualification.subprocess.check_output',side_effect=subprocess.CalledProcessError(1,['counter'])):
-                with self.assertRaises(subprocess.CalledProcessError):
-                    checkpoint_token_count(root,directory,'archive')
 
 
 class CatalogCoverageTests(unittest.TestCase):

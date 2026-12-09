@@ -1,27 +1,27 @@
 # NVIDIA LLM server results
 
-Last updated: 2026-12-05
+Last updated: 2026-12-09
 
-This file supplies the NVIDIA tables on the biegle.ca test-results page. Models are ranked by the short tool-use test (owner's decision, 2026-11-24); the 390-item test is archived. It is updated in the same commit as any change to the router or results. The AMD repository reports results on different test items, so the two sets are not comparable.
+This file supplies the NVIDIA tables on the biegle.ca test-results page. Since 2026-12-04 the main quality ranking on both servers is the shared **rank tier** (`benchmarks/shared/rank/`); the **short tool-use test** (shared item list since 2026-11-26) is the tool-calling ranking, and the 390-item test is archived. It is updated in the same commit as any change to the router or results.
 
 ## Enabled routes
 
 | Route | Model | Quant | Engine | Engine version | Context (tokens) | Weight size (GB) | Disk | Placement |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen27b-hyperqwen | Qwen3.8-27B | AutoRound-INT4-fast-heads-INT8-embedding | HyperQwen-vLLM | vLLM 0.34.0 (HyperQwen ecec7220618a) | 86016 | 15.792 | SATA | VRAM only |
+| qwen27b-hyperqwen | Qwen3.8-27B | AutoRound-INT4-fast-heads-INT8-embedding | HyperQwen-vLLM | vLLM 0.34.0 (HyperQwen b5f89fbe1ab5) | 86016 | 15.792 | SATA | VRAM only |
 | qwen27b-sglang | Qwen3.8-27B | AutoRound-INT4-fast-heads-INT8-embedding | SGLang | d61ded5b9e2d | 57344 | 15.792 | SATA | VRAM only |
-| flash-next-strata | Qwen3.8-Flash-Next | IQ3_XXS | Strata | 0.2.28 (control 0.1.75.0, Qwen 0.1.65) | 131072 | 75.840 | NVMe | streamed from SSD |
-| glm-maya | GLM-5.3-Flash | Maya-S24 | Maya | 1.1.94 | 65536 | 94.702 | NVMe | streamed from SSD |
-| deepseek-maya | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S (Unsloth Dynamic3.1) | Maya | 1.1.94 | 32768 | 232.97960842 | NVMe + SATA | streamed from SSD |
-| deepseek-unsloth-strata | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S (Unsloth Dynamic3.1) | Strata | 0.2.13 (DSV4.1 0.1.59, control 0.1.75.0) | 32768 | 232.97960842 | NVMe + SATA | streamed from SSD |
-| inkling-strata | Inkling 2 Mini 26B | SQ-10 | Strata | 0.2.28 (control 0.1.75.0, Inkling 0.1.73) | 131072 | 10.4715264 | NVMe | VRAM only |
+| flash-next-strata | Qwen3.8-Flash-Next | IQ3_XXS | Strata | 0.2.29 (control 0.1.78, Qwen 0.1.65 pinned) | 131072 | 75.840 | NVMe | streamed from SSD |
+| glm-maya | GLM-5.3-Flash | Maya-S24 | Maya | 1.2.9 | 65536 | 94.702 | NVMe | streamed from SSD |
+| deepseek-maya | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S (Unsloth Dynamic3.1) | Maya | 1.2.9 | 32768 | 232.97960842 | NVMe + SATA | streamed from SSD |
+| deepseek-unsloth-strata | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S (Unsloth Dynamic3.1) | Strata | 0.2.13 (DSV4.1 0.1.59, frozen) | 32768 | 232.97960842 | NVMe + SATA | streamed from SSD |
+| inkling-strata | Inkling 2 Mini 26B | SQ-10 | Strata | 0.2.29 (control 0.1.78, Inkling 0.1.73) | 131072 | 10.4715264 | NVMe | VRAM only |
 | qwen4-35b-strata | Qwen4-35B-A3B | UD-IQ4_XS (Unsloth) | Strata | 0.2.28 source build + PR #7797 (engine 0.1.75.0), DFlash2 drafter, pinned | 131072 | 32.036540704 | NVMe | partly in system memory |
-| hy4-flash-strata | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | 0.2.28 (control 0.1.75.0, Hy4 0.1.67) | 131072 | 158.096740352 | NVMe | partly in system memory |
-| hy4-flash-maya | Tencent Hy4-Flash 220B-A12B | Maya-L | Maya | 1.1.94 | 131072 | 152.87284608 | SATA | streamed from SSD |
+| hy4-flash-strata | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | 0.2.29 (control 0.1.78, Hy4 0.1.67) | 131072 | 158.096740352 | NVMe | partly in system memory |
+| hy4-flash-maya | Tencent Hy4-Flash 220B-A12B | Maya-L | Maya | 1.2.9 | 131072 | 152.87284608 | SATA | streamed from SSD |
 
-Weight sizes are decimal GB of served checkpoint files. The two dense Qwen routes share one checkpoint, as do the two DeepSeek routes. Hy4 on Strata uses the 3080 Ti with all experts in RAM and reads its Engram table from NVMe. Hy4 on Maya maps experts into the file cache, caches a fraction on both cards and reads table rows from SATA. Qwen4-35B-A3B keeps about 7,480 of its 10,240 experts (99.2% of routed mass) on the two cards and reads the rest from RAM, memory-mapped from NVMe.
+Weight sizes are decimal GB of served checkpoint files. The two dense Qwen routes share one checkpoint, as do the two DeepSeek routes. Hy4 on Strata uses the 3080 Ti with all experts in RAM and reads its Engram table from NVMe. Hy4 on Maya maps experts into the file cache, caches a fraction on both cards and reads table rows from SATA. Qwen4-35B-A3B keeps 8,308 experts in VRAM across the two cards and reads the rest from RAM, memory-mapped from NVMe.
 
-Maya 1.1.94 (since December 4) and Strata 0.2.28 (control 0.1.75.0, since December 5) are serving; `flash-next-strata` keeps Qwen engine 0.1.65 (see docs/evidence/ENGINE-UPDATES-20261205-DAILY.md).
+Maya 1.2.9 and Strata 0.2.29 (control 0.1.78) are serving as of December 9; `flash-next-strata` keeps Qwen engine 0.1.65 in `runtimes/strata-qwen/` (`config/flash-next-strata-runtime.json`, hash-verified at launch); see `docs/evidence/ENGINE-UPDATES-20261209-DAILY.md`.
 
 Sources include config/maintained-profiles.json, config/daily-update-versions.json, config/sglang-runtime.json, docs/CURRENT-STATE.md, docs/DAILY-ENGINE-UPDATES.md, docs/evidence/QUALITY-BENCHMARK-20261111.md and the Hy4 trial records below.
 
@@ -48,7 +48,7 @@ The SGLang token count comes from docs/evidence/validation-results/20261105-engi
 
 | Route | Model / quant | Engine | Retired (date) | Replaced by | Weights kept or deleted | Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| kolibri-llamacpp | Kolibri 1.1 / Q5_K_M | llama.cpp (PR 32891 build) | 2026-12-05 | qwen27b-hyperqwen (saved selections) | Kept, unused (SATA) | docs/evidence/KOLIBRI-RETIRED-20261205.md |
+| kolibri-llamacpp | Kolibri 1.1 / Q5_K_M | llama.cpp (PR 32891 build) | 2026-12-05 | qwen27b-hyperqwen (saved selections) | Deleted 2026-12-05 | docs/evidence/KOLIBRI-RETIRED-20261205.md |
 | flash-next-iq4xs-strata | Qwen3.8-Flash-Next / UD-IQ4_XS-v31 | Strata | 2026-11-24 | flash-next-strata | Deleted 2026-11-25 | docs/evidence/FLASH-NEXT-IQ4XS-RETIRED-20261124.md |
 | inkling-llamacpp | Inkling 2 Mini / UD-Q4_K_M | Unsloth llama.cpp | 2026-11-24 | inkling-strata | Deleted 2026-11-25 | docs/evidence/INKLING2-MINI-STRATA-ENTRY-20261124.md |
 | bolt-llamacpp | Nemotron-3.5-Bolt-74B-A9B / native IQ2 | llama.cpp | 2026-11-23 | qwen27b-hyperqwen (saved selections) | Deleted | docs/CURRENT-STATE.md |
@@ -94,7 +94,7 @@ The main quality ranking on both servers since 2026-12-04 (owner: "they should b
 
 Score = 50 × (single-turn accuracy on 40 items + pass rate on the 9 common multi-turn episodes), the same 49 items for every model. Every enabled route was rerun live through the router on 2026-11-24/25, one at a time, on the engines now serving (owner's request); qwen4-35b-strata ran on 2026-12-04 (owner's request); all 49 items were scored for every route, with no timeouts. Larger models also ran 6 extra episodes in their 1-hour limit; those are in the source file but not used for the ranking. The 95% interval is the normal approximation over both parts. Thinking as served (off, or hidden for Inkling). Single turn splits into 15 parallel-call items, 15 items where no tool fits and 10 plain calls (BFCL v4).
 
-One row per model, best route shown; the other route of the same model is in the other-engines column. One run is about ±17 points per model at 95%, so read the order as a rough guide. Between runs a route moved by up to 12 points, almost all of it in the 9 episodes. The 390-item results below are archived and no longer rank models. AMD results use other items and are not comparable.
+One row per model, best route shown; the other route of the same model is in the other-engines column. One run is about ±17 points per model at 95%, so read the order as a rough guide. Between runs a route moved by up to 12 points, almost all of it in the 9 episodes. Both servers share the same 49-item tool-use list since 2026-11-26 (`benchmarks/shared/tooluse-short-manifest.json`; only pre-Nov-26 AMD scores used other items). The 390-item results below are archived and no longer rank models.
 
 ## Mix quality test (not the ranking)
 
@@ -113,7 +113,7 @@ One row per model, best route shown; the other route of the same model is in the
 
 A broad short test asked for by the owner and built by the council: 36 items, the same for every route (6 knowledge and 6 maths from MMLU-Pro, 5 easy LiveCodeBench, 7 IFEval, 6 BIG-Bench Hard, 6 BFCL single-turn tool calls), with a 15-minute limit for smaller models and 30 minutes for larger ones. Overall = mean of the six category accuracies. All ten enabled routes ran live through the router on 2026-11-26, one at a time; every route finished inside its limit and scored all 36 items.
 
-This test does **not** rank the models yet: no pair of routes is separated (smallest paired p = 0.125 before adjustment; the 95% interval is about ±23 points), because 24 of the 36 items were right on all ten routes. The order also differs from the ranking test (Flash-Next is first here and last on the short tool-use test). The ranking stays on the short tool-use test above. Harder items would be needed to rank with it. Design: docs/QUALITY-MIX-TEST-PLAN.md.
+This test does **not** rank the models: no pair of routes is separated (smallest paired p = 0.125 before adjustment; the 95% interval is about ±23 points), because 24 of the 36 items were right on all ten routes. The main ranking is the shared rank tier above, and the tool-calling ranking is the short tool-use test. Design: docs/QUALITY-MIX-TEST-PLAN.md.
 
 ## Archived: 390-item test (not the ranking)
 
@@ -124,7 +124,7 @@ This test does **not** rank the models yet: no pair of routes is separated (smal
 | 3 | Qwen3.8-Flash-Next | IQ3_XXS | Strata | 62.0 | 56.5–67.5 | 85.2% | 73.3% | 58.3% | 73.3% | 20.0% | Strata UD-IQ4_XS-v31 65.5% (retired) | Tied with IQ4_XS, Qwen 27B and GLM | 2026-11-11 |
 | 4 | GLM-5.3-Flash | Maya-S24 | Maya | 57.2 | 52.1–62.3 | 86.2% | 6.7% | 55.0% | 91.7% | 46.7% | None | Tied with Flash-Next IQ3_XXS | 2026-11-11 |
 
-Kept for reference only; the ranking is the short tool-use test above (owner's decision, 2026-11-24). Rank orders the best enabled route for each scored model. Dates identify the dated results. The first five routes ran over 2026-11-10 to 2026-11-11. Qwen on SGLang and DeepSeek on Maya ran on 2026-11-12. The larger Flash-Next quant ran over 2026-11-17 to 2026-11-18.
+Kept for reference only; the main ranking is the shared rank tier and tool-calling is ranked by the short tool-use test above. Rank orders the best enabled route for each scored model. Dates identify the dated results. The first five routes ran over 2026-11-10 to 2026-11-11. Qwen on SGLang and DeepSeek on Maya ran on 2026-11-12. The larger Flash-Next quant ran over 2026-11-17 to 2026-11-18.
 
 Each route answered the same 390 items with thinking off as served and one generation per item. The macro score weights five benchmarks equally. MMLU-Pro contributed 210 items, AIME 2025 contributed 30, LiveCodeBench contributed 60, and BFCL v4 contributed 60 single-turn items and 30 multi-turn episodes.
 
@@ -159,7 +159,7 @@ The two Nemotron startup screens ended before inference. Super used dummy weight
 | System drive | NVMe | README.md |
 | SATA drive | Samsung SSD 870 QVO | docs/STORAGE-POLICY.md |
 | OS | Ubuntu 26.04 | docs/evidence/VALIDATION-20261026.md |
-| Kernel | 7.0.0-43 | docs/HISTORY.md |
+| Kernel | 7.0.0-44-generic | docs/HISTORY.md |
 | NVIDIA driver | 615.71.09 (stock signed open modules) | docs/evidence/Z690-13900KS-MIGRATION-20261103.md |
 
 | Date | Change in measurement conditions | Source |
@@ -178,3 +178,4 @@ The two Nemotron startup screens ended before inference. Super used dummy weight
 | 2026-11-04 | 96 GB RAM qualified with verified early GPU unlock and host-staged transport | docs/evidence/RAM96-RESTORATION-20261104.md |
 | 2026-11-09 | Launchers enforce host staging and clear the native P2P flag | docs/HISTORY.md |
 | 2026-11-12 | Reboot onto kernel 7.0.0-43, GPU unlock verified again | docs/HISTORY.md |
+| 2026-11-26 | Reboot onto kernel 7.0.0-44-generic, GPU unlock verified again | docs/CURRENT-STATE.md |

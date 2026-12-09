@@ -1,6 +1,6 @@
 # Linux LLM NVIDIA — public reference
 
-A home LLM server on native Linux with two consumer GPUs: an **RTX 3080 Ti (12 GB)** and an **RTX 3080 (10 GB)**, no peer-to-peer link between them, 92 GiB of RAM, an NVMe system drive and a SATA SSD for model weights. One authenticated, OpenAI-compatible router serves **ten text models**, loading one at a time on demand. Large mixture-of-experts models run by keeping the busy parts on the GPUs and the rest in RAM or streamed from SSD. RAM, VRAM, swap, memory-pressure and temperature guards stop a worker when it starts to starve the machine. Engine updates are researched, installed and checked by hand before they are kept. ComfyUI adds image and video generation.
+A home LLM server on native Linux with two consumer GPUs: an **RTX 3080 Ti (12 GB)** and an **RTX 3080 (10 GB)**, no peer-to-peer link between them, 92 GiB of RAM, an NVMe system drive and a SATA SSD for model weights. One authenticated, OpenAI-compatible router serves **ten text models**, loading one at a time on demand. Large mixture-of-experts models run by keeping the busy parts on the GPUs and the rest in RAM or streamed from SSD. RAM, VRAM, swap, memory-pressure and temperature guards stop a worker when it starts to starve the machine. Engine updates are researched, installed and checked by hand before they are kept. ComfyUI and Tela MiniMax H3 add image and video generation.
 
 This repository is the curated public export of the private operational repository. Everything here is kept current with the live server: models, engines, test results and the procedures used to produce them.
 
@@ -12,16 +12,16 @@ Speeds are from the latest short check through the router: one real tool call fr
 
 | API id | Model and weights | Engine | Context | Prompt reading (tok/s) | First token (s) | Generation (tok/s) |
 |---|---|---|---:|---:|---:|---:|
-| `qwen27b-hyperqwen` | Qwen3.8 27B, AutoRound INT4 | HyperQwen (vLLM 0.34.0) | 86,016 | 2,087 | 2.8 | 63.4 |
-| `qwen27b-sglang` | same weights | SGLang | 57,344 | 2,130 | 2.9 | 60.1 |
-| `flash-next-strata` | Qwen3.8 Flash Next 125B-A6B, IQ3_XXS (default Flash-Next) | Strata 0.2.28 (Qwen engine 0.1.65) + MTP | 131,072 | 1,274 | 4.5 | 68.0 |
-| `inkling-strata` | Inkling 2 Mini 26B, Strata SQ-10, both cards | Strata 0.2.28 (`strata-inkling` 0.1.73) | 131,072 | 2,138 | 3.3 | 65.7 |
+| `qwen27b-hyperqwen` | Qwen3.8 27B, AutoRound INT4 | HyperQwen (vLLM 0.34.0, `b5f89fb`) | 86,016 | 2,087 | 2.8 | 63.3 |
+| `qwen27b-sglang` | same weights | SGLang | 57,344 | 2,219 | 2.8 | 60.1 |
+| `flash-next-strata` | Qwen3.8 Flash Next 125B-A6B, IQ3_XXS (default Flash-Next) | Strata 0.2.29 (control 0.1.78, Qwen engine 0.1.65) + MTP | 131,072 | 1,274 | 4.5 | 69.0 |
+| `inkling-strata` | Inkling 2 Mini 26B, Strata SQ-10, both cards | Strata 0.2.29 (control 0.1.78, `strata-inkling` 0.1.73) | 131,072 | 2,138 | 3.3 | 65.5 |
 | `qwen4-35b-strata` | Qwen4-35B-A3B, Unsloth UD-IQ4_XS, both cards | Strata 0.2.28 source build + PR #7797 (engine 0.1.75.0) + DFlash2 | 131,072 | 3,792 | 1.6 | 132.1 |
-| `glm-maya` | GLM-5.3 Flash 320B-A18B, Maya-S24 | Maya 1.1.94 | 65,536 | 536 | 10.3 | 14.1 |
-| `deepseek-maya` | DeepSeek V4.1 Flash, Unsloth UD-IQ1_S | Maya 1.1.94 | 32,768 | 180-211 | 29-33 | 7.7-9.0 |
-| `deepseek-unsloth-strata` | same weights | Strata 0.2.13 (frozen: later Strata dropped DeepSeek) | 32,768 | 87 (cold; 28 with prompt reuse) | 65.6 (6.0) | 12.0 |
-| `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B, SQ-96 | Strata 0.2.28 (Hy4 engine 0.1.67) | 131,072 | 213 | 26.5 | 26.4 |
-| `hy4-flash-maya` | Tencent Hy4-Flash, Maya-L, both cards | Maya 1.1.94 (Hy4 engine) | 131,072 | 138 | 40.6 | 16.0 |
+| `glm-maya` | GLM-5.3 Flash 320B-A18B, Maya-S24 | Maya 1.2.9 | 65,536 | 536 | 10.3 | 14.2 |
+| `deepseek-maya` | DeepSeek V4.1 Flash, Unsloth UD-IQ1_S | Maya 1.2.9 | 32,768 | 180-211 | 29-33 | 8.1 |
+| `deepseek-unsloth-strata` | same weights | Strata 0.2.13 (frozen: later Strata dropped DeepSeek) | 32,768 | 87 (cold; 28 with prompt reuse) | 65.6 (6.0) | 11.9 |
+| `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B, SQ-96 | Strata 0.2.29 (control 0.1.78, Hy4 engine 0.1.67) | 131,072 | 213 | 26.5 | 27.9 |
+| `hy4-flash-maya` | Tencent Hy4-Flash, Maya-L, both cards | Maya 1.2.9 (Hy4 engine) | 131,072 | 138 | 40.6 | 16.6 |
 
 Weights, drives and sizes per entry are in [docs/CURRENT-STATE.md](docs/CURRENT-STATE.md); the registry itself is [config/maintained-profiles.json](config/maintained-profiles.json).
 
@@ -45,22 +45,23 @@ Weights, drives and sizes per entry are in [docs/CURRENT-STATE.md](docs/CURRENT-
 
 **390-item quality test, archived (not the ranking)** (November 10-18; MMLU-Pro, AIME 2025, LiveCodeBench, BFCL single- and multi-turn; thinking off as served). Macro score: DeepSeek on Strata 73.0%, DeepSeek on Maya 72.4%, Qwen 27B on SGLang 68.1% and on HyperQwen 68.0%, Flash-Next UD-IQ4_XS 65.5% (entry retired November 24), Flash-Next IQ3_XXS 62.0%, GLM 57.2%. Entries added later have the short test only; the Inkling 2 Mini trial outside the router scored 60.0% with thinking on. [Full results](docs/evidence/QUALITY-BENCHMARK-20261111.md)
 
-**Checks on every engine update**, one entry at a time:
-1. a short check through the web client before and after the swap: a real tool call and follow-up, with prompt-reading, first-token and generation speed;
-2. right after it, the six chat-template and tool-call cases of Google DeepMind's gBench Golden Set, after a warm-up, within 120 s. A structured case failing while its plain twin passes points to a broken chat template or message serialization. All entries passed 6/6 at baseline ([details](docs/evidence/GBENCH-TEMPLATE-CHECK-20261123.md)).
+**Validation check on every engine update** (one entry at a time; since December 4):
+- a short check through the web client before and after the swap: a real tool call and follow-up, with prompt-reading, first-token and generation speed, plus an owned unload.
+
+**Quality tests (run on request only):** rank tier (main ranking), short tool-use test (tool-calling ranking), mix test, and the six gBench Golden Set chat-template and tool-call cases (`scripts/gbench_template_check.py`; all entries passed 6/6 at baseline, [details](docs/evidence/GBENCH-TEMPLATE-CHECK-20261123.md)).
 
 A new version is kept unless it really breaks something: a failed load, check or unload, invalid output, less than half the speed or more than three times the wait for the first token. Smaller slowdowns are recorded as warnings. [Runbook](docs/ENGINE-UPDATE-RUNBOOK.md) · [update log](docs/DAILY-ENGINE-UPDATES.md)
 
 ## How it works
 
 - **Router** (`network/`, port 10100 on loopback and Tailscale): authenticated OpenAI-compatible API (Chat Completions with streaming and tool calls). The model id selects model, weights and engine together. One request runs at a time, up to eight wait in order; a request for an unloaded model loads it first. Idle models unload after 10 minutes. [network/README.md](network/README.md)
-- **Engines:** HyperQwen (a patched vLLM) and SGLang for the dense Qwen 27B; Strata for Flash-Next, Inkling, Hy4 and the frozen DeepSeek build; Maya for GLM, DeepSeek and Hy4. No entry runs on llama.cpp since Kolibri 1.1 was retired on December 5. Each engine version, binary hash and local patch is pinned in `config/`.
-- **Memory layout:** Qwen 27B and Inkling 2 Mini fit entirely in VRAM across both cards. The large MoE models keep attention and part of the experts on the GPUs and the rest in RAM or streamed from NVMe/SATA (`hy4-flash-strata` runs on the 12 GB card with all experts in RAM). Flash-Next uses a hand-tuned layer split between the 12 GB and 10 GB cards; other two-card entries use the engine's automatic split. No entry needs a GPU-to-GPU link.
+- **Engines:** HyperQwen (a patched vLLM) and SGLang for the dense Qwen 27B; Strata for Flash-Next, Inkling, Qwen4-35B-A3B (pinned PR #7797 + DFlash2 source build), Hy4 and the frozen DeepSeek build; Maya for GLM, DeepSeek and Hy4. No entry runs on llama.cpp since Kolibri 1.1 was retired on December 5. Each engine version, binary hash and local patch is pinned in `config/`.
+- **Memory layout:** Qwen 27B and Inkling 2 Mini fit entirely in VRAM across both cards. Qwen4-35B-A3B keeps 8,308 experts in VRAM across both cards with the rest memory-mapped from NVMe. The large MoE models keep attention and part of the experts on the GPUs and the rest in RAM or streamed from NVMe/SATA (`hy4-flash-strata` runs on the 12 GB card with all experts in RAM). Flash-Next uses a hand-tuned layer split between the 12 GB and 10 GB cards; other two-card entries use the engine's automatic split. No entry needs a GPU-to-GPU link.
 - **Guards:** every worker runs in a systemd scope with a RAM budget (87.77 GiB soft, 89.77 GiB hard, 2 GiB host reserve; `hy4-flash-maya` has its soft cap at the hard limit). It is stopped on sustained swap writes, full memory pressure above the entry's limit (10-15%), too little free VRAM (per-entry floor, 256 MiB for most) or GPU temperature. [Swap and pressure policy](docs/INFERENCE-SWAP-POLICY.md)
 - **GPU unlock health:** a boot and package-update service checks that the GPU unlock is still in place after kernel or driver changes. Inference work starts only when it reads VERIFIED. [GPU-UNLOCK-HEALTH.md](docs/GPU-UNLOCK-HEALTH.md)
 - **Web client:** DeepSeek Harness (`dsh/`) lists the router's models. Selections of retired entries move to their replacement.
 - **Storage:** weights live on the NVMe (streamed MoE models) or the SATA SSD. `scripts/weights_tracker.py` reports what every file is used by. When a new model needs room, weights of retired entries go first. [STORAGE-POLICY.md](docs/STORAGE-POLICY.md)
-- **Images and video:** ComfyUI entries for Qwen Image 2.1 Turbo, FLUX.3 Klein and MiniMax H3 Image, plus Wan 2.2 5B and LTX 2.3 video, run from desktop launchers. Generated samples are in [assets/samples/comfy](assets/samples/comfy/README.md).
+- **Images and video:** ComfyUI entries for Qwen Image 2.1 Turbo, FLUX.3 Klein and MiniMax H3 Image, plus Wan 2.2 5B and LTX 2.3 video, and the **Tela MiniMax H3** (`tela serve`, RTX 3080 Ti with approved host-RAM streaming exception) desktop entry for H3 Image and FL2VA video with audio. Generated samples are in [assets/samples/comfy](assets/samples/comfy/README.md).
 
 ## Using the API
 

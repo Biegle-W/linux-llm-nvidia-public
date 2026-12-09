@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "bounded-short-clip-trials-complete-not-production",
+  "status": "production-video-weight-manifest",
   "checkpoint_directory": "models/comfy-video",
   "ComfyUI": {
     "path": "runtimes/ComfyUI-video",

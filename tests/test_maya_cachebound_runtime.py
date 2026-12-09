@@ -15,15 +15,15 @@ class RuntimePin(unittest.TestCase):
     def test_pinned_binary_and_rejected_changes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            binary = root / 'runtimes/maya-ds4-file-cache-bound/maya-ds4'
+            binary = root / 'runtimes/maya-unsloth-v1146/maya-ds4'
             binary.parent.mkdir(parents=True)
             binary.write_bytes(b'qualified-binary-fixture')
             (root / 'config').mkdir()
             manifest = {'schema': 1, 'profile': 'deepseek-maya', 'binary': {
                 'path': str(binary.relative_to(root)),
                 'sha256': hashlib.sha256(binary.read_bytes()).hexdigest()}}
-            (root / 'config/maya-cachebound-runtime.json').write_text(json.dumps(manifest))
-            cfg = {'exe': str(binary), 'cache_bound_runtime': {'manifest': 'config/maya-cachebound-runtime.json'}}
+            (root / 'config/maya-unsloth-runtime.json').write_text(json.dumps(manifest))
+            cfg = {'exe': str(binary), 'cache_bound_runtime': {'manifest': 'config/maya-unsloth-runtime.json'}}
             verify(cfg, {'id': 'deepseek-maya'}, root)
             with self.assertRaises(ValueError): verify(cfg, {'id': 'glm-maya'}, root)
             with self.assertRaises(ValueError): verify({'exe': str(binary)}, {'id': 'deepseek-maya'}, root)

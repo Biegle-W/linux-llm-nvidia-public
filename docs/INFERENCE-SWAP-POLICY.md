@@ -13,14 +13,22 @@ These are the values in `scripts/inference_swap_guard.py` and
 keep the wording and numbers of their day.
 
 - Swap limits of 128 MiB/s writes and 160 MiB/s combined over a 30-second window
-  apply to `flash-next-strata`, `glm-maya`, `deepseek-maya` and
-  `deepseek-unsloth-strata`. Every other profile gets 1 MiB/s writes and 8 MiB/s combined.
+  apply to the seven SSD-streaming profiles in `SSD_STREAMING_PROFILES`:
+  `flash-next-strata`, `glm-maya`, `deepseek-maya`, `deepseek-unsloth-strata`,
+  `hy4-flash-strata`, `hy4-flash-maya`, and `qwen4-35b-strata`. Every other
+  profile (dense text, `inkling-strata`, ComfyUI, Tela) gets 1 MiB/s writes and
+  8 MiB/s combined.
 - The full-memory-pressure limit is 15% for `flash-next-strata`, `deepseek-maya`
   and `deepseek-unsloth-strata`, and 10% for every other profile. Three samples
   over the limit stop the worker.
-- The dense GPU free-memory floor is 256 MiB per card (`GPU_FREE_MIB`).
-- All seven profiles run under 87.77 GiB soft / 89.77 GiB hard worker RAM with a
-  2 GiB host-available floor. Dense workers are no longer uncapped.
+- The GPU free-memory floor is 256 MiB per card (`GPU_FREE_MIB`).
+- All ten text profiles (plus ComfyUI and Tela) run under 87.77 GiB soft /
+  89.77 GiB hard worker RAM with a 2 GiB host-available floor, except
+  `hy4-flash-maya`, whose soft cap equals its 89.77 GiB hard limit
+  (owner-approved). Dense workers are no longer uncapped.
+- All supervisor guard stops (swap, PSI, host RAM, temperature, VRAM floor,
+  transport, context capacity, telemetry loss) write a per-profile safety latch
+  in `data/router/guard-stops/<profile>.json`.
 
 
 ## Targeted memory-pressure allowance — October 29

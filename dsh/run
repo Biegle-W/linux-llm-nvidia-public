@@ -5,5 +5,10 @@ if [[ "${1:-}" == web && "${NVIDIA_DSH_HEADLESS:-0}" != 1 ]]; then
   /usr/bin/python3 "$root/scripts/visible_terminal.py" open --title "DeepSeek Harness" --unit nvidia-dsh.service --log "$root/data/dsh-web.log"
 fi
 export DSH_HOME="$root/data/dsh"
-export LOCAL_LLM_API_KEY="$(cat "$root/data/local-api-key")"
+key_file="$root/data/local-api-key"
+if [[ ! -f "$key_file" ]] || [[ "$(stat -c '%a' "$key_file")" != "600" ]]; then
+  echo "API key file must exist with 0600 owner-only permissions: $key_file" >&2
+  exit 1
+fi
+export LOCAL_LLM_API_KEY="$(cat "$key_file")"
 exec /usr/bin/node "$root/runtimes/deepseek-harness/node_modules/@deepseek-ai/dsh/lib/bin.js" "$@"

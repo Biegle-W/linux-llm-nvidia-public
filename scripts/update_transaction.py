@@ -60,7 +60,10 @@ class Transaction:
         write_json(self.path, self.data)
 
     def file(self, target, candidate):
-        target, candidate = Path(target).resolve(), Path(candidate).resolve()
+        raw_target, raw_candidate = Path(target), Path(candidate)
+        if raw_target.is_symlink() or raw_candidate.is_symlink():
+            raise RuntimeError('File target/candidate must not be a symlink')
+        target, candidate = raw_target.resolve(), raw_candidate.resolve()
         validate_target_layout([target],[a['target'] for a in self.data['actions'] if a['kind']=='directory'])
         backup = self.path.parent / 'preimages' / str(len(self.data['actions']))
         backup.parent.mkdir(mode=0o700, exist_ok=True)

@@ -13,7 +13,22 @@ def owner_valid(owner, root=ROOT):
         process = Path('/proc')/str(owner['pid'])
         if process.stat().st_uid != os.getuid(): return False
         if (process/'stat').read_text().split(') ',1)[1].split()[19] != owner['start_ticks']: return False
-        return str(Path(root)/'scripts/daily_engine_update.py').encode() in (process/'cmdline').read_bytes().split(b'\0')
+        allowed_scripts = {
+            (Path(root) / 'scripts/daily_engine_update.py').resolve(),
+            (Path(root) / 'scripts/engine_update.py').resolve(),
+        }
+        cwd = Path(os.readlink(process / 'cwd'))
+        for raw in (process / 'cmdline').read_bytes().split(b'\0'):
+            if not raw:
+                continue
+            try:
+                arg = Path(raw.decode())
+                resolved = (arg if arg.is_absolute() else cwd / arg).resolve()
+            except (UnicodeDecodeError, OSError):
+                continue
+            if resolved in allowed_scripts:
+                return True
+        return False
     except (OSError,ValueError,KeyError,IndexError,TypeError): return False
 
 

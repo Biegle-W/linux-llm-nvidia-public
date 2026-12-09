@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run the canonical selected MoE setting in the router's bounded owned service."""
+import hashlib
 import json
 import math
 import os
@@ -12,7 +13,10 @@ from profile_catalog import get_profile, worker_budget, host_ram_reserve_gib, re
 from storage_policy import verify_storage
 from maya_cachebound_runtime import verify as verify_cachebound_runtime
 from inference_policy import apply_native_idle
-from inference_swap_guard import WorkerWatch, GPU_FREE_MIB
+from inference_swap_guard import (
+    WorkerWatch, GPU_FREE_MIB, TelemetryError,
+    parse_gpu_telemetry, terminate_process_group,
+)
 from lifecycle_telemetry import LifecycleLog, enabled as telemetry_enabled
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +47,35 @@ def require_flash_next_split(config, profile):
         raise ValueError('Flash-Next table read mode differs from the selected registry; refusing launch.')
 
 
+def _sha256_file(path):
+    h = hashlib.sha256()
+    with Path(path).open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def verify_flash_next_runtime(config, root=ROOT):
+    """Verify flash-next-strata preset engine binary and expert profile against config/flash-next-strata-runtime.json."""
+    manifest_path = root / 'config/flash-next-strata-runtime.json'
+    if not manifest_path.is_file():
+        return
+    manifest = json.loads(manifest_path.read_text())
+    expected_exe = (root / manifest['engine_directory'] / 'strata').resolve()
+    exe = Path(config.get('exe') or '').resolve() if config.get('exe') else None
+    if exe != expected_exe or not expected_exe.is_file():
+        raise ValueError(f'Flash-Next engine binary path drifted: {config.get("exe")} != {expected_exe}')
+    if _sha256_file(expected_exe) != manifest['engine_binary_sha256']:
+        raise ValueError('Flash-Next engine binary SHA-256 mismatch; refusing launch.')
+    args = config.get('args', [])
+    ep_values = [args[i + 1] if i + 1 < len(args) else None for i, a in enumerate(args) if a == '--expert-profile']
+    expected_ep = (root / manifest['expert_profile']).resolve()
+    if len(ep_values) != 1 or not ep_values[0] or Path(ep_values[0]).resolve() != expected_ep or not expected_ep.is_file():
+        raise ValueError(f'Flash-Next expert profile drifted: {ep_values} != {expected_ep}')
+    if _sha256_file(expected_ep) != manifest['expert_profile_sha256']:
+        raise ValueError('Flash-Next expert profile SHA-256 mismatch; refusing launch.')
+
+
 def main():
     os.umask(0o077)
     from pair_p2p_health import require_verified_pair
@@ -71,7 +104,8 @@ def main():
         try:
             config = json.loads(source.read_text())
             require_flash_next_split(config, profile)
-        except ValueError as error:
+            verify_flash_next_runtime(config, ROOT)
+        except (ValueError, OSError, KeyError) as error:
             sys.exit(str(error))
     elif profile['id'] == 'inkling-strata':
         from inkling_strata_runtime import prepare_config
@@ -164,10 +198,13 @@ def main():
         if lifecycle:
             lifecycle.set_phase("stopping")
         if child.poll() is None:
-            os.killpg(child.pid, signal.SIGTERM)
+            try:
+                os.killpg(child.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    bad = gpu_bad = loading_bad = 0
+    bad = gpu_bad = loading_bad = telemetry_bad = 0
     reason = None
     try:
         while child.poll() is None and not stopping:
@@ -179,37 +216,57 @@ def main():
             if reason:
                 print(reason, flush=True)
                 stop()
-                child.wait(timeout=20)
                 raise SystemExit(1)
+            try:
+                available = next(int(line.split()[1]) for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:'))
+                raw = subprocess.check_output(
+                    ['nvidia-smi', '--query-gpu=temperature.gpu,memory.free', '--format=csv,noheader,nounits'],
+                    text=True, timeout=5,
+                )
+                cards = parse_gpu_telemetry(raw, expected_cards=2)
+                telemetry_bad = 0
+            except (OSError, ValueError, subprocess.SubprocessError, TelemetryError) as error:
+                telemetry_bad += 1
+                if telemetry_bad >= 3:
+                    reason = 'GPU/host telemetry unavailable: ' + str(error)
+                    watch.record_latch(reason)
+                    print(reason, flush=True)
+                    stop()
+                    raise SystemExit(1)
+                time.sleep(2)
+                continue
             if profile['id'] in ('deepseek-unsloth-strata', 'hy4-flash-strata', 'inkling-strata', 'qwen4-35b-strata'):
-                free = subprocess.check_output(['nvidia-smi', '--query-gpu=memory.free', '--format=csv,noheader,nounits'], text=True)
-                free_values = pair_gpu_free_values(free)
-                gpu_bad = gpu_bad + 1 if any(x < GPU_FREE_MIB for x in free_values) else 0
+                gpu_bad = gpu_bad + 1 if any(free < GPU_FREE_MIB for _, free in cards) else 0
                 from inference_swap_guard import read_cgroup
                 pressure = read_cgroup(cgroup_base)['pressure_pct']
                 loading_bad = loading_bad + 1 if profile['id']=='deepseek-unsloth-strata' and watch.last_phase == 'loading' and pressure > 15 else 0
                 if gpu_bad >= 3 or loading_bad >= 3:
                     reason = 'GPU free-memory floor/loading pressure guard'
-                    watch.guard.fail(reason)
-                    watch.step()
+                    watch.record_latch(reason, {'gpu_temp_free_MiB': cards, 'pressure_pct': pressure})
+                    print(reason, flush=True)
                     stop()
-                    child.wait(timeout=20)
                     raise SystemExit(1)
-            available = next(int(line.split()[1]) for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:'))
-            temps = subprocess.check_output(['nvidia-smi', '--query-gpu=temperature.gpu', '--format=csv,noheader,nounits'], text=True)
-            bad = bad + 1 if available < host_floor_kib or any(float(t) >= 100 for t in temps.splitlines()) else 0
+            bad = bad + 1 if available < host_floor_kib or any(temp >= 100 for temp, _ in cards) else 0
             if bad >= 3:
                 reason = 'Worker stopped by host-memory/temperature guard.'
-                print('Worker stopped by host-memory/temperature guard.', flush=True)
+                watch.record_latch(reason, {'host_available_KiB': available, 'gpu_temp_free_MiB': cards})
+                print(reason, flush=True)
                 stop()
-                child.wait(timeout=20)
                 raise SystemExit(1)
             time.sleep(2)
         raise SystemExit(0 if stopping else child.returncode)
     finally:
-        if child.poll() is None:
-            stop()
-            child.wait(timeout=20)
+        stop()
+        terminate_process_group(child, term_timeout=20, kill_timeout=10)
+        try:
+            if target.is_file():
+                scrubbed = json.loads(target.read_text())
+                if 'api_key' in scrubbed:
+                    scrubbed['api_key'] = '[redacted-after-exit]'
+                    target.write_text(json.dumps(scrubbed, indent=2) + '\n')
+                    target.chmod(0o600)
+        except (OSError, ValueError):
+            pass
         if lifecycle:
             lifecycle.stop(child.returncode, reason)
 

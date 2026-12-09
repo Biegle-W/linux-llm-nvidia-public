@@ -6,9 +6,7 @@ The 44.83 GB of Tela MiniMax H3 weights (7 files: INT4 Image and FL2VA DiTs, W4A
 
 ## Kolibri 1.1 retired — December 5, 2026
 
-`kolibri-llamacpp` was retired at the owner's request. Its Q5_K_M GGUF (53.4 GB, `models/engine-tests/kolibri-1.1-gguf`, SATA) and the llama.cpp pull-request 32891 build (`runtimes/llamacpp-manual/kolibri-pr32891-5f4d222-20261124/`) stay on disk as unused files; deleting them needs the owner's yes. `scripts/weights_tracker.py` now reports the GGUF as unused.
-
-Deleted at the owner's request (card "Delete all of it", then "go go go", December 5): the Q5_K_M GGUF (`models/engine-tests/kolibri-1.1-gguf`, 50 GiB on sharedSATA2) and the PR 32891 build (`runtimes/llamacpp-manual/kolibri-pr32891-5f4d222-20261124`, 873 MiB). Free space on sharedSATA2 516 → 566 GiB.
+`kolibri-llamacpp` was retired at the owner's request. Later that same day, at the owner's request (card "Delete all of it", then "go go go", December 5), its Q5_K_M GGUF (`models/engine-tests/kolibri-1.1-gguf`, 53.4 GB / 50 GiB on sharedSATA2) and the PR 32891 build (`runtimes/llamacpp-manual/kolibri-pr32891-5f4d222-20261124`, 873 MiB) were deleted. Free space on sharedSATA2 516 → 566 GiB.
 
 ## Retired Flash-Next IQ4_XS and Inkling GGUF weights deleted — November 25, 2026
 
@@ -19,9 +17,9 @@ Deleted at the owner's request; no enabled route, launch configuration or runnin
 
 The two retired launch presets that named the IQ4_XS checkpoint were left in place; they cannot start without it. Their evidence and results stay in `docs/evidence/`.
 
-## Standing rule: free space from retired weights first — November 23, 2026
+## Standing rule: auto-delete non-active retired model weights — December 9, 2026 (updated from November 23)
 
-When a new model does not fit on either drive, the maintaining agent may delete weights that no router, Comfy or updater entry uses any more (retired or dropped entries, as listed under "Unused or duplicate weights" by `scripts/weights_tracker.py`) without asking again, owner's standing approval of November 23, 2026. Delete only as much as the new model needs, and record each deletion here with its size and path. Weights of current entries still go to the owner first (lowest-ranked suggested).
+Non-active retired model weights (files under "Unused or duplicate weights" in `scripts/weights_tracker.py` that belong to retired/dropped entries and are referenced by no enabled router, ComfyUI, Tela, or updater entry) may be **auto-deleted without asking again** (owner standing rule, December 9, 2026; supersedes the narrower space-pressure-only exception of November 23). Record every deletion here with path and size freed. Weights of active models and non-weight operational data still require the owner's explicit yes.
 
 ## Unused Qwen GGUF target/drafter deleted — November 4, 2026
 
@@ -57,6 +55,10 @@ Per-drive usage and unused weights: run `python3 scripts/weights_tracker.py` (re
 | --- | --- | --- | --- |
 | Qwen3.8-27B AutoRound, shared by HyperQwen/vLLM and SGLang | GPU-resident after loading | Samsung SSD 870 QVO SATA | `models/engine-tests/qwen38-27b-hyperqwen-fast` |
 | Qwen3.8-Flash-Next IQ3_XXS, Strata | SSD-streaming with GPU/RAM caches | CT1000P3PSSD8 NVMe | `models/strata/models/IQ3_XXS` |
+| Inkling 2 Mini 26B SQ-10, Strata | GPU-resident across both cards (small 10.5 GB pack kept with Strata tree) | CT1000P3PSSD8 NVMe | `models/strata/models/inkling-2-mini` |
+| Qwen4-35B-A3B UD-IQ4_XS, Strata + DFlash2 | Mostly GPU-resident (8,308 experts in VRAM), remainder memory-mapped from NVMe | CT1000P3PSSD8 NVMe | `models/strata/models/qwen4-35b-a3b` |
+| Tencent Hy4-Flash 220B-A12B SQ-96, Strata | Experts in RAM, Engram table streamed from NVMe | CT1000P3PSSD8 NVMe | `models/strata/models/hy4-flash` |
+| Tencent Hy4-Flash 220B-A12B Maya-L, Maya | Mapped to RAM file cache, table rows read from SATA SSD | Samsung SSD 870 QVO SATA | `models/maya-hy4/hy4-flash-maya-l` |
 | GLM-5.3-Flash Maya-S24, Maya | SSD-streaming with GPU/RAM caches | CT1000P3PSSD8 NVMe | `models/maya/Maya-S24` |
 | DeepSeek-V4.1-Flash-1017 UD-IQ1_S, shared by Strata and Maya | SSD-streaming with GPU/RAM caches | NVMe shards 1-4; SATA shard 5 (symlinked) | `models/unsloth/deepseek-v41-1017-dynamic31-8a6ec9cf/UD-IQ1_S` |
 | ComfyUI images (Qwen Image 2.1 Turbo, FLUX3 Klein, MiniMax H3 Image) | GPU-resident after loading; the MiniMax H3 text encoder (27 GB) stays in system RAM | Samsung SSD 870 QVO SATA | `models/comfy-images` |

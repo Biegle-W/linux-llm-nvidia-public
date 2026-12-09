@@ -9,6 +9,15 @@ import re
 import subprocess
 
 RETIRED_FILES = (
+    # Project audit cleanup, 2026-12-09 (dead nightly/legacy code and superseded patches).
+    'scripts/update_qualification.py', 'scripts/update_reviewed.py', 'scripts/stage_engine_candidate.py',
+    'tests/test_engine_staging.py', 'scripts/build_native_llama.sh', 'network/hub_transport.py',
+    'config/model-catalog.example.json', 'config/maya-cachebound-runtime.json',
+    'patches/maya-ds4-file-cache-target.patch', 'patches/maya-ds4-file-cache-target-v1153.patch',
+    'patches/maya-ds4-file-cache-target-v1165.patch', 'patches/maya-qualification-v1156.patch',
+    'patches/maya-qualification-v1165.patch', 'patches/llama-demand-mmap-prefault.patch',
+    'scripts/patches/maya-lazy-cpu-vision.patch', 'scripts/patches/sglang-mlp-w4a8-sm86.patch',
+    'scripts/patches/sglang-hetero-ct-w4a8-mtp.patch',
     # Replaced by the shared router (router/shared/), December 2026.
     'network/web_search.py', 'tests/test_web_search.py', 'config/web-search.example.json', 'network/backend_proxy.py',
     'config/flash-iq4xs-strata-runtime.json', 'scripts/flash_iq4xs_strata_runtime.py', 'tests/test_flash_iq4xs_strata_runtime.py',
@@ -328,7 +337,7 @@ FILES = (
     'docs/evidence/NEW-ROUTER-BENCHMARKS-20261101.md', 'docs/evidence/VALIDATION-20261025.md', 'docs/evidence/benchmark-results/20261101-new-router-all-models.json',
     'docs/evidence/NETWORK-README-LOG-THROUGH-20261108.md', 'docs/evidence/MAINTAINED-PROFILES-LOG-THROUGH-20261108.md',
     'docs/evidence/validation-results/20261106-maya-qualification-repair.json',
-    'scripts/generate_ple_fixture.py', 'patches/maya-qualification-v1156.patch', 'patches/maya-qualification-v1165.patch', 'patches/maya-qualification-v1178.patch',
+    'scripts/generate_ple_fixture.py', 'patches/maya-qualification-v1178.patch',
     'tests/test_maya_qualification.py', 'docs/evidence/MAYA-QUALIFICATION-REPAIR-20261106.md',
     'docs/evidence/ALL-MODELS-RERUN-20261105.md', 'docs/evidence/benchmark-results/20261105-all-models-rerun.json',
     'tests/test_update_vision_preservation.py',
@@ -338,14 +347,17 @@ FILES = (
     'docs/evidence/validation-results/20261105-flash-iq1m-strata.json',
     'docs/evidence/ALL-MODEL-RAM-CEILINGS-20261105.md', 'docs/evidence/validation-results/20261105-all-model-ram-ceilings.json',
     'docs/evidence/STRATA-0211-QUALIFICATION-20261105.md', 'docs/evidence/validation-results/20261105-strata0211-qualification.json',
-    'scripts/update_reviewed.py',
+    'scripts/engine_update.py', 'tests/test_engine_update_cli.py',
+    'docs/MODEL-LIFECYCLE-RUNBOOK.md', 'docs/REBOOT-AND-GPU-UNLOCK-RUNBOOK.md',
+    'docs/INCIDENT-RECOVERY-RUNBOOK.md', 'docs/DISK-CLEANUP-RUNBOOK.md',
+    'docs/evidence/PROJECT-AUDIT-REMEDIATION-20261209.md',
     'docs/evidence/MAYA-1154-QUALIFICATION-20261105.md', 'docs/evidence/validation-results/20261105-maya1154-qualification.json',
     'scripts/daily_update_terminal.py', 'scripts/update_short_qualification.py', 'scripts/update_native_builders.py',
     'tests/test_update_restore.py', 'docs/evidence/DAILY-UPDATER-RESTORATION-20261105.md',
     'docs/evidence/validation-results/20261105-daily-updater-restoration.json',
     'docs/evidence/ENGINE-REFRESH-AND-WEIGHT-SHARING-20261105.md', 'docs/evidence/ALL-ENTRY-BENCHMARKS-20261105.md',
     'docs/evidence/validation-results/20261105-engine-refresh.json',
-    'patches/maya-ds4-file-cache-target-v1153.patch', 'patches/maya-ds4-file-cache-target-v1165.patch', 'patches/maya-ds4-file-cache-target-v1173.patch', 'scripts/patches/sglang-hetero-ct-w4a8-mtp-20261105.patch',
+    'patches/maya-ds4-file-cache-target-v1173.patch', 'scripts/patches/sglang-hetero-ct-w4a8-mtp-20261105.patch',
     'docs/evidence/COMFY-VIDEO-HD-ENTRIES-20261105.md', 'docs/evidence/validation-results/20261105-comfy-video-hd-entries.json',
     'config/comfy-workflows/wan22-5b-720p.json', 'config/comfy-workflows/wan22-5b-720p.api.json',
     'config/comfy-workflows/wan22-5b-1080p.json', 'config/comfy-workflows/wan22-5b-1080p.api.json',
@@ -485,7 +497,6 @@ FILES = (
     'docs/evidence/ENGINE-UPDATES-20261121B-MAYA-1172-STRATA-0218-LLAMACPP-MAIN.md', 'docs/evidence/ENGINE-UPDATES-20261122-MAYA-1173.md', 'docs/evidence/ENGINE-UPDATES-20261122B-MAYA-1174-STRATA-0219-LLAMACPP-B12631.md', 'docs/evidence/ENGINE-UPDATES-20261123-STRATA-0220.md', 'docs/evidence/ENGINE-UPDATES-20261124-STRATA-0221.md', 'docs/evidence/ENGINE-UPDATES-20261124-MAYA-1178.md', 'docs/evidence/ENGINE-UPDATES-20261126-STRATA-0222.md', 'docs/evidence/ENGINE-UPDATES-20261126-MAYA-1181.md', 'docs/evidence/ENGINE-UPDATES-20261130-STRATA-0223.md', 'docs/evidence/ENGINE-UPDATES-20261130-MAYA-1186.md', 'docs/evidence/ENGINE-UPDATES-20261201-MAYA-1189.md', 'docs/evidence/ENGINE-UPDATES-20261202-STRATA-0224.md', 'docs/evidence/ENGINE-UPDATES-20261204-DAILY.md', 'docs/evidence/ENGINE-UPDATES-20261205-DAILY.md', 'docs/evidence/ENGINE-UPDATES-20261206-MAYA-121.md', 'docs/evidence/validation-results/20261206-maya-121.json', 'docs/evidence/ENGINE-UPDATES-20261207-MAYA-125.md', 'docs/evidence/validation-results/20261207-maya-125.json', 'docs/evidence/ENGINE-UPDATES-20261209-DAILY.md', 'docs/evidence/validation-results/20261209-maya-129.json', 'docs/evidence/HYPERQWEN-ECEC722-HUMMING-20261205.md', 'docs/evidence/ENGINE-UPDATES-20261126-COMFYUI-046.md', 'docs/evidence/GBENCH-TEMPLATE-CHECK-20261123.md', 'docs/evidence/INKLING2-MINI-STRATA-ENTRY-20261124.md', 'docs/evidence/QWEN4-35B-A3B-STRATA-ENTRY-20261204.md', 'docs/evidence/QWEN4-STRATA-0227-20261204.md', 'docs/evidence/validation-results/20261204-qwen4-35b-strata-0227.json', 'docs/evidence/QWEN4-STRATA-DFLASH2-20261207.md', 'docs/evidence/validation-results/20261207-qwen4-35b-strata-dflash2.json', 'docs/evidence/validation-results/20261204-qwen4-35b-strata.json', 'docs/evidence/QWEN4-QUALITY-20261204.md', 'docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md', 'docs/evidence/benchmark-results/20261204-rank-tier-all-routes.json', 'docs/evidence/FLASH-NEXT-IQ4XS-RETIRED-20261124.md', 'docs/evidence/KOLIBRI-RETIRED-20261205.md', 'docs/evidence/KOLIBRI-1.1-TRIAL-20261124.md', 'docs/evidence/KOLIBRI-1.1-ROUTER-ENTRY-20261124.md', 'docs/evidence/SHORT-TEST-RERUN-20261124.md', 'docs/evidence/INKLING2-MINI-TRIAL-20261121.md', 'docs/evidence/INKLING2-MINI-STRATA-TRIAL-20261122.md', 'docs/evidence/HY4-FLASH-SQ96-TRIAL-20261122.md', 'docs/evidence/HY4-FLASH-MAYA-L-TRIAL-20261122.md', 'docs/evidence/FLASH-NEXT-0219-TUNING-20261122.md', 'docs/QUALITY-FAST-TEST-PLAN.md', 'docs/QUALITY-MIX-TEST-PLAN.md', 'docs/evidence/MIX-TEST-LIVE-20261126.md',
     'docs/evidence/DEEPSEEK-UNSLOTH-CONTEXT-20261031.md',
     'docs/evidence/validation-results/20261031-unsloth-strata-context.json',
-    'patches/llama-demand-mmap-prefault.patch',
     'docs/evidence/DEEPSEEK-DYNAMIC31-20261031.md',
     'docs/evidence/validation-results/20261031-deepseek-dynamic31.json',
     'tests/test_native_request_state.py',
@@ -539,7 +550,6 @@ FILES = (
     'scripts/update_transaction.py',
     'scripts/update_policy.py',
     'scripts/update_builders.py',
-    'scripts/update_qualification.py',
     'scripts/update_publish.py',
     'tests/test_daily_engine_update.py',
     'config/daily-update.json',
@@ -555,7 +565,7 @@ FILES = (
     'docs/evidence/validation-results/20261029-daily-update-setup.json',
 
     'docs/evidence/QWEN-CURRENT-GUARDS-20261029.md', 'docs/evidence/validation-results/20261029-qwen-current-guards.json',
-    'docs/evidence/MAYA-DEMAND-CACHE-20261029.md', 'docs/evidence/benchmark-results/20261029-maya-demand-cache.json', 'config/maya-cachebound-runtime.json', 'patches/maya-ds4-file-cache-target.patch', 'scripts/maya_cachebound_runtime.py', 'tests/test_maya_cachebound_runtime.py', 'tools/maya-file-cache-bound/test_cache_bound.cpp',
+    'docs/evidence/MAYA-DEMAND-CACHE-20261029.md', 'docs/evidence/benchmark-results/20261029-maya-demand-cache.json', 'scripts/maya_cachebound_runtime.py', 'tests/test_maya_cachebound_runtime.py', 'tools/maya-file-cache-bound/test_cache_bound.cpp',
     'docs/evidence/MAYA-DS4-VRAM512-FOLLOWUP-20261029.md', 'docs/evidence/benchmark-results/20261029-maya512-followup.json',
     'docs/evidence/MOE-VRAM512-20261029.md', 'docs/evidence/benchmark-results/20261029-moe-vram512.json',
     'docs/evidence/ALL-PROFILES-HOST-RESERVE2-20261029.md', 'docs/evidence/validation-results/20261029-all-profiles-host-reserve2.json',
@@ -566,7 +576,6 @@ FILES = (
     'benchmarks/shared/README.md', 'benchmarks/shared/models.json', 'benchmarks/shared/benchmarks.json', 'benchmarks/shared/tooluse-short-manifest.json', 'benchmarks/shared/check_shared.py', 'benchmarks/shared/rank/README.md', 'benchmarks/shared/rank/rank-items.json', 'benchmarks/shared/rank/run_rank.py', 'benchmarks/shared/rank/score_rank.py', 'benchmarks/shared/rank/test_run_rank.py', 'benchmarks/shared/rank/test_score_rank.py', 'benchmarks/shared/rank/pub/run_pub.py', 'benchmarks/shared/rank/pub/suite_pub.py', 'benchmarks/shared/rank/pub/grade_pub.py', 'benchmarks/shared/rank/pub/check_sandbox.py', 'benchmarks/shared/rank/pub/analyze.py', 'config/rank-speeds.json', 'scripts/rank_tier_run.sh', 'docs/evidence/benchmark-results/20261204-rank-tier-qwen4.json', 'tests/test_shared_benchmarks.py',
     'README.md', 'AGENTS.md', 'docs/CURRENT-STATE.md', 'docs/WEBSITE-SUMMARY.md', 'tests/test_website_summary.py', 'docs/evidence/AMD-PARITY-HANDOFF-20261027.md', 'docs/BENCHMARK-HISTORY.md', 'docs/evidence/AMD-NVIDIA-GAP-AUDIT-20261027.md', '.gitignore', '.gitattributes', 'docs/evidence/MIGRATION-HANDOFF.md', 'docs/REPOSITORY-MAP.md', 'docs/LOCAL-SETUP.md',
     'docs/evidence/VALIDATION-20261026.md', 'docs/evidence/BENCHMARK-20261026.md',
-    'scripts/build_native_llama.sh',
     'scripts/start_model.sh', 'scripts/native_linux_gpu_unlock.py',
     'scripts/test_native_linux_gpu_unlock.py',
     'scripts/gpu_unlock_health.py', 'scripts/install_gpu_unlock_health.py',
@@ -576,12 +585,12 @@ FILES = (
     'scripts/run_bounded_test.sh',
     'docs/evidence/QWEN27B-GPU-ONLY-20261026.md', 'scripts/sync_public.py', 'docs/PUBLIC-SYNC.md',
     'docs/evidence/DENSE-ENGINE-OPTIMIZATION-20261027.md', 'scripts/serve_qwen27b_engines.py',
-    'config/maintained-profiles.json', 'config/model-catalog.example.json',
+    'config/maintained-profiles.json',
     'scripts/profile_catalog.py', 'docs/MAINTAINED-PROFILES.md',
     'docs/evidence/DEEPSEEK-STRATA-CONTEXT-20261027.md',
     'network/request_admission.py', 'tests/test_request_admission.py',
     'docs/evidence/ROUTER-IMPROVEMENTS-20261028.md', 'docs/evidence/validation-results/20261028-router-improvements.json',
-    'network/api.py', 'network/hub.py', 'network/hub_transport.py', 'network/router.py', 'network/worker_manager.py', 'network/install.py', 'network/README.md',
+    'network/api.py', 'network/hub.py', 'network/router.py', 'network/worker_manager.py', 'network/install.py', 'network/README.md',
     # Shared router: router/shared/ is byte-identical on the AMD server (MANIFEST.json).
     'router/server.json', 'router/shared/MANIFEST.json', 'router/shared/README.md', 'router/shared/search/compose.yaml', 'router/shared/search/local_news_rss.py', 'router/shared/search/settings.example.yml', 'router/shared/search/start-search.py', 'router/shared/shared_config.py', 'router/shared/shared_gateway.py', 'router/shared/shared_hub.py', 'router/shared/shared_names.py', 'router/shared/shared_transport.py', 'router/shared/shared_web_search.py', 'router/shared/tests/fixture.py', 'router/shared/tests/test_shared_hub.py', 'router/shared/tests/test_shared_manifest.py', 'router/shared/tests/test_shared_transport.py', 'router/shared/tests/test_shared_web_search.py', 'network/router_driver.py', 'tests/test_shared_router.py',
     'scripts/serve_router_moe.py', 'scripts/router_client.py', 'scripts/open_dsh.py',
@@ -600,9 +609,7 @@ FILES = (
     'docs/evidence/FORUM-OPTIMIZATION-SOURCES.md',
     'docs/evidence/SGLANG-TUNING-20261027.md', 'docs/evidence/benchmark-results/20261027-sglang-tuning.json',
     'docs/evidence/SGLANG-W4A8-20261027.md', 'docs/evidence/benchmark-results/20261027-sglang-w4a8.json',
-    'scripts/patches/sglang-mlp-w4a8-sm86.patch',
     'docs/evidence/SGLANG-HETERO-MTP-20261028.md', 'docs/evidence/benchmark-results/20261028-sglang-hetero-mtp.json',
-    'scripts/patches/sglang-hetero-ct-w4a8-mtp.patch',
     'docs/evidence/SGLANG-MTP3-512MIB-20261028.md', 'docs/evidence/benchmark-results/20261028-sglang-mtp3-512mib.json',
     'config/sglang-runtime.json', 'scripts/sglang_runtime.py', 'tests/test_sglang_runtime.py',
     'docs/evidence/SGLANG-DEPLOYMENT-20261028.md', 'docs/evidence/benchmark-results/20261028-sglang-deployment.json',
@@ -612,19 +619,26 @@ FILES = (
     'scripts/inference_swap_guard.py', 'scripts/supervise_dense.py', 'tests/test_inference_swap_guard.py',
     'docs/evidence/UNUSED-MODEL-CLEANUP-20261027.md', 'docs/evidence/benchmark-results/20261027-dspark-screening.json',
     'docs/evidence/MOE-OPTIMIZATION-20261027.md', 'docs/evidence/benchmark-results/20261027-moe-optimized.json',
-    'scripts/patches/maya-lazy-cpu-vision.patch', 'tests/test_maya_lazy_vision.py',
+    'tests/test_maya_lazy_vision.py',
     'tests/test_worker_budgets.py',
     'network/idle_control.py', 'scripts/native_idle_policy.py',
-    'scripts/lifecycle_telemetry.py', 'scripts/stage_engine_candidate.py',
+    'scripts/lifecycle_telemetry.py',
     'config/inference-policy.json', 'scripts/inference_policy.py', 'tests/test_inference_policy.py',
     'docs/evidence/ALL-ENGINE-POLICY-20261028.md', 'docs/evidence/validation-results/20261028-all-engine-policy.json',
     'tests/test_idle_policy.py', 'tests/test_lifecycle_telemetry.py',
-    'tests/test_engine_staging.py', 'tests/test_moe_supervisor.py', 'tests/test_supervisor_shutdown.py', 'docs/OPERATIONAL-LIFECYCLE.md',
+    'tests/test_moe_supervisor.py', 'tests/test_supervisor_shutdown.py',
+    'tests/test_flash_next_strata_split.py', 'docs/OPERATIONAL-LIFECYCLE.md',
 )
-BLOCK = re.compile(r'/(?:home|Users)/[^/\s]+|GPU-[0-9a-fA-F-]{16,}|'
-                   r'gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]+|'
-                   r'-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----|'
-                   r'[A-Za-z0-9._%+-]+@(?!example\.)[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
+# Split sensitive literals so exporting this scanner cannot match its own source.
+BLOCK = re.compile(
+    r'/(?:home|Users|' + 'run/' + r'media)/[^/\s]+|GPU-[0-9a-fA-F-]{16,}|'
+    r'gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]+|hf_[A-Za-z0-9]{20,}|'
+    r'-----BEGIN (?:RSA |OPENSSH |EC |ENCRYPTED )?PRIVATE KEY-----|'
+    r'[A-Za-z0-9-]+\.' + 'ts' + r'\.net|'
+    r'CODEX_' + 'THREAD_ID|' + 'codex-' + r'checkpoints|' + 'context-window-' + r'status\.py|'
+    r'NVIDIA-SWAP-POLICY-' + 'AUTHORIZATION|'
+    r'[A-Za-z0-9._%+-]+@(?!example\.)[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+)
 
 
 def privacy_scan_text(relative, content):
@@ -699,6 +713,10 @@ def main():
         if row.get('poster'):
             media_records[base+row['poster']]=dict(bytes=row['poster_bytes'],sha256=row['poster_sha256'])
     assert set(media_records)==set(SAMPLE_MEDIA),'Sample manifest and reviewed allowlist differ'
+    live_key = None
+    key_path = source / 'data/local-api-key'
+    if key_path.is_file():
+        live_key = key_path.read_text().strip() or None
     for relative in FILES:
         binary = relative == 'assets/icons/hyperqwen.png' or relative in SAMPLE_MEDIA
         content = (source / relative).read_bytes() if binary else (source / relative).read_text()
@@ -709,6 +727,8 @@ def main():
             content = content.replace('# Linux LLM NVIDIA\n', '# Linux LLM NVIDIA — public reference\n', 1)
         if not binary:
             content = strip_private_workflow(content)
+            if live_key and live_key in content:
+                raise SystemExit(f'Live API key detected in {relative}; refusing export.')
         if not binary and BLOCK.search(privacy_scan_text(relative, content)):
             raise SystemExit(f'Privacy check failed for {relative}; review locally.')
         exports[relative] = content
@@ -716,6 +736,10 @@ def main():
         retired = target / relative
         if retired.is_symlink():raise SystemExit('Refusing retired symlink: '+relative)
         retired.unlink(missing_ok=True)
+    tracked_public = set(subprocess.check_output(['git', '-C', str(target), 'ls-files'], text=True).splitlines())
+    orphans = sorted(tracked_public - set(FILES) - set(RETIRED_FILES))
+    if orphans:
+        raise SystemExit(f'Public checkout has unretired orphan files (add to FILES or RETIRED_FILES): {orphans[:10]}')
     for relative, content in exports.items():
         destination = target / relative
         if destination.is_symlink() or any(parent.is_symlink() for parent in destination.parents if parent != target.parent):

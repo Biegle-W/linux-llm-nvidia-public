@@ -8,35 +8,8 @@
   },
   "sglang": {
     "source_commit": "d61ded5b9e2dc46453d924a3d4db06ec2c373f54",
-    "status": "Qualified existing production; scheduled short DSH updates enabled2026-11-05",
+    "status": "Qualified existing production; hands-on short DSH updates",
     "evidence": "docs/evidence/ENGINE-REFRESH-AND-WEIGHT-SHARING-20261105.md"
-  },
-  "strata-qwen": {
-    "source_commit": "ffa80d73133ea5c548aefe57889a16e8085a938f",
-    "status": "Historical split-component provenance; superseded by grouped Maya/Strata records2026-11-05",
-    "evidence": "docs/evidence/ENGINE-REFRESH-AND-WEIGHT-SHARING-20261105.md"
-  },
-  "maya-glm": {
-    "source_commit": "7c4aa56ed7faea2788705d8e85dd58e892d19f4b",
-    "status": "Historical split-component provenance; superseded by grouped Maya/Strata records2026-11-05",
-    "evidence": "docs/evidence/ENGINE-REFRESH-AND-WEIGHT-SHARING-20261105.md"
-  },
-  "maya-deepseek": {
-    "source_commit": "7c4aa56ed7faea2788705d8e85dd58e892d19f4b",
-    "status": "Historical split-component provenance; superseded by grouped Maya/Strata records2026-11-05",
-    "evidence": "docs/evidence/ENGINE-REFRESH-AND-WEIGHT-SHARING-20261105.md"
-  },
-  "strata-deepseek": {
-    "source_commit": "ffa80d73133ea5c548aefe57889a16e8085a938f",
-    "status": "Historical split-component provenance; superseded by grouped Maya/Strata records2026-11-05",
-    "evidence": "docs/evidence/ENGINE-REFRESH-AND-WEIGHT-SHARING-20261105.md"
-  },
-  "llamacpp": {
-    "source_commit": "e300919cc704ddde3a8a8346a8714f57eeeee71b",
-    "qualified_on": "2026-11-22T10:55:00",
-    "method": "hands-on short DSH",
-    "note": "Historical pin for the retired llama.cpp engine. Release b12631 (1.0.0-dev build 12631).",
-    "evidence": "docs/evidence/ENGINE-UPDATES-20261122B-MAYA-1174-STRATA-0219-LLAMACPP-B12631.md"
   },
   "maya": {
     "source_commit": "5353726f4643b87acd9d38975fd102b79e949d05",

@@ -27,13 +27,13 @@ Base URL `http://127.0.0.1:10100/v1` (or the server's Tailscale address) with `A
 
 ## Guards
 
-Every entry runs under the per-entry worker RAM budget in the registry (`worker_memory_gib`; currently 87.77 GiB soft / 89.77 GiB hard for all), with a 2 GiB host-available floor and GPU temperature and pressure/swap watches in `scripts/inference_swap_guard.py`. Until November 9, 2026 the nightly updater printed the effective guard values at the end of each entry in [DAILY-ENGINE-UPDATES.md](../docs/DAILY-ENGINE-UPDATES.md); current values are in the registry and [ALL-ENTRY-BENCHMARKS-20261105.md](../docs/evidence/ALL-ENTRY-BENCHMARKS-20261105.md). Policy background: [INFERENCE-SWAP-POLICY.md](../docs/INFERENCE-SWAP-POLICY.md).
+Every entry runs under the per-entry worker RAM budget in the registry (`worker_memory_gib`; 87.77 GiB soft / 89.77 GiB hard for nine text entries, and 89.77 GiB soft / 89.77 GiB hard for `hy4-flash-maya` as approved), with a 2 GiB host-available floor and GPU temperature and pressure/swap watches in `scripts/inference_swap_guard.py`. Policy background: [INFERENCE-SWAP-POLICY.md](../docs/INFERENCE-SWAP-POLICY.md).
 
 ## Desktop shortcuts and commands
 
 - Shortcuts: **HyperQwen vLLM**, **SGLang**, **Strata** (pick Flash-Next or DeepSeek, then open Strata's web UI on port 10000), **Maya** (pick GLM or DeepSeek, same port), **DeepSeek Harness**. All go through the router. Icon sources: [assets/icons/README.md](../assets/icons/README.md).
 - PATH commands: `llm-hyperqwen`, `llm-sglang`, `llm-strata`, `llm-maya` (accept `--model <id>`; Strata/Maya accept `--web`) and `dsh`.
-- `scripts/start_model.sh qwen | qwen27b [hyperqwen|sglang] | glm | maya-deepseek | strata-deepseek | inkling | hy4` loads an entry through the router.
+- `scripts/start_model.sh qwen | qwen27b [hyperqwen|sglang] | glm | maya-deepseek | strata-deepseek | inkling | hy4 | hy4-maya | qwen4` loads an entry through the router.
 - Native UI setting changes only affect the private generated run config; maintained settings live in the registry.
 
 ## Install and maintenance

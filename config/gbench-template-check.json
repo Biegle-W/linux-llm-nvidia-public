@@ -1,5 +1,5 @@
 {
-  "purpose": "Chat-template and tool-call check with gBench's Golden Set, run after each engine update next to the short DSH check. Results stay under data/gbench-template/ and are never committed.",
+  "purpose": "Chat-template and tool-call quality test with gBench's Golden Set (run on owner request, not routine engine updates; owner Dec 4 2026). Results stay under data/gbench-template/ and are never committed.",
   "gbench_version": "0.5.0.post1",
   "venv": "runtimes/gbench/0.5.0.post1/venv",
   "tokenizer_root": "models/tokenizers",

@@ -6,7 +6,10 @@ import signal
 import subprocess
 import sys
 import time
-from inference_swap_guard import WorkerWatch, ROOT, dense_gpu_free_mib
+from inference_swap_guard import (
+    WorkerWatch, ROOT, dense_gpu_free_mib, TelemetryError,
+    parse_gpu_telemetry, terminate_process_group,
+)
 from profile_catalog import get_profile, worker_budget, host_ram_reserve_gib, budget_limit_string
 from lifecycle_telemetry import LifecycleLog, enabled as telemetry_enabled
 
@@ -49,10 +52,13 @@ def main():
         if lifecycle:
             lifecycle.set_phase("stopping")
         if child.poll() is None:
-            os.killpg(child.pid, signal.SIGTERM)
+            try:
+                os.killpg(child.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    bad = 0
+    bad = telemetry_bad = 0
     capacity_checked = False
     transport_checked = False
     transport_wait_started = None
@@ -60,17 +66,28 @@ def main():
     try:
         while child.poll() is None and not stopping:
             reason = watch.step()
+            swap_latched = bool(reason)
             if stopping:
                 break
             if lifecycle:
                 lifecycle.set_phase(watch.last_phase)
-            available = next(int(line.split()[1]) for line in Path('/proc/meminfo').read_text().splitlines()
-                             if line.startswith('MemAvailable:'))
-            raw = subprocess.check_output(['nvidia-smi', '--query-gpu=temperature.gpu,memory.free',
-                                           '--format=csv,noheader,nounits'], text=True)
-            cards = [[float(value) for value in line.split(',')] for line in raw.splitlines()]
-            bad = bad + 1 if (available < host_floor_kib or any(card[0] >= 100 for card in cards)
-                             or (watch.ready and any(card[1] < gpu_floor_mib for card in cards))) else 0
+            available = None
+            cards = None
+            if not reason:
+                try:
+                    available = next(int(line.split()[1]) for line in Path('/proc/meminfo').read_text().splitlines()
+                                     if line.startswith('MemAvailable:'))
+                    raw = subprocess.check_output(['nvidia-smi', '--query-gpu=temperature.gpu,memory.free',
+                                                   '--format=csv,noheader,nounits'], text=True, timeout=5)
+                    cards = parse_gpu_telemetry(raw, expected_cards=2)
+                    telemetry_bad = 0
+                except (OSError, ValueError, subprocess.SubprocessError, TelemetryError) as error:
+                    telemetry_bad += 1
+                    if telemetry_bad >= 3:
+                        reason = 'Dense GPU/host telemetry unavailable: ' + str(error)
+                if not reason and cards is not None:
+                    bad = bad + 1 if (available < host_floor_kib or any(card[0] >= 100 for card in cards)
+                                      or (watch.ready and any(card[1] < gpu_floor_mib for card in cards))) else 0
             if watch.ready and not transport_checked and not reason:
                 from context_capacity import check_p2p_progress, read_engine_log
                 try:
@@ -92,6 +109,8 @@ def main():
                 reason = reason or ('Dense host/temperature/GPU-headroom guard reached: '
                                     f'MemAvailable_kib={available}, host_floor_kib={host_floor_kib}, '
                                     f'GPU_temp_C_and_free_MiB={cards}, free_floor_MiB={gpu_floor_mib}')
+                if not swap_latched:
+                    watch.record_latch(reason, {'host_available_KiB': available, 'gpu_temp_free_MiB': cards})
                 print(reason, flush=True)
                 stop()
                 raise SystemExit(1)
@@ -99,11 +118,7 @@ def main():
         raise SystemExit(0 if stopping else child.returncode)
     finally:
         stop()
-        try:
-            child.wait(timeout=20)
-        except subprocess.TimeoutExpired:
-            os.killpg(child.pid, signal.SIGKILL)
-            child.wait(timeout=10)
+        terminate_process_group(child, term_timeout=20, kill_timeout=10)
         if lifecycle:
             lifecycle.stop(child.returncode, reason)
 

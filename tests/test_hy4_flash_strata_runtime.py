@@ -186,5 +186,6 @@ class Hy4Runtime(unittest.TestCase):
         self.assertIn(PROFILE, component['profiles'])
         self.assertIn(MANIFEST, policy['publication_files']['strata'])
         self.assertEqual(canonical(ROOT, PROFILE), Path.home() / PRESET)
-        with self.assertRaisesRegex(RuntimeError, 'by hand'):
-            signed_strata(self.root, component, None, None, None, None, None)
+        with patch('update_builders.upstream', return_value='b' * 40):
+            with self.assertRaisesRegex(RuntimeError, 'Strata release changed'):
+                signed_strata(self.root, component, 'a' * 40, None, None, None, None)

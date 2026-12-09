@@ -288,7 +288,11 @@ class Workers:
                 unit = MOE_UNIT
                 if os.environ.get('NVIDIA_API_ONLY') != '1':
                     open_monitor('NVIDIA MoE backend', unit, [ROOT / 'data/router' / (p['id'] + '-engine.log')
-                                 for p in profiles().values() if p['engine'] in ('Strata', 'Maya', 'vLLM-offload')])
+                                 for p in profiles().values() if p['engine'] in ('Strata', 'Maya')])
+            if reservation.exists() or allowed_lock is not None:
+                from daily_update_owner import allowed_reservation
+                if not allowed_reservation(reservation, allowed_lock, ROOT):
+                    raise RouterError('GPUs were reserved during switch preparation; launch aborted.', 'gpu_reserved')
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=30,
                                     env=dict(os.environ, LOCAL_LLM_ROUTER_WORKER='1'))
             if result.returncode:
@@ -310,6 +314,13 @@ class Workers:
                     self.touch_activity()
                     return
                 time.sleep(1)
+            try:
+                if invocation and unit_property(unit, 'InvocationID') == invocation:
+                    subprocess.run(['systemctl', '--user', 'stop', unit], check=False, timeout=90)
+                    close_backend_monitor(unit)
+                    STATE.unlink(missing_ok=True)
+            except Exception:
+                pass
             raise RouterError('Worker startup timed out; no second model was launched.', 'load_timeout', 504)
         finally:
             self.loading = None
@@ -388,7 +399,7 @@ class Workers:
                 return False
             if self._idle_probe is None or self._idle_probe.profile != self.active:
                 self._idle_probe = WorkerWatch('/unused', self.active, self.key, latch=False)
-            if self._idle_probe.phase() != 'idle':
+            if self._idle_probe.phase() not in ('idle', 'unloaded'):
                 self.last_activity = now
                 return False
             if now - self.last_activity < self.idle_timeout:
@@ -397,7 +408,7 @@ class Workers:
             owner = claim_idle(reservation, profile)
             if owner is None:
                 return False
-            if self._idle_probe.phase() != 'idle':
+            if self._idle_probe.phase() not in ('idle', 'unloaded'):
                 self.last_activity = now
                 return False
             self.idle_unloading = profile
@@ -410,7 +421,15 @@ class Workers:
             record.chmod(0o600)
             return True
         except Exception:
-            # Missing state never justifies stopping a possibly active worker.
+            # Missing state never justifies stopping a possibly active worker,
+            # but if the owned unit is demonstrably gone, clear stale state.
+            try:
+                if self.detect() is None:
+                    self.active = None
+                    STATE.unlink(missing_ok=True)
+                    return False
+            except Exception:
+                pass
             self.last_activity = now
             return False
         finally:

@@ -168,7 +168,7 @@ class NativeAdapterTest(unittest.TestCase):
                 def close(self):calls.append('engine');self.ended=True
                 unload=close
             vision=SimpleNamespace(lock=threading.RLock(),_stop=lambda:calls.append('vision'),unload=lambda:calls.append('vision'))
-            svc=SimpleNamespace(fifo=Fifo(),engine=Engine(),vision=vision,status_lock=threading.Lock(),status={'busy':False,'queued':0},active=0,reload=None,last_request_at=1,started_at=1,idle_lock_path=str(path),idle_activity_path=str(activity))
+            svc=SimpleNamespace(fifo=Fifo(),engine=Engine(),vision=vision,status_lock=threading.Lock(),status={'busy':False,'queued':0},active=0,reload=None,last_request_at=1,started_at=1,idle_lock_path=str(path),idle_activity_path=str(activity),_clear_prompt_caches=lambda:calls.append('prompt_caches'))
             path.write_text('{"owner":"benchmark"}')
             self.assertEqual(method(svc,600),'busy');self.assertFalse(calls)
             path.unlink();svc.fifo.busy=True

@@ -6,7 +6,7 @@
     "path": "runtimes/maya-hy4-v1174/maya-hy4",
     "sha256": "bdb70933a9c81a9f5589548a144d2f9ca9d87222b1821a94903ffed498a722f0"
   },
-  "mode": "Maya 1.1.86 normal build, text only (binary kept at the maya-hy4-v1174 path)",
+  "mode": "Maya normal build, text only (binary kept at the maya-hy4-v1174 path)",
   "evidence": "docs/evidence/HY4-FLASH-MAYA-L-TRIAL-20261122.md",
   "status": "Short daily DSH qualification required; see daily ledger",
   "CUDA_toolkit": "13.0.88; matching CUDA13 runtime/cuBLAS",

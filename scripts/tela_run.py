@@ -61,7 +61,9 @@ def verify_install(config):
 
 
 def ended_unit():
-    return (not property_of(UNIT, 'InvocationID') and property_of(UNIT, 'ActiveState') == 'inactive'
+    state = property_of(UNIT, 'ActiveState')
+    return (state in ('inactive', 'failed')
+            and (state == 'failed' or not property_of(UNIT, 'InvocationID'))
             and property_of(UNIT, 'MainPID') == '0' and not property_of(UNIT, 'ControlGroup'))
 
 
@@ -114,8 +116,9 @@ def main():
         for unit in (UNIT, 'llm-comfy-images.service'):
             assert property_of(unit, 'ActiveState') not in ('active', 'activating'), unit + ' already running'
         key = (ROOT / 'data/local-api-key').read_text().strip()
+        busy_fields = ('busy', 'inflight', 'queued', 'loading_model', 'idle_unloading_model', 'switching', 'admission_active')
         health = json.loads(call('GET', '/health', port=10100, key=key, timeout=10)[1])
-        assert not any(health.get(k) for k in ('busy', 'inflight', 'queued', 'loading_model', 'idle_unloading_model'))
+        assert not any(health.get(k) for k in busy_fields)
         print('Verifying pinned Tela ' + config['version'] + ', ffmpeg and publisher hashes (44.8 GB, about 2 minutes); guards=' +
               json.dumps(comfy['guard_policy']), flush=True)
         verify_install(config)
@@ -128,6 +131,8 @@ def main():
         with os.fdopen(fd, 'w') as stream:
             stream.write(json.dumps(lock) + '\n')
         assert inactive(), 'New independent GPU owner preserved'
+        health = json.loads(call('GET', '/health', port=10100, key=key, timeout=10)[1])
+        assert not any(health.get(k) for k in busy_fields), 'Router became active during preflight'
         apps = subprocess.check_output(['nvidia-smi', '--query-compute-apps=pid', '--format=csv,noheader,nounits'], text=True).strip()
         assert not apps, 'Independent CUDA process preserved'
         free = [int(x) for x in subprocess.check_output(['nvidia-smi', '--query-gpu=memory.free', '--format=csv,noheader,nounits'], text=True).splitlines()]
@@ -206,6 +211,8 @@ def main():
         save()
         raise
     finally:
+        for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+            signal.signal(sig, signal.SIG_IGN)
         released = False
         if owned and property_of(UNIT, 'InvocationID') == owned and str(ROOT / 'scripts/tela_worker.py') in property_of(UNIT, 'ExecStart'):
             subprocess.run(['systemctl', '--user', 'stop', UNIT], check=True)
@@ -214,9 +221,13 @@ def main():
             released = True
         elif not owned:
             released = True
-        if lock and released and json.loads((ROOT / 'data/GPU-LOCK').read_text()) == lock:
-            (ROOT / 'data/GPU-LOCK').unlink()
-            state['reservation_released'] = True
+        if lock and released:
+            try:
+                if json.loads((ROOT / 'data/GPU-LOCK').read_text()) == lock:
+                    (ROOT / 'data/GPU-LOCK').unlink()
+                    state['reservation_released'] = True
+            except (OSError, ValueError):
+                pass
         time.sleep(2)
         state['after_used_MiB'] = subprocess.check_output(['nvidia-smi', '--query-gpu=memory.used', '--format=csv,noheader,nounits'], text=True).split()
         state.update(worker_inactive=released, guard_stop=(work / 'guard-stop.json').exists(),
@@ -224,6 +235,10 @@ def main():
         save()
         if tail:
             tail.terminate()
+            try:
+                tail.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                tail.kill()
         print('Final state: ' + str(work / 'state.json'), flush=True)
 
 

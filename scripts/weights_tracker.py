@@ -90,6 +90,12 @@ def claims(cfg):
             continue
         for f in t.get('files', []):
             out.append((Path(trial['checkpoint_directory']) / f['file'], 'comfy-video:' + e['id'], 'config/comfy-video-trial.json'))
+    if (ROOT / 'config/tela-runtime.json').is_file():
+        tela = load('config/tela-runtime.json')
+        tela_owner = 'tela:' + tela['id']
+        owners.add(tela_owner)
+        for f in tela.get('files', []):
+            out.append((Path(tela['checkpoint_directory']) / f['file'], tela_owner, 'config/tela-runtime.json'))
     for x in cfg.get('extra_references', []):
         owner = x['owner']
         if owner.startswith('updater:'):
@@ -183,7 +189,13 @@ def drive_usage(cfg):
 def build_report(cfg):
     claimed, owners, problems = claims(cfg)
     files = scan(cfg)
-    kept = [(absolute(k['path']) if 'path' in k else mount_point(cfg) / k['mount_relative'], k['why']) for k in cfg.get('kept', [])]
+    mp = mount_point(cfg)
+    kept = []
+    for k in cfg.get('kept', []):
+        if 'path' in k:
+            kept.append((absolute(k['path']), k['why']))
+        elif mp is not None:
+            kept.append((mp / k['mount_relative'], k['why']))
     kept = [(k, Path(os.path.realpath(k)), why) for k, why in kept]
     used_by_size = {}
     for f in files:

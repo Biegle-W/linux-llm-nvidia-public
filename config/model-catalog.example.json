@@ -1,8 +1,0 @@
-{
-  "status": "retired preparation-only inventory",
-  "enabled": false,
-  "replacement": "maintained-profiles.json",
-  "archive_repository": "Biegle-W/retired-llm-setting",
-  "archive_batch": "linux-nvidia/2026-10-27-profile-consolidation",
-  "archive_commit": "7c8d5438b9a406fe74b29a6e9c00826640743c2e"
-}

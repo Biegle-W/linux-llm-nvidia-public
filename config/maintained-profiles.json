@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-11-22",
+  "updated": "2026-12-09",
   "scope": "Current Linux NVIDIA workstation only",
   "selection_policy": {
     "group_by": [
@@ -2074,19 +2074,19 @@
         "tp_requested": 2,
         "actual_gpu_route": "layer groups",
         "drafting": "none",
-        "vision": true,
+        "vision": false,
         "cpu_threads": 14,
         "prefill_chunk": 4096,
         "mmap_experts": true,
         "reserve_mib_per_gpu": 1024,
         "parallel": 1,
         "reasoning_effort": "none",
-        "reason": "96GB RAM user-confirmed; Linux MemTotal96227652KiB verified. Larger cache candidate; guarded qualification pending boot-proof repair.",
+        "reason": "96GB RAM verified; live Maya DS4 cache-bound runtime (config/maya-unsloth-runtime.json), vision off.",
         "decode_expert_warm_gb": 8.0,
         "vram_reserve_args": {
           "--reserve-mib": 1024
         },
-        "runtime_manifest": "config/maya-cachebound-runtime.json",
+        "runtime_manifest": "config/maya-unsloth-runtime.json",
         "optional_file_controller_active": true,
         "swap_guard": {
           "window_s": 30,
@@ -2777,7 +2777,7 @@
         "checkpoint_directory": "models/strata/models/qwen4-35b-a3b",
         "base_weight_bytes": 32036540704,
         "base_weight_gb": 32.036540704,
-        "folder_bytes_note": "56.79 GB in the folder: source GGUF 32.04, MTP source 2.01, trunk view 19.92, pack 0.82, MTP runtime 2.00, DFlash2 pack 0.54"
+        "folder_bytes_note": "57.33 GB in the folder: source GGUF 32.04, MTP source 2.01, trunk view 19.92, pack 0.82, MTP runtime 2.00, DFlash2 pack 0.54"
       },
       "worker_memory_gib": {
         "high": 87.76984786987305,

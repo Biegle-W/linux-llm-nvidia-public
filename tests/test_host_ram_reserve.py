@@ -54,7 +54,7 @@ class HostRamReserve(unittest.TestCase):
                  patch.object(module,'get_profile',return_value=profile),patch.object(module,'verify_storage',create=True), \
                  patch.object(module,'telemetry_enabled',return_value=False), \
                  patch.object(module.subprocess,'Popen',return_value=child), \
-                 patch.object(module.subprocess,'check_output',return_value=(f'{temp}, {gpu_free}\n' if dense_engine else str(temp)+'\n')), \
+                 patch.object(module.subprocess,'check_output',return_value=f'{temp}, {gpu_free}\n{temp}, {gpu_free}\n'), \
                  patch.object(module,'WorkerWatch',return_value=watch), \
                  patch.object(module.os,'killpg') as kill,patch.object(module.signal,'signal'), \
                  patch.object(module.time,'sleep'),patch.object(sys,'argv',['supervisor',dense_engine or 'flash-next-strata']):

@@ -28,8 +28,10 @@ CAPTION = ('A detailed editorial photograph of a small red fox standing in fresh
 
 
 def ended_unit(query=property_of):
-    return (not query(UNIT,'InvocationID') and query(UNIT,'ActiveState')=='inactive'
-            and query(UNIT,'MainPID')=='0' and not query(UNIT,'ControlGroup'))
+    state = query(UNIT, 'ActiveState')
+    return (state in ('inactive', 'failed')
+            and (state == 'failed' or not query(UNIT, 'InvocationID'))
+            and query(UNIT, 'MainPID') == '0' and not query(UNIT, 'ControlGroup'))
 
 
 def graph(model, seed, size=1024):
@@ -113,7 +115,7 @@ def main():
     model=next(x for x in config['models'] if x['id']==args.model)
     base=ROOT/'data/comfy-video-dual-20261104/stages' if args.video_stage else ROOT/'data/comfy-qualification-20261105'
     if args.video_resolution:base=ROOT/'data/comfy-video-resolutions-20261105/stages'
-    work=base/time.strftime('%H%M%S-'+args.model+'-'+(args.video_stage or str(args.size))+('-'+args.video_resolution if args.video_resolution else '')+('-seed'+str(args.video_seed) if args.video_seed is not None else '')+('-sync' if args.video_sync_ulysses else ''))
+    work=base/time.strftime('%Y%m%d-%H%M%S-'+args.model+'-'+(args.video_stage or str(args.size))+('-'+args.video_resolution if args.video_resolution else '')+('-seed'+str(args.video_seed) if args.video_seed is not None else '')+('-sync' if args.video_sync_ulysses else ''))
     work.mkdir(parents=True,exist_ok=False)
     (work/'user').mkdir()
     (work/'images').mkdir()
@@ -150,10 +152,12 @@ def main():
         require_verified_pair();require_host_staged()
         assert 'VERIFIED' in subprocess.check_output(['gpu-unlock-health','status','--brief'],text=True)
         assert inactive() and not (ROOT/'data/GPU-LOCK').exists(),'Independent GPU owner preserved'
-        assert property_of(UNIT,'ActiveState') not in ('active','activating')
+        for active_unit in (UNIT, 'llm-tela-h3.service'):
+            assert property_of(active_unit,'ActiveState') not in ('active','activating'), active_unit + ' already running'
         key=(ROOT/'data/local-api-key').read_text().strip()
+        busy_fields=('busy','inflight','queued','loading_model','idle_unloading_model','switching','admission_active')
         health=request('/health',port=10100,key=key)
-        assert not any(health.get(k) for k in ('busy','inflight','queued','loading_model','idle_unloading_model'))
+        assert not any(health.get(k) for k in busy_fields)
         from storage_policy import verify_storage
         for folder in (tuple({str(Path(row['file']).parent) for row in model['files']}) if args.video_stage else ('diffusion_models','text_encoders','vae')):
             verify_storage(dict(id=args.model,storage=dict(checkpoint_directory=config['checkpoint_directory']+'/'+folder,required_transport='sata')))
@@ -173,6 +177,8 @@ def main():
         fd=os.open(ROOT/'data/GPU-LOCK',os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
         with os.fdopen(fd,'w') as stream:stream.write(json.dumps(lock)+'\n')
         assert inactive(),'New independent GPU owner preserved'
+        health=request('/health',port=10100,key=key)
+        assert not any(health.get(k) for k in busy_fields),'Router became active during preflight'
         apps=subprocess.check_output(['nvidia-smi','--query-compute-apps=pid','--format=csv,noheader,nounits'],text=True).strip()
         assert not apps,'Independent CUDA process preserved'
         free=[int(x) for x in subprocess.check_output(['nvidia-smi','--query-gpu=memory.free','--format=csv,noheader,nounits'],text=True).splitlines()]
@@ -274,7 +280,8 @@ def main():
                     save();print('Video stage PASS: '+json.dumps(state['runs'][-1]),flush=True)
                     continue
                 images=result['outputs']['9']['images'];assert len(images)==1
-                image=work/'images'/images[0]['subfolder']/images[0]['filename']
+                image=(work/'images'/images[0]['subfolder']/images[0]['filename']).resolve()
+                assert image.is_relative_to((work/'images').resolve()),'Output image escapes work directory'
                 image_data=image.read_bytes()
                 assert image_data[:8]==b'\x89PNG\r\n\x1a\n'
                 assert struct.unpack('>II',image_data[16:24])==(args.size,args.size),'Output dimensions differ from requested benchmark size'
@@ -291,6 +298,8 @@ def main():
     except BaseException as error:
         state.update(phase='failed',error=type(error).__name__+': '+str(error));save();raise
     finally:
+        for sig in (signal.SIGTERM,signal.SIGINT,signal.SIGHUP):
+            signal.signal(sig,signal.SIG_IGN)
         released=False
         if owned and property_of(UNIT,'InvocationID')==owned and str(ROOT/'scripts/comfy_worker.py') in property_of(UNIT,'ExecStart'):
             subprocess.run(['systemctl','--user','stop',UNIT],check=True)
@@ -298,8 +307,12 @@ def main():
         elif owned and ended_unit():
             released=True
         elif not owned:released=True
-        if lock and released and json.loads((ROOT/'data/GPU-LOCK').read_text())==lock:
-            (ROOT/'data/GPU-LOCK').unlink();state['reservation_released']=True
+        if lock and released:
+            try:
+                if json.loads((ROOT/'data/GPU-LOCK').read_text())==lock:
+                    (ROOT/'data/GPU-LOCK').unlink();state['reservation_released']=True
+            except (OSError,ValueError):
+                pass
         state.update(worker_inactive=released,finished=time.time());save()
         tail_stop.set()
         if tail_thread:tail_thread.join(timeout=2)

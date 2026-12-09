@@ -19,6 +19,7 @@ class DSHStartup(unittest.TestCase):
             shutil.copy2(ROOT / 'dsh/run', root / 'dsh/run')
             (root / 'scripts/visible_terminal.py').write_text('raise SystemExit(37)\n')
             (root / 'data/local-api-key').write_text('fixture-only')
+            (root / 'data/local-api-key').chmod(0o600)
             (root / 'runtimes/deepseek-harness/node_modules/@deepseek-ai/dsh/lib/bin.js').write_text(
                 'console.log(JSON.stringify({args:process.argv.slice(2),home:process.env.DSH_HOME,key:process.env.LOCAL_LLM_API_KEY}));')
             env = dict(os.environ)

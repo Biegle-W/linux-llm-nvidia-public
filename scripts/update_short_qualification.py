@@ -10,7 +10,21 @@ import sys
 import threading
 import time
 from update_transaction import write_json
-from update_qualification import check_memory_events
+
+
+def check_memory_events(text):
+    """Parse cgroup v2 memory.events and fail closed on hard-limit or OOM events."""
+    values = {}
+    for line in text.splitlines():
+        parts = line.split()
+        if len(parts) == 2:
+            values[parts[0]] = int(parts[1])
+    for key in ('high', 'max', 'oom', 'oom_kill'):
+        if key not in values:
+            raise RuntimeError('Missing cgroup memory.events counter: ' + key)
+    if any(values[key] > 0 for key in ('max', 'oom', 'oom_kill')):
+        raise RuntimeError('Hard memory limit or OOM event recorded: ' + json.dumps(values))
+    return values
 
 
 def fingerprint(value):

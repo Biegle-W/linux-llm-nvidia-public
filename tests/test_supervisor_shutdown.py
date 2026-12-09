@@ -66,7 +66,7 @@ class ShutdownTest(unittest.TestCase):
                  patch.object(module, 'worker_budget', return_value={'high': high, 'max': hard, 'swap': None}), \
                  patch.object(module, 'telemetry_enabled', return_value=False), \
                  patch.object(module.subprocess, 'Popen', return_value=child) as spawned, \
-                 patch.object(module.subprocess, 'check_output', return_value='45, 2048\n' if dense else '45\n'), \
+                 patch.object(module.subprocess, 'check_output', return_value='45, 2048\n45, 2048\n'), \
                  patch.object(module, 'WorkerWatch', return_value=watch), \
                  patch.object(module.signal, 'signal', side_effect=register), \
                  patch.object(module.os, 'killpg'), patch.object(module.time, 'sleep', side_effect=sleep), \

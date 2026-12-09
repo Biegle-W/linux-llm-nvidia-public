@@ -1,6 +1,6 @@
 # Documentation index
 
-The router catalog has ten text entries; on November 24 `inkling-strata` replaced `inkling-llamacpp` and `flash-next-iq4xs-strata` was retired ([history](HISTORY.md)).
+The router catalog has ten text entries (plus ComfyUI image/video and Tela MiniMax H3 desktop entries); see [CURRENT-STATE.md](CURRENT-STATE.md) and [HISTORY.md](HISTORY.md).
 
 Start with [CURRENT-STATE.md](CURRENT-STATE.md) and the root [AGENTS.md](../AGENTS.md).
 
@@ -12,11 +12,21 @@ Start with [CURRENT-STATE.md](CURRENT-STATE.md) and the root [AGENTS.md](../AGEN
 | [WEBSITE-SUMMARY.md](WEBSITE-SUMMARY.md) | Fixed tables biegle.ca reads every 6 hours: routes, speeds, retirements, quality rankings, trials, hardware. Updated in the same commit as any router or result change. |
 | [HISTORY.md](HISTORY.md) | Dated change log, newest first. Evidence only; older entries are often superseded. |
 | [MAINTAINED-PROFILES.md](MAINTAINED-PROFILES.md) | The model registry and how entries are selected, changed and retired. |
-| [ENGINE-UPDATE-RUNBOOK.md](ENGINE-UPDATE-RUNBOOK.md) | How engine updates are checked and installed by hand (since Nov 9). |
+| [ENGINE-UPDATE-RUNBOOK.md](ENGINE-UPDATE-RUNBOOK.md) | How engine updates are checked and installed by hand (`scripts/engine_update.py`). |
+| [MODEL-LIFECYCLE-RUNBOOK.md](MODEL-LIFECYCLE-RUNBOOK.md) | End-to-end checklist for adding or retiring a model entry. |
+| [REBOOT-AND-GPU-UNLOCK-RUNBOOK.md](REBOOT-AND-GPU-UNLOCK-RUNBOOK.md) | Reboot, kernel/driver update, GPU unlock recovery, and SATA mount checklist. |
+| [INCIDENT-RECOVERY-RUNBOOK.md](INCIDENT-RECOVERY-RUNBOOK.md) | Disaster recovery, stale router state, stuck workers, guard latches, and rollback. |
+| [DISK-CLEANUP-RUNBOOK.md](DISK-CLEANUP-RUNBOOK.md) | 1-version rollback retention, `weights_tracker.py`, and safe NVMe/SATA cleanup. |
 | [DAILY-ENGINE-UPDATE-POLICY.md](DAILY-ENGINE-UPDATE-POLICY.md) | Promotion rule; the retired 03:00 updater's gates. |
 | [DAILY-ENGINE-UPDATES.md](DAILY-ENGINE-UPDATES.md) | Engine update ledger, newest first (hand-written since Nov 9). |
 | [BENCHMARK-REPORTING.md](BENCHMARK-REPORTING.md) | Required benchmark metrics, table layout and wording. |
 | [BENCHMARK-HISTORY.md](BENCHMARK-HISTORY.md) | Benchmark ledger (dated sections, newest first). |
+| [QUALITY-FAST-TEST-PLAN.md](QUALITY-FAST-TEST-PLAN.md) | Short tool-use quality test (tool-calling ranking, run on owner request). |
+| [QUALITY-MIX-TEST-PLAN.md](QUALITY-MIX-TEST-PLAN.md) | Broad 36-item mix quality test (not the ranking, run on owner request). |
+| [../benchmarks/shared/README.md](../benchmarks/shared/README.md) | Models and benchmarks shared with the AMD server (`check_shared.py`). |
+| [../benchmarks/shared/rank/README.md](../benchmarks/shared/rank/README.md) | Shared rank tier (main quality ranking on both servers since Dec 4). |
+| [../network/README.md](../network/README.md) | NVIDIA router, hub, worker manager, and systemd services. |
+| [../router/shared/README.md](../router/shared/README.md) | Shared cross-server router core (`router/shared/`). |
 | [CLI-SHORT-MODEL-TESTS.md](CLI-SHORT-MODEL-TESTS.md) | Short CLI model checks. |
 | [FUTURE-MODEL-TEST-PLAN.md](FUTURE-MODEL-TEST-PLAN.md) | Procedure for testing a new model. |
 | [STORAGE-POLICY.md](STORAGE-POLICY.md) | Which drive holds which weights (dated sections on top, current placement below). |
@@ -160,7 +170,12 @@ Each file records one piece of work and is not updated afterwards, so later work
 - [ENGINE-UPDATES-20261126-COMFYUI-046.md](evidence/ENGINE-UPDATES-20261126-COMFYUI-046.md): ComfyUI 0.46.0 in both trees (no model or sampler code changed; web page, template and docs packages updated); images and Wan clips byte-identical — November 26, 2026
 - [ENGINE-UPDATES-20261130-STRATA-0223.md](evidence/ENGINE-UPDATES-20261130-STRATA-0223.md): Strata 0.2.23 (control 0.1.70, Inkling engine 0.1.71; Qwen engine kept at 0.1.65, Hy4 engine unchanged) — November 30, 2026
 - [HYPERQWEN-ECEC722-HUMMING-20261205.md](evidence/HYPERQWEN-ECEC722-HUMMING-20261205.md): HyperQwen ecec722 (vLLM 0.34.0) with int8 activations through Humming, owner: "switch hyperqwen"; validation test only — December 5
+- [PROJECT-AUDIT-REMEDIATION-20261209.md](evidence/PROJECT-AUDIT-REMEDIATION-20261209.md): Full project audit remediation (Phase 1–3 fixes, serving/guard/privacy hardening, unified update CLI, dead-code retirement, NVMe cleanup, and runbooks) — December 9, 2026
 - [ENGINE-UPDATES-20261209-DAILY.md](evidence/ENGINE-UPDATES-20261209-DAILY.md): daily run after a day off: Maya 1.2.9, Strata 0.2.29, HyperQwen b5f89fb, and the `flash-next-strata` engine restored and pinned; validation test only — December 9, 2026
+- [RANK-TIER-ALL-ROUTES-20261204.md](evidence/RANK-TIER-ALL-ROUTES-20261204.md): Shared rank tier run across all enabled routes (main quality ranking) — December 4, 2026
+- [QWEN4-QUALITY-20261204.md](evidence/QWEN4-QUALITY-20261204.md): Qwen4-35B-A3B quality tests (rank tier, short tool-use 56.2, gBench 6/6) — December 4, 2026
+- [QWEN4-STRATA-0227-20261204.md](evidence/QWEN4-STRATA-0227-20261204.md): `qwen4-35b-strata` moved from PR #7774 build to Strata 0.2.27 release — December 4, 2026
+- [SHORT-TEST-RERUN-20261124.md](evidence/SHORT-TEST-RERUN-20261124.md): Live short tool-use test rerun across all enabled routes — November 24–25, 2026
 - [ENGINE-UPDATES-20261207-MAYA-125.md](evidence/ENGINE-UPDATES-20261207-MAYA-125.md): daily run, Maya 1.2.5 promoted for all three Maya entries; validation test only — December 7, 2026
 - [ENGINE-UPDATES-20261206-MAYA-121.md](evidence/ENGINE-UPDATES-20261206-MAYA-121.md): daily run, Maya 1.2.1 promoted for all three Maya entries; validation test only — December 6, 2026
 - [ENGINE-UPDATES-20261205-DAILY.md](evidence/ENGINE-UPDATES-20261205-DAILY.md): daily run, Strata 0.2.28 (control 0.1.75.0) promoted, HyperQwen ecec722 (vLLM 0.34) rolled back; validation test only — December 5, 2026
@@ -175,10 +190,7 @@ Each file records one piece of work and is not updated afterwards, so later work
 - [ENGINE-UPDATES-20261123-STRATA-0220.md](evidence/ENGINE-UPDATES-20261123-STRATA-0220.md): Strata 0.2.20 (control and Hy4 engine 0.1.66; Qwen engine kept at 0.1.65) and Inkling 2 Mini at 128K on both cards — November 23, 2026
 - [INKLING2-MINI-STRATA-TRIAL-20261122.md](evidence/INKLING2-MINI-STRATA-TRIAL-20261122.md): Inkling 2 Mini on Strata's own engine (SQ-10): fast but 8K context at most on the 12 GB card; an entry was tried and dropped because the web client needs about 11.5K — November 22-23, 2026
 - [INKLING2-MINI-TRIAL-20261121.md](evidence/INKLING2-MINI-TRIAL-20261121.md): Trial and router-entry evidence for `inkling-llamacpp`: which engines run it, speed on mainline and on the Unsloth build, thinking settings, quality run — November 21, 2026
-- [../benchmarks/shared/README.md](../benchmarks/shared/README.md): Models and benchmark definitions shared with the AMD server, with the frozen short tool-use item list and a checker — November 26, 2026
-- [QUALITY-MIX-TEST-PLAN.md](QUALITY-MIX-TEST-PLAN.md): Broad mix quality test (36 items in six categories, 15 minutes for smaller models, 30 for larger), built by the council; first live runs on all ten routes did not separate any pair — November 26, 2026
 - [MIX-TEST-LIVE-20261126.md](evidence/MIX-TEST-LIVE-20261126.md): Mix test live results on all ten routes, scorer amendment, RAM check — November 26, 2026
-- [QUALITY-FAST-TEST-PLAN.md](QUALITY-FAST-TEST-PLAN.md): Plan for a short tool-use-first quality test (15 minutes for smaller models, 1 hour for larger), built as a harness add-on and replayed on stored records; runs only for new models and weights — November 22, 2026
 - [ENGINE-UPDATES-20261121-MAYA-1170-STRATA-0217.md](evidence/ENGINE-UPDATES-20261121-MAYA-1170-STRATA-0217.md): Maya 1.1.70 and Strata 0.2.17 installed by hand, with the upstream review — November 21, 2026
 - [ENGINE-UPDATES-20261118-MAYA-1167.md](evidence/ENGINE-UPDATES-20261118-MAYA-1167.md): Maya 1.1.67 installed by hand, with the upstream review — November 18, 2026
 - [ENGINE-UPDATES-20261116-STRATA-0215.md](evidence/ENGINE-UPDATES-20261116-STRATA-0215.md): Strata 0.2.15 installed by hand (control only), with the upstream review — November 16, 2026

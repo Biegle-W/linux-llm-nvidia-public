@@ -172,6 +172,8 @@ def background_terminal(window_id):
         else: os.environ['XAUTHORITY'] = old_auth
     if not display: raise RuntimeError('Cannot enforce background terminal policy: no X11 display')
     try:
+        if window_id is None:
+            raise RuntimeError('Cannot enforce background terminal policy: missing WINDOWID')
         window = int(window_id); klass = ClassHint()
         if not x.XGetClassHint(display, window, ctypes.byref(klass)):
             raise RuntimeError('Cannot verify owned background terminal class')
@@ -325,6 +327,8 @@ def open_monitor(title, unit, logs=()):
 def watch(args):
     if not sys.stdout.isatty():
         raise SystemExit('Backend console must run in a visible terminal')
+    if not args.unit.endswith('.service') or '/' in args.unit or '..' in args.unit:
+        raise SystemExit('Expected a user service name')
     STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
     marker = STATE / (args.unit + '.json')
     with (STATE / (args.unit + '.lock')).open('w') as lock:
@@ -415,7 +419,7 @@ def main():
             for _ in range(100):
                 if receipt.exists():
                     record = json.loads(receipt.read_text())
-                    if record.get('state') == 'running' and not minimized:
+                    if record.get('state') == 'running' and not minimized and record.get('window_id') is not None:
                         focus_terminal(record['window_id'])
                     print('Visible ' + ('minimized' if minimized else 'attention') + ' harness started; receipt:', receipt)
                     return

@@ -12,8 +12,7 @@ def verify(config, profile, root=ROOT):
         raise ValueError('Ambiguous Maya runtime manifest selection.')
     selected = config.get('pinned_runtime', config.get('cache_bound_runtime'))
     binary = Path(config.get('exe', '')).resolve()
-    allowed = {'config/maya-cachebound-runtime.json': 'runtimes/maya-ds4-file-cache-bound/maya-ds4',
-               'config/maya-unsloth-runtime.json': 'runtimes/maya-unsloth-v1146/maya-ds4',
+    allowed = {'config/maya-unsloth-runtime.json': 'runtimes/maya-unsloth-v1146/maya-ds4',
                'config/maya-glm-runtime.json': 'runtimes/maya-glm-v1150/maya'}
     controlled_paths = {root / value for value in allowed.values()}
     if selected is None:

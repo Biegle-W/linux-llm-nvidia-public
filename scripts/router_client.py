@@ -54,7 +54,8 @@ def main():
                 sys.exit('Invalid selection.')
         else:
             sys.exit('Choose --model from the catalog.')
-    if model not in {m['id'] for m in choices}:
+    allowed = {m['id'] for m in choices} | {m.get('route') for m in choices if m.get('route')}
+    if model not in allowed:
         sys.exit('That model is not in the selected engine catalog.')
     print('Waiting for active replies to finish, then loading:', model, flush=True)
     result = call('/router/select', {'model': model})

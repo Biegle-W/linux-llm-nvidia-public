@@ -61,7 +61,7 @@ class TelaEntryTests(unittest.TestCase):
     def test_worker_uses_shared_guards_and_idle_stop(self):
         source = (ROOT / 'scripts/tela_worker.py').read_text()
         ast.parse(source)
-        for needle in ("SwapGuard()", "policy['gpu_free_min_MiB']", "policy['host_available_min_GiB']",
+        for needle in ("swap_guard_from_policy(policy)", "policy['gpu_free_min_MiB']", "policy['host_available_min_GiB']",
                        "policy['temperature_max_C']", "policy['idle_unload_s']", "policy['bad_samples']",
                        "comfy_worker_budget(comfy)", "budget_limit_string(budget['max'])"):
             self.assertIn(needle, source)

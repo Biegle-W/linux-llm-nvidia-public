@@ -1,12 +1,13 @@
 """gBench Golden Set chat-template and tool-call check for one router profile.
 
-Run after the short DSH check on each engine update:
+Quality test (run on owner request, not on routine engine updates):
   python3 scripts/gbench_template_check.py --model PROFILE
 One-time setup (venv and pinned tokenizer files):
   python3 scripts/gbench_template_check.py --setup
 The model is selected and warmed first (gBench allows only 30 s per request, so a
 cold load would fail), then the six cases run under the time limit in
-config/gbench-template-check.json, then the router unloads. Results stay in
+config/gbench-template-check.json, then the router unloads only the worker
+instance started or selected by this run. Results stay in
 data/gbench-template/ (never committed).
 """
 import argparse, json, os, shutil, subprocess, sys, time, urllib.error, urllib.request
@@ -111,7 +112,19 @@ def main():
         with opener.open(q, timeout=timeout) as f:
             return json.load(f)
 
-    selected = False
+    def active_units():
+        out_units = {}
+        for unit in ('llm-qwen27b.service', 'llm-router-worker.service'):
+            r = subprocess.run(
+                ['systemctl', '--user', 'show', '-p', 'ActiveState', '-p', 'InvocationID', '--value', unit],
+                capture_output=True, text=True, timeout=10,
+            )
+            lines = r.stdout.splitlines()
+            if r.returncode == 0 and len(lines) >= 2 and lines[0].strip() in ('active', 'activating') and lines[1].strip():
+                out_units[unit] = lines[1].strip()
+        return out_units
+
+    owned = None
     try:
         unlock = subprocess.run(['gpu-unlock-health', 'status', '--brief'], capture_output=True, text=True)
         if unlock.returncode != 0 or unlock.stdout.strip() != 'GPU unlock: VERIFIED':
@@ -119,18 +132,27 @@ def main():
         if (R / 'data/GPU-LOCK').exists():
             raise CheckError('data/GPU-LOCK exists')
         health = req('/health')
-        if any(health.get(x) for x in ('busy', 'inflight', 'queued', 'loading_model', 'idle_unloading_model')):
+        if any(health.get(x) for x in ('busy', 'inflight', 'queued', 'loading_model', 'idle_unloading_model', 'switching', 'admission_active')):
             raise CheckError('Router is not idle')
+        before_units = active_units()
         t = time.monotonic()
         try:
             req('/router/select', {'model': a.model}, timeout=limits['warmup'])
         except urllib.error.HTTPError as e:
             if e.code == 409:
                 raise CheckError('Router refused the selection (409)')
-            selected = True; raise
+            after = active_units()
+            changed = [(u, inv) for u, inv in after.items() if before_units.get(u) != inv]
+            owned = changed[0] if len(changed) == 1 else None
+            raise
         except Exception:
-            selected = True; raise
-        selected = True
+            after = active_units()
+            changed = [(u, inv) for u, inv in after.items() if before_units.get(u) != inv]
+            owned = changed[0] if len(changed) == 1 else None
+            raise
+        after = active_units()
+        changed = [(u, inv) for u, inv in after.items() if before_units.get(u) != inv]
+        owned = changed[0] if len(changed) == 1 else (next(iter(after.items())) if len(after) == 1 else None)
         req('/v1/chat/completions', {'model': a.model, 'messages': [{'role': 'user', 'content': 'Reply with OK.'}], 'max_tokens': 16}, timeout=limits['warmup'])
         state['warmup_s'] = round(time.monotonic() - t, 1); save()
         env = dict(os.environ, VLLM_API_KEY=key, HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1')
@@ -153,9 +175,16 @@ def main():
         state['verdict'] = 'FAIL'
         state['error'] = type(e).__name__ + (f' HTTP {e.code}' if isinstance(e, urllib.error.HTTPError) else '') + ': ' + scrub(str(e))[:300]
     finally:
-        if selected and not a.keep_loaded:
+        if owned and not a.keep_loaded:
+            owned_unit, owned_inv = owned
             deadline = time.monotonic() + 180
             while True:
+                current = active_units()
+                if current.get(owned_unit) != owned_inv:
+                    state['unloaded'] = owned_unit not in current
+                    if not state['unloaded']:
+                        state['unload_note'] = 'Worker instance changed; skipped unowned unload'
+                    break
                 try:
                     req('/router/unload', {}); state['unloaded'] = True; break
                 except urllib.error.HTTPError as e:

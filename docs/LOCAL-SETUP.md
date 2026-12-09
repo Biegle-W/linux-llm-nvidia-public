@@ -7,7 +7,7 @@
 > [connection and service handoff](../network/README.md).
 
 The original installation used llama.cpp at commit
-`caa8191df159f764fb0160e3d2fc6be008948aee`, built for Ampere CUDA architecture 86. The current Inkling entry uses the pinned Unsloth build.
+`caa8191df159f764fb0160e3d2fc6be008948aee`, built for Ampere CUDA architecture 86. No entry runs on llama.cpp since `inkling-llamacpp` (Nov 24) and `kolibri-llamacpp` (Dec 5) were retired; Inkling 2 Mini now runs on Strata (`inkling-strata`).
 The small Qwen2.5 installation-test model and its dedicated launcher were removed
 at the user's request after the initial smoke checks. Historical test evidence
 remains in ignored `data/` and `logs/`.

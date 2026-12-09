@@ -11,7 +11,10 @@ import time
 import tempfile
 import shutil
 import urllib.request
-from inference_swap_guard import SwapGuard, read_cgroup
+from inference_swap_guard import (
+    SwapGuard, read_cgroup, swap_guard_from_policy,
+    parse_gpu_telemetry, terminate_process_group,
+)
 from profile_catalog import comfy_worker_budget, budget_limit_string, require_host_capacity
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +40,7 @@ model_id = json.loads((WORK/'state.json').read_text())['model']
 group = Path('/sys/fs/cgroup') / next(x.split(':', 2)[2].lstrip('/') for x in Path('/proc/self/cgroup').read_text().splitlines() if x.startswith('0:'))
 assert (group/'memory.high').read_text().strip() == budget_limit_string(budget['high'])
 assert (group/'memory.max').read_text().strip() == budget_limit_string(budget['max'])
+assert (group/'memory.swap.max').read_text().strip() == 'max'
 env = dict(os.environ, CUDA_VISIBLE_DEVICES='0,1', CUDA_DEVICE_ORDER='PCI_BUS_ID',
            NCCL_P2P_DISABLE='1', PYTHONUNBUFFERED='1', HF_HUB_OFFLINE='1',
            HF_HUB_DISABLE_TELEMETRY='1', DO_NOT_TRACK='1', COMFY_PLACEMENT_LOG=str(WORK/'placement.jsonl'), COMFY_MODEL_ID=model_id)
@@ -89,10 +93,12 @@ def stop(*_):
     stopping = True
     for owned_child in (child,mesh_child):
         if owned_child is not None and owned_child.poll() is None:
-            os.killpg(owned_child.pid, signal.SIGTERM)
+            try:os.killpg(owned_child.pid, signal.SIGTERM)
+            except ProcessLookupError:pass
 signal.signal(signal.SIGTERM, stop)
 signal.signal(signal.SIGINT, stop)
-guard = SwapGuard()
+policy = config['guard_policy']
+guard = swap_guard_from_policy(policy)
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 bad = loading_bad = missing = telemetry_bad = 0
 ready = False
@@ -100,10 +106,7 @@ last_activity = started = time.monotonic()
 try:
     while child.poll() is None and not stopping:
         if mesh_child is not None and (WORK/'mesh-stop-request').exists():
-            if mesh_child.poll() is None:os.killpg(mesh_child.pid,signal.SIGTERM)
-            try:mesh_child.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                os.killpg(mesh_child.pid,signal.SIGKILL);mesh_child.wait(timeout=5)
+            terminate_process_group(mesh_child, term_timeout=10, kill_timeout=5)
             mesh_child=None
             (WORK/'mesh-server-stopped').touch()
         reason = 'Mesh server exited unexpectedly' if mesh_child is not None and mesh_child.poll() is not None else None
@@ -117,7 +120,7 @@ try:
             missing = 0
         except (OSError,ValueError,AssertionError):
             missing += 1
-            if ready and missing >= 3:
+            if ready and missing >= policy['bad_samples']:
                 reason = 'Comfy request-state telemetry unavailable'
         if mesh_trial and not (WORK/'mesh-server-ready').exists():phase='loading'
         if phase != 'idle':
@@ -127,11 +130,10 @@ try:
             assert math.isfinite(counters['pressure_pct']) and counters['pressure_pct'] >= 0
             reason = reason or guard.sample(time.monotonic(),phase,counters['swap_in_pages'],counters['swap_out_pages'],counters['pressure_pct'])
             available = next(int(x.split()[1]) for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:'))
-            cards = [[float(v) for v in line.split(',')] for line in subprocess.check_output(['nvidia-smi','--query-gpu=temperature.gpu,memory.free','--format=csv,noheader,nounits'],text=True,timeout=10).splitlines()]
-            assert len(cards)==2 and all(math.isfinite(v) for card in cards for v in card)
-            bad = bad+1 if available < 2*1024**2 or any(t>=config['guard_policy']['temperature_max_C'] or f<256 for t,f in cards) else 0
-            loading_bad = loading_bad+1 if phase=='loading' and counters['pressure_pct']>15 else 0
-            if bad>=3 or loading_bad>=3:
+            cards = parse_gpu_telemetry(subprocess.check_output(['nvidia-smi','--query-gpu=temperature.gpu,memory.free','--format=csv,noheader,nounits'],text=True,timeout=10), expected_cards=2)
+            bad = bad+1 if available < policy['host_available_min_GiB']*1024**2 or any(t>=policy['temperature_max_C'] or f<policy['gpu_free_min_MiB'] for t,f in cards) else 0
+            loading_bad = loading_bad+1 if phase=='loading' and counters['pressure_pct']>policy['loading_full_PSI_percent'] else 0
+            if bad>=policy['bad_samples'] or loading_bad>=policy['bad_samples']:
                 reason = reason or 'Host/VRAM/temperature/loading-pressure guard reached'
             row = dict(time=time.time(),phase=phase,host_available_KiB=available,gpu_temp_free_MiB=cards,
                        bad_samples=bad,loading_bad_samples=loading_bad,violation=reason,rates=guard.last_rates,**counters)
@@ -139,24 +141,21 @@ try:
             telemetry_bad = 0
         except Exception as error:
             telemetry_bad += 1
-            if telemetry_bad >= 3:
+            if telemetry_bad >= policy['bad_samples']:
                 reason = reason or 'Resource telemetry unavailable: '+str(error)
         if reason:
             (WORK/'guard-stop.json').write_text(json.dumps(dict(reason=reason,time=time.time()))+'\n')
             raise RuntimeError(reason)
         if not ready and time.monotonic()-started>180:
             raise TimeoutError('Comfy startup exceeded180seconds')
-        if ready and phase=='idle' and time.monotonic()-last_activity>600:
-            print('Owned ComfyUI idle600s unload',flush=True)
+        if ready and phase=='idle' and time.monotonic()-last_activity>policy['idle_unload_s']:
+            print('Owned ComfyUI idle%ds unload' % policy['idle_unload_s'],flush=True)
             stop()
-        time.sleep(2)
+        time.sleep(policy['sample_interval_s'])
     if not stopping:
         raise RuntimeError('ComfyUI exited unexpectedly: '+str(child.returncode))
 finally:
     stop()
     for owned_child in (child,mesh_child):
-        if owned_child is None:continue
-        try:owned_child.wait(timeout=30)
-        except subprocess.TimeoutExpired:
-            os.killpg(owned_child.pid,signal.SIGKILL);owned_child.wait(timeout=10)
+        terminate_process_group(owned_child, term_timeout=30, kill_timeout=10)
     if ray_temp is not None:shutil.rmtree(ray_temp,ignore_errors=True)

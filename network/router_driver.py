@@ -146,6 +146,14 @@ class IdleLoop:
             if not free:
                 self.status = 'request active or queued'
                 return False
+            if getattr(self.workers, 'loading', None) is None and callable(getattr(self.workers, 'detect', None)):
+                detected = self.workers.detect()
+                if detected != self.workers.active:
+                    self.workers.active = detected
+                    if detected is None:
+                        self.hub.forget()
+                    else:
+                        self.workers.touch_activity()
             stopped = self.workers.idle_tick(held=True)
             if stopped:
                 self.hub.forget()

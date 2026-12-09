@@ -10,14 +10,12 @@ import time
 import urllib.request
 from comfy_video_trial import graph,output,audit
 from comfy_video_entries import dimensions
+from inference_swap_guard import terminate_process_group
 
 ROOT=Path(__file__).resolve().parents[1]
 
 def stop(child):
-    if child is None:return
-    if child.poll() is None:child.terminate()
-    try:child.wait(timeout=10)
-    except subprocess.TimeoutExpired:child.kill();child.wait(timeout=5)
+    terminate_process_group(child,term_timeout=10,kill_timeout=5)
 
 def run(work):
     request=json.loads((work/'request.json').read_text())
@@ -45,9 +43,9 @@ def run(work):
             env=dict(os.environ,COMFY_VIDEO_WORK=str(stage_work),COMFY_VIDEO_AUDIT_DIR=str(stage_work/'forward-audits'),COMFY_VIDEO_ENTRY_CHILD='1')
             if stage=='mesh':
                 weights=next(x['file'] for x in pins['models'][1]['files'] if x['file'].endswith('Q4_0.gguf'))
-                mesh=subprocess.Popen([str(ROOT/pins['python']),str(ROOT/'scripts/comfy_mesh_gguf.py'),'--weights',str(ROOT/pins['checkpoint_directory']/weights),'--bind','127.0.0.1','--port','7777','--device','cuda:0','--dtype','bfloat16','--n-blocks','20'],env=dict(env,CUDA_VISIBLE_DEVICES='1',COMFYUI_PATH=str(ROOT/pins['ComfyUI']['path'])),cwd=ROOT/pins['ComfyUI']['path'])
+                mesh=subprocess.Popen([str(ROOT/pins['python']),str(ROOT/'scripts/comfy_mesh_gguf.py'),'--weights',str(ROOT/pins['checkpoint_directory']/weights),'--bind','127.0.0.1','--port','7777','--device','cuda:0','--dtype','bfloat16','--n-blocks','20'],env=dict(env,CUDA_VISIBLE_DEVICES='1',COMFYUI_PATH=str(ROOT/pins['ComfyUI']['path'])),cwd=ROOT/pins['ComfyUI']['path'],start_new_session=True)
             command=[str(ROOT/pins['python']),str(ROOT/pins['ComfyUI']['path']/'main.py'),'--listen','127.0.0.1','--port','8189','--disable-auto-launch','--gpu-only','--disable-dynamic-vram','--disable-async-offload','--disable-cuda-malloc','--use-pytorch-cross-attention','--reserve-vram','0.5','--offline','--disable-all-custom-nodes','--whitelist-custom-nodes','nvidia_video',*(['comfyui_mesh'] if stage=='mesh' else []),'--extra-model-paths-config',str(Path(os.environ['COMFY_VIDEO_WORK'])/'extra-model-paths.yaml'),'--output-directory',str(stage_work/'images'),'--user-directory',str(stage_work/'user')]
-            child=subprocess.Popen(command,env=env,cwd=ROOT/pins['ComfyUI']['path'])
+            child=subprocess.Popen(command,env=env,cwd=ROOT/pins['ComfyUI']['path'],start_new_session=True)
             deadline=time.monotonic()+180
             while True:
                 assert child.poll() is None,'Owned phase backend exited'
@@ -79,7 +77,9 @@ def run(work):
             stop(child);child=None;stop(mesh);mesh=None
         result=dict(video=stages[-1]['video'],stages=stages,forward_audit=audit(work))
         (work/'result.json').write_text(json.dumps(result,indent=2)+'\n')
-    finally:stop(child);stop(mesh)
+    finally:
+        signal.signal(signal.SIGTERM,signal.SIG_IGN);signal.signal(signal.SIGINT,signal.SIG_IGN)
+        stop(child);stop(mesh)
 
 def main():
     def interrupted(*_):raise KeyboardInterrupt('Owned video job interrupted')

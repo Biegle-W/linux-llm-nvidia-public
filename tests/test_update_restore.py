@@ -16,21 +16,11 @@ def good():
 
 
 class ShortGates(unittest.TestCase):
-    def test_manual_review_accepts_only_one_deepseek_token_without_mutating_evidence(self):
-        from update_reviewed import reviewed_gate
+    def test_output_token_difference_is_a_warning_not_a_failure(self):
         baseline=good();baseline['profile']='deepseek-unsloth-strata'
         candidate=dict(baseline,output_tokens=39)
         gate=compare_short(baseline,candidate)
         self.assertTrue(gate['passed']);self.assertEqual(gate['warnings'],['Unmatched output_tokens'])
-        self.assertTrue(reviewed_gate(baseline,candidate)['passed'])
-        self.assertEqual(candidate['output_tokens'],39)
-
-    def test_manual_review_keeps_profile_identity_resource_and_speed_gates(self):
-        from update_reviewed import reviewed_gate
-        baseline=good();baseline['profile']='deepseek-unsloth-strata'
-        for field,value in [('profile','flash-next-strata'),('fixture_sha256','other'),('resources_passed',False),('prefill_tps',49.9),('decode_tps',24.9),('ttft_s',6.1)]:
-            candidate=dict(baseline,output_tokens=39);candidate[field]=value
-            with self.subTest(field=field),self.assertRaises(RuntimeError):reviewed_gate(baseline,candidate)
 
     def test_short_tool_pair_needs_no_stress_or_retrieval(self):
         self.assertTrue(compare_short(good(),good())['passed'])
