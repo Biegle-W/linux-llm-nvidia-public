@@ -1,5 +1,11 @@
 # NVIDIA daily engine updates
 
+## 2026-12-09: daily run — Maya 1.2.9
+
+Owner's standing daily task, validation test only (short DSH check); the server was off on December 8. Upstream review, before and after: [ENGINE-UPDATES-20261209-DAILY.md](evidence/ENGINE-UPDATES-20261209-DAILY.md).
+
+- maya: **promoted**; `0131599a9178` (v1.2.5) → `5353726f4643` (v1.2.9; Qwen4 engine work only, nothing changes for GLM, DeepSeek or Hy4). `glm-maya` 14.2 against 14.0 tok/s, `deepseek-maya` 8.1 against 7.9, `hy4-flash-maya` 16.6 against 18.9 (the before-run measured its prompt route; first token 39.1 against 181.2 s). Both local patches applied with line offsets only.
+
 ## 2026-12-07: daily run — Maya 1.2.5
 
 Owner's standing daily task, validation test only (short DSH check). Upstream review, before and after: [ENGINE-UPDATES-20261207-MAYA-125.md](evidence/ENGINE-UPDATES-20261207-MAYA-125.md).

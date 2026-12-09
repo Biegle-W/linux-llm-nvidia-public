@@ -39,11 +39,11 @@
     "evidence": "docs/evidence/ENGINE-UPDATES-20261122B-MAYA-1174-STRATA-0219-LLAMACPP-B12631.md"
   },
   "maya": {
-    "source_commit": "0131599a9178b105ef9a31bbba2ecb78e834d8b8",
-    "qualified_on": "2026-12-07T06:01:00",
+    "source_commit": "5353726f4643b87acd9d38975fd102b79e949d05",
+    "qualified_on": "2026-12-09T15:42:00",
     "method": "hands-on short DSH check (validation test only, owner December 4)",
-    "note": "Maya v1.2.5 (Qwen4 engine speed and refusal ablation; small DeepSeek, Hy4 and server fixes); glm-maya, deepseek-maya and hy4-flash-maya pass at the same speed (generation 14.2, 8.4 and 17.0 tok/s). Both local patches applied with line offsets only.",
-    "evidence": "docs/evidence/ENGINE-UPDATES-20261207-MAYA-125.md"
+    "note": "Maya v1.2.9 (Qwen4 engine work only; nothing changes for GLM, DeepSeek or Hy4); glm-maya, deepseek-maya and hy4-flash-maya pass at the same speed (generation 14.2, 8.1 and 16.6 tok/s). Both local patches applied with line offsets only.",
+    "evidence": "docs/evidence/ENGINE-UPDATES-20261209-DAILY.md"
   },
   "strata": {
     "source_commit": "e654c31512de7dce66cd767c210ffb28d8e26fb9",

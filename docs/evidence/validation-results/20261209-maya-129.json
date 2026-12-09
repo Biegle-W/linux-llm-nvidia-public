@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-09",
+  "engine": "maya",
+  "from": "0131599a9178b105ef9a31bbba2ecb78e834d8b8 (v1.2.5)",
+  "to": "5353726f4643b87acd9d38975fd102b79e949d05 (v1.2.9)",
+  "test": "short DSH check with owned unload, single runs",
+  "results": {
+    "glm-maya": {
+      "before": {
+        "profile": "glm-maya",
+        "short_DSH": "pass",
+        "prefill_tps": 534.5,
+        "ttft_s": 10.380032097000026,
+        "decode_tps": 14.0
+      },
+      "after": {
+        "profile": "glm-maya",
+        "short_DSH": "pass",
+        "prefill_tps": 528.4,
+        "ttft_s": 10.494052084999566,
+        "decode_tps": 14.2
+      }
+    },
+    "deepseek-maya": {
+      "before": {
+        "profile": "deepseek-maya",
+        "short_DSH": "pass",
+        "prefill_tps": 186.2,
+        "ttft_s": 31.75218523800004,
+        "decode_tps": 7.9
+      },
+      "after": {
+        "profile": "deepseek-maya",
+        "short_DSH": "pass",
+        "prefill_tps": 190.0,
+        "ttft_s": 31.229471384000135,
+        "decode_tps": 8.1
+      }
+    },
+    "hy4-flash-maya": {
+      "before": {
+        "profile": "hy4-flash-maya",
+        "short_DSH": "pass",
+        "prefill_tps": 30.5,
+        "ttft_s": 181.18922266999994,
+        "decode_tps": 18.9
+      },
+      "after": {
+        "profile": "hy4-flash-maya",
+        "short_DSH": "pass",
+        "prefill_tps": 142.2,
+        "ttft_s": 39.0599338359998,
+        "decode_tps": 16.6
+      }
+    }
+  }
+}

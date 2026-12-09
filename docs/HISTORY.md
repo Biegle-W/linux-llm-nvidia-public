@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Daily engine run — December 9, 2026
+
+The server was off from December 8 until the afternoon of December 9. Maya v1.2.9 (`5353726`; 1.2.6 to 1.2.9 are Qwen4 engine work) was staged in isolation, swapped with pre-images, and all three Maya entries passed the short DSH check at the same speed. Promoted ([evidence](evidence/ENGINE-UPDATES-20261209-DAILY.md)).
+
 ## Daily engine run — December 7, 2026
 
 Only Maya had a new upstream revision: v1.2.5 (`0131599`). 1.2.2 to 1.2.4 speed up the separate Qwen4 engine; 1.2.5 adds Qwen4 refusal ablation and small fixes for DeepSeek, Hy4 and the server. Staged in isolation, swapped with pre-images, and all three Maya entries passed the short DSH check at the same speed (`glm-maya` 14.2 against 14.2 tok/s, `deepseek-maya` 8.4 against 8.5, `hy4-flash-maya` 17.0 against 20.8 (the before-run measured its prompt route; first token 40.6 against 191.0 s)). Promoted ([evidence](evidence/ENGINE-UPDATES-20261207-MAYA-125.md)).
