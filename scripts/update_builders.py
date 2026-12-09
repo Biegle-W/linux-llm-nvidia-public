@@ -74,10 +74,12 @@ def build(root, component, revision, directory):
     kind = component['builder']; receipt = {'component': component['id'], 'revision': revision, 'files': [], 'directories': []}
     if kind == 'hyperqwen':
         env = directory / 'environment'
+        # Since b5f89fb (December 9 2026) upstream keeps the Qwen3.8-27B track under qwen3.8/ (renames only).
+        track = source / 'qwen3.8' if (source / 'qwen3.8/patches/apply.sh').is_file() else source
         run(['cp', '-a', '--reflink=auto', root / 'runtimes/env-hyperqwen', env], log, timeout=1800)
         py = env / 'bin/python'
         run([py, '-m', 'ensurepip', '--upgrade'], log, timeout=180)
-        run([py, '-m', 'pip', 'install', '--upgrade', '-r', source / 'docker/requirements.txt'], log, timeout=3600)
+        run([py, '-m', 'pip', 'install', '--upgrade', '-r', track / 'docker/requirements.txt'], log, timeout=3600)
         package = Path(subprocess.check_output([str(py), '-c', 'import importlib.util; print(importlib.util.find_spec("vllm").origin)'], text=True).strip()).parent
         if not package.resolve().is_relative_to(env.resolve()):
             raise RuntimeError('Candidate package escapes copied environment')
@@ -86,8 +88,8 @@ def build(root, component, revision, directory):
         # Copied patched files absent from a new wheel would survive pip uninstall.
         shutil.rmtree(package)
         run([py,'-m','pip','install','--force-reinstall','--no-deps','vllm=='+wheel_version],log,timeout=3600)
-        run(['bash', source / 'patches/apply.sh', package], log)
-        run(['bash', source / 'patches/apply.sh', '--kvarn', package], log)
+        run(['bash', track / 'patches/apply.sh', package], log)
+        run(['bash', track / 'patches/apply.sh', '--kvarn', package], log)
         # Keep production's separately qualified KVarN and launcher choices. A changed
         # patch layout fails rather than silently rebuilding different architecture.
         production_env = subprocess.check_output([str(root / 'runtimes/env-hyperqwen/bin/python'), '-c',

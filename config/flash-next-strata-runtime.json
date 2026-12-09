@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "profile": "flash-next-strata",
+  "engine": "strata (Qwen engine)",
+  "engine_version": "0.1.65",
+  "engine_build_id": "26350e4387b8+cuda13.0",
+  "engine_directory": "runtimes/strata-qwen/0.1.65-linux-x86_64-cuda-cuda13",
+  "engine_binary_sha256": "6dacbc0babf4d8a1bb21de3a497b0c2aa14f8567bf9620f164ebbc87a0f34f92",
+  "engine_manifest": {},
+  "engine_files": 10,
+  "source": "strata-engine-0.1.65-linux-x86_64-cuda-cuda13.tar.gz from the upstream v0.2.19 release, verified against its signed feed (sequence 131)",
+  "expert_profile": "runtimes/strata-qwen/expert-profile.bin",
+  "expert_profile_sha256": "8f59b4aa8873209dff11c11e37bcda9529a1335b724a1afeea37bf6388975baf",
+  "vision_reader": "the strata-vision binary of the Strata component store, engine 0.1.50 (path in the private preset)",
+  "pinned": "Engine updates and cleanups leave these files alone: Qwen engines since 0.1.66 are 11-17% slower on this route.",
+  "evidence": "docs/evidence/ENGINE-UPDATES-20261209-DAILY.md"
+}

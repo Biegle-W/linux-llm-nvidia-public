@@ -1,10 +1,10 @@
 {
   "hyperqwen": {
-    "source_commit": "ecec7220618a690eb557964f3e03fd7e8880d6ea",
-    "qualified_on": "2026-12-05T08:03:00",
-    "method": "owner: \"switch hyperqwen\"; staged environment swapped in by hand, profile moved from Marlin int8 to Humming int8 (--hf-overrides from scripts/int8_overrides.py, INT8_LAYERS=mlp) with --disable-extensible-kv-cache; short DSH check",
-    "note": "vLLM 0.34.0, patch series 62 + 4 KVarN; same speed (63.4 against 62.7 tok/s on cb84f44). Rollback: data/hyperqwen-switch-20261205/rollback.sh",
-    "evidence": "docs/evidence/HYPERQWEN-ECEC722-HUMMING-20261205.md"
+    "source_commit": "b5f89fbe1ab548841c15175fd52ecc3e398dfe05",
+    "qualified_on": "2026-12-09T15:05:00",
+    "method": "reviewed, no rebuild: the commit only moves the Qwen3.8-27B track into qwen3.8/ (patches/ and docker/ trees identical to ecec722); short DSH check on the installed environment",
+    "note": "vLLM 0.34.0, patch series 62 + 4 KVarN, environment built from ecec722 on December 5; 63.3 tok/s.",
+    "evidence": "docs/evidence/ENGINE-UPDATES-20261209-DAILY.md"
   },
   "sglang": {
     "source_commit": "d61ded5b9e2dc46453d924a3d4db06ec2c373f54",
@@ -46,10 +46,10 @@
     "evidence": "docs/evidence/ENGINE-UPDATES-20261209-DAILY.md"
   },
   "strata": {
-    "source_commit": "e654c31512de7dce66cd767c210ffb28d8e26fb9",
-    "qualified_on": "2026-12-05T05:00:00",
+    "source_commit": "3f72fa282604d2405e00a73c928c5076bc0c0df0",
+    "qualified_on": "2026-12-09T15:47:00",
     "method": "hands-on short DSH check (validation test only, owner December 4)",
-    "note": "Strata v0.2.28: control 0.1.75.0 for all Strata entries (qwen4-35b-strata excluded: pinned). Engines unchanged: flash-next-strata keeps Qwen engine 0.1.65 (the feed's 0.1.73 is the package tried on December 4, 57.1 against 64.8 tok/s), inkling-strata strata-inkling 0.1.73, hy4-flash-strata strata-hy4 0.1.67. deepseek-unsloth-strata stays on v0.2.13 (d2f0964, dsv41 0.1.59).",
-    "evidence": "docs/evidence/ENGINE-UPDATES-20261205-DAILY.md"
+    "note": "Strata v0.2.29: control 0.1.78 (from the release's signed feed) for all Strata entries (qwen4-35b-strata excluded: pinned). Engines unchanged: flash-next-strata keeps Qwen engine 0.1.65 (now in runtimes/strata-qwen/, config/flash-next-strata-runtime.json), inkling-strata strata-inkling 0.1.73, hy4-flash-strata strata-hy4 0.1.67. deepseek-unsloth-strata stays on v0.2.13 (d2f0964, dsv41 0.1.59).",
+    "evidence": "docs/evidence/ENGINE-UPDATES-20261209-DAILY.md"
   }
 }

@@ -1,10 +1,15 @@
 # NVIDIA daily engine updates
 
-## 2026-12-09: daily run — Maya 1.2.9
+## 2026-12-09: daily run — Maya 1.2.9, Strata 0.2.29, HyperQwen b5f89fb
 
 Owner's standing daily task, validation test only (short DSH check); the server was off on December 8. Upstream review, before and after: [ENGINE-UPDATES-20261209-DAILY.md](evidence/ENGINE-UPDATES-20261209-DAILY.md).
 
 - maya: **promoted**; `0131599a9178` (v1.2.5) → `5353726f4643` (v1.2.9; Qwen4 engine work only, nothing changes for GLM, DeepSeek or Hy4). `glm-maya` 14.2 against 14.0 tok/s, `deepseek-maya` 8.1 against 7.9, `hy4-flash-maya` 16.6 against 18.9 (the before-run measured its prompt route; first token 39.1 against 181.2 s). Both local patches applied with line offsets only.
+
+- strata: **promoted**; `3f72fa282604` (v0.2.29, control 0.1.78 from the signed feed; engines unchanged). `flash-next-strata` keeps Qwen engine 0.1.65 (69.0 against 64.3 tok/s), `inkling-strata` (65.5 against 65.6), `hy4-flash-strata` (21.9 then 27.9 against 26.2) and `deepseek-unsloth-strata` (11.9 against 12.0) pass.
+- `flash-next-strata` did not load at the start of the day: the December 5 clean-up had removed the staging folder with its Qwen engine 0.1.65 and the old control folder with its expert profile. Restored from the signed v0.2.19 package, then moved to `runtimes/strata-qwen/` and recorded in `config/flash-next-strata-runtime.json`; passes from there (64.9 tok/s).
+- hyperqwen: **pin moved, no rebuild**; `b5f89fbe1ab5` only moves the Qwen3.8-27B track into `qwen3.8/` (patch stack and requirements trees identical). The installed environment passes (63.3 tok/s).
+- sglang **unchanged**; comfyui `v0.47.0`, raylight `1.12.0`, tela `v0.5.18` pinned, not installed; mesh, gguf **pinned-current**; `qwen4-35b-strata` pinned.
 
 ## 2026-12-07: daily run — Maya 1.2.5
 

@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-09",
+  "engine": "strata",
+  "from": "e654c31512de7dce66cd767c210ffb28d8e26fb9 (v0.2.28, control 0.1.75.0)",
+  "to": "3f72fa282604d2405e00a73c928c5076bc0c0df0 (v0.2.29, control 0.1.78)",
+  "test": "short DSH check with owned unload, single runs",
+  "before": {
+    "flash-next-strata": {
+      "profile": "flash-next-strata",
+      "short_DSH": "pass",
+      "prefill_tps": 1224.1,
+      "ttft_s": 4.713230537000072,
+      "decode_tps": 64.3
+    },
+    "inkling-strata": {
+      "profile": "inkling-strata",
+      "short_DSH": "pass",
+      "prefill_tps": 2131.9,
+      "ttft_s": 3.3397814810000455,
+      "decode_tps": 65.6
+    },
+    "hy4-flash-strata": {
+      "profile": "hy4-flash-strata",
+      "short_DSH": "pass",
+      "prefill_tps": 210.9,
+      "ttft_s": 26.732512366000037,
+      "decode_tps": 26.2
+    },
+    "deepseek-unsloth-strata": {
+      "profile": "deepseek-unsloth-strata",
+      "short_DSH": "pass",
+      "prefill_tps": 28.0,
+      "ttft_s": 5.709045119999928,
+      "decode_tps": 12.0
+    }
+  },
+  "after": {
+    "flash-next-strata": {
+      "profile": "flash-next-strata",
+      "short_DSH": "pass",
+      "prefill_tps": 1267.5,
+      "ttft_s": 4.55694193599993,
+      "decode_tps": 69.0
+    },
+    "hy4-flash-strata": {
+      "profile": "hy4-flash-strata",
+      "short_DSH": "pass",
+      "prefill_tps": 212.5,
+      "ttft_s": 26.521758975999546,
+      "decode_tps": 21.9
+    },
+    "inkling-strata": {
+      "profile": "inkling-strata",
+      "short_DSH": "pass",
+      "prefill_tps": 2129.2,
+      "ttft_s": 3.3430639299995164,
+      "decode_tps": 65.5
+    },
+    "deepseek-unsloth-strata": {
+      "profile": "deepseek-unsloth-strata",
+      "short_DSH": "pass",
+      "prefill_tps": 28.5,
+      "ttft_s": 5.817464916000063,
+      "decode_tps": 11.9
+    }
+  },
+  "after_engine_pin_second_run": {
+    "flash-next-strata": {
+      "profile": "flash-next-strata",
+      "short_DSH": "pass",
+      "prefill_tps": 1268.4,
+      "ttft_s": 4.545612455000082,
+      "decode_tps": 64.9
+    },
+    "hy4-flash-strata": {
+      "profile": "hy4-flash-strata",
+      "short_DSH": "pass",
+      "prefill_tps": 208.2,
+      "ttft_s": 27.005526318999728,
+      "decode_tps": 27.9
+    }
+  },
+  "hyperqwen_current_environment": {
+    "profile": "qwen27b-hyperqwen",
+    "short_DSH": "pass",
+    "prefill_tps": 2093.359685465885,
+    "ttft_s": 2.7936079502105713,
+    "decode_tps": 63.34501576923616
+  }
+}
