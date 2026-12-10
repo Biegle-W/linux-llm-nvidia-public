@@ -4,15 +4,15 @@
   "checkpoint_directory": "models/comfy-video",
   "ComfyUI": {
     "path": "runtimes/ComfyUI-video",
-    "commit": "a277b5bf213e8a44fa34817b7770b54f86ef4cea"
+    "commit": "96489a738aa2b10cf8505d63348543d5d9e0595a"
   },
   "python": "runtimes/env-comfy-video/bin/python",
   "Raylight": {
     "path": "runtimes/raylight",
-    "commit": "b2ecc0237f556f63d87ab591c49111fe8f4d90e9",
-    "version": "1.11.0",
+    "commit": "ec9376fe47333b0c34aef510d9acd580fc67de71",
+    "version": "1.12.0",
     "patch": "scripts/patches/raylight-native-ignored-gpu.patch",
-    "patch_sha256": "1d127cedd37a3a3011cd3392dd8e3c194b8e2fe6b1119ace620782b7e9068b07"
+    "patch_sha256": "84e683b7bba3ac3d95df7adec8cf732928f5052cee7c59b1d74afc197e39875a"
   },
   "Mesh": {
     "path": "runtimes/comfyui-mesh",

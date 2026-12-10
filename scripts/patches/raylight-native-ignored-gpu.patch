@@ -1,8 +1,8 @@
 diff --git a/src/raylight/comfy_dist/model_patcher.py b/src/raylight/comfy_dist/model_patcher.py
-index 756208b..77f6b1e 100644
+index 7eab921..d509fe4 100644
 --- a/src/raylight/comfy_dist/model_patcher.py
 +++ b/src/raylight/comfy_dist/model_patcher.py
-@@ -380,6 +380,18 @@ def patch_fsdp(self):
+@@ -385,6 +385,18 @@ def patch_fsdp(self):
              if count > 0:
                  print(f"[Rank {self.rank}] Materialized {count} excluded ControlNet-shared params on {target_device}")
  
@@ -22,10 +22,10 @@ index 756208b..77f6b1e 100644
      self.fsdp_state_dict = None
  
 diff --git a/src/raylight/distributed_worker/ray_worker.py b/src/raylight/distributed_worker/ray_worker.py
-index c627d18..a64837b 100644
+index e8407fc..1735144 100644
 --- a/src/raylight/distributed_worker/ray_worker.py
 +++ b/src/raylight/distributed_worker/ray_worker.py
-@@ -1556,6 +1556,11 @@ class RayWorker:
+@@ -1564,6 +1564,11 @@ class RayWorker:
          if self.config.fsdp_enabled:
              self._patch_fsdp_for_sampling()
  

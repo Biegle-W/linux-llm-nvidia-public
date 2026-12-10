@@ -1,5 +1,14 @@
 # NVIDIA daily engine updates
 
+## 2026-12-09 (evening): Diffusion updates — ComfyUI 0.48.0, Raylight 1.12.0; Tela v0.5.18 rolled back
+
+Owner's request ("update all three diffusion engines, and check their updates too"). Upstream review, before and after: [ENGINE-UPDATES-20261209-DIFFUSION.md](evidence/ENGINE-UPDATES-20261209-DIFFUSION.md).
+
+- comfyui: **promoted**; `a277b5bf213e` (`v0.46.0`) → `96489a738aa2` (`v0.48.0`), with `comfyui-frontend-package` 1.61.13, `comfyui-workflow-templates` 0.11.130, `comfyui-embedded-docs` 0.5.19, `comfy-aimdo` 0.6.2, and `comfy-kitchen` 0.2.43 (PyTorch unchanged in both environments). All 7 image/video checks and both `--check-ui` checks pass at the same repeat speed (`4.06 s` Qwen Turbo, `5.07 s` FLUX3 Klein, `7.09 s` MiniMax H3, `20.36 s` Wan 2.2 entry, `36.40 s` LTX 2.3 Mesh entry, `32.53 s` Wan Raylight); Qwen and FLUX3 images differ at the pixel level due to upstream model/kitchen updates and were visually verified clean.
+- raylight: **promoted**; `b2ecc0237f55` (`1.11.0`) → `ec9376fe4733` (`1.12.0`). Local patch applied cleanly and refreshed (`patch_sha256` updated). Upstream disabled USP for Wan 2.2 5B TI2V, so the isolated Wan Raylight trial stage in `scripts/comfy_video_trial.py` moved from `ulysses_degree=2, cfg_degree=1` to `ulysses_degree=1, cfg_degree=2` (with FSDP); `wan22-5b-raylight` passed at `42.76 / 28.50 s` (12.4% faster than `1.11.0`'s `32.53 s` repeat, 1,954 audited modules across 2 GPUs, frame visually verified clean).
+- tela: **rolled back to `v0.5.1`**; `v0.5.18` (`cu134`, matching host CUDA 13.4) passed `tela doctor` and the 1024² image check (`4.82 s`), but failed `/v1/videos` with HTTP 400 because upstream changed `lora` and `quant` to `HttpPolicy::deny`, preventing one `tela serve` instance from serving both the LoRA-free image model and the 8-step turbo video model.
+- pinned Strata checks (read-only): `qwen4-35b-strata` has an official signed `v0.2.29` `strata-q4-lite` `0.1.77` CUDA 13 package with built-in DFlash2 (PR #7797 landed via #8211); `flash-next-strata` Qwen engine stays pinned at `0.1.65` (`v0.2.29` feed still carries the already-slower `0.1.73`).
+
 ## 2026-12-09: daily run — Maya 1.2.9, Strata 0.2.29, HyperQwen b5f89fb
 
 Owner's standing daily task, validation test only (short DSH check); the server was off on December 8. Upstream review, before and after: [ENGINE-UPDATES-20261209-DAILY.md](evidence/ENGINE-UPDATES-20261209-DAILY.md).

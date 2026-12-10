@@ -79,14 +79,14 @@
       "id": "comfyui",
       "upstream": "https://github.com/Comfy-Org/ComfyUI.git",
       "channel": "latest",
-      "installed_release": "v0.46.0",
+      "installed_release": "v0.48.0",
       "reason": "GPU-only image/video stack requires workflow/residency qualification."
     },
     {
       "id": "raylight",
       "upstream": "https://github.com/komikndr/raylight.git",
       "channel": "latest",
-      "installed_release": "1.11.0",
+      "installed_release": "1.12.0",
       "reason": "Shared ComfyUI video stack; keep qualified collective/placement patches."
     },
     {

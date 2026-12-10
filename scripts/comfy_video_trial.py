@@ -63,7 +63,7 @@ def _graph(stage, seed):
                            steps=20,cfg=5.0,sampler_name='euler',scheduler='simple',denoise=1.0)})
     else:
         g.update({'11':node('RayInitializer',ray_cluster_address='local',ray_cluster_namespace='nvidia-guarded-video',
-                           GPU=2,ulysses_degree=2,ring_degree=1,cfg_degree=1,dp_degree=1,sync_ulysses=False,
+                           GPU=2,ulysses_degree=1,ring_degree=1,cfg_degree=2,dp_degree=1,sync_ulysses=False,
                            clear_vram_after_sampling=False,FSDP=True,FSDP_CPU_OFFLOAD=False,XFuser_attention='TORCH_FLASH',skip_comm_test=False,use_mmap=True),
                   '1':node('RayUNETLoader',unet_name='wan2.2_ti2v_5B_fp16.safetensors',weight_dtype='default',ray_actors_init=['11',0]),
                   '5':node('RayModelSamplingSD3',ray_actors=['1',0],shift=8.0),
