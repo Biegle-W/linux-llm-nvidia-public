@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-10",
+  "engine": "hyperqwen",
+  "from": "b5f89fbe1ab548841c15175fd52ecc3e398dfe05",
+  "to": "bb2bfedbdfc0 (pin only, no rebuild)",
+  "test": "short DSH check with owned unload on the installed environment, single run",
+  "result": {
+    "profile": "qwen27b-hyperqwen",
+    "short_DSH": "pass",
+    "prefill_tps": 2200.5476504408116,
+    "ttft_s": 2.656869888305664,
+    "decode_tps": 63.52003066643633
+  }
+}

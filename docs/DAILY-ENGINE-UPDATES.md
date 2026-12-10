@@ -1,5 +1,11 @@
 # NVIDIA daily engine updates
 
+## 2026-12-10: daily run — HyperQwen pin bb2bfed (no rebuild)
+
+Owner's standing daily task, validation test only (short DSH check). Upstream check: maya (`5353726f4643`, v1.2.9), strata (`3f72fa282604`, v0.2.29) and sglang **unchanged**; comfyui `v0.48.0`, raylight `1.12.0`, mesh, gguf **pinned-current**; tela `v0.5.18` review-required (rolled back the evening before), not installed; `qwen4-35b-strata` pinned.
+
+- hyperqwen: **pin moved, no rebuild**; `b5f89fbe1ab5` → `bb2bfedbdfc0`. The six commits add Qwen4 `spec-lookup` drafting and its docs; under `qwen3.8/` the trees of `patches/`, `docker/` and `kvarn/` and `scripts/int8_overrides.py` are identical to `b5f89fb`, so a rebuild would give the installed environment. `qwen27b-hyperqwen` passes on it: prefill 2201 tok/s, first token 2.66 s, decode 63.5 tok/s (63.3 on December 9). Raw: [20261210-hyperqwen-pin.json](evidence/validation-results/20261210-hyperqwen-pin.json).
+
 ## 2026-12-10: `qwen4-35b-strata` moved to signed Strata 0.2.29 (`strata-q4-lite` 0.1.77 + control 0.1.78)
 
 Owner's request ("Yes. Push and update strata"). [QWEN4-STRATA-0229-20261210.md](evidence/QWEN4-STRATA-0229-20261210.md).

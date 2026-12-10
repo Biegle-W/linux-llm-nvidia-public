@@ -396,7 +396,7 @@ FILES = (
     'docs/evidence/UNUSED-QWEN-GGUF-REMOVAL-20261104.md', 'docs/evidence/validation-results/20261104-unused-qwen-gguf-removal.json',
     'docs/evidence/BOLT-AWQ-REMOVAL-20261104.md', 'docs/evidence/validation-results/20261104-bolt-awq-removal.json',
     'config/maya-hy4-runtime.json', 'scripts/hy4_flash_maya_runtime.py', 'tests/test_hy4_flash_maya_runtime.py',
-    'config/flash-next-strata-runtime.json', 'docs/evidence/validation-results/20261209-strata-0229.json',
+    'config/flash-next-strata-runtime.json', 'docs/evidence/validation-results/20261209-strata-0229.json', 'docs/evidence/validation-results/20261210-hyperqwen-pin.json',
     'config/hy4-flash-strata-runtime.json', 'scripts/hy4_flash_strata_runtime.py', 'tests/test_hy4_flash_strata_runtime.py',
     'config/inkling-strata-runtime.json', 'scripts/inkling_strata_runtime.py', 'tests/test_inkling_strata_runtime.py',
     'config/qwen4-35b-strata-runtime.json', 'scripts/qwen4_strata_runtime.py', 'tests/test_qwen4_strata_runtime.py',

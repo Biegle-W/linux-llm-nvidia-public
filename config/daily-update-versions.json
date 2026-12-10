@@ -1,10 +1,10 @@
 {
   "hyperqwen": {
-    "source_commit": "b5f89fbe1ab548841c15175fd52ecc3e398dfe05",
-    "qualified_on": "2026-12-09T15:05:00",
-    "method": "reviewed, no rebuild: the commit only moves the Qwen3.8-27B track into qwen3.8/ (patches/ and docker/ trees identical to ecec722); short DSH check on the installed environment",
-    "note": "vLLM 0.34.0, patch series 62 + 4 KVarN, environment built from ecec722 on December 5; 63.3 tok/s.",
-    "evidence": "docs/evidence/ENGINE-UPDATES-20261209-DAILY.md"
+    "source_commit": "bb2bfedbdfc00402dbf13bd310f13977bc43cc64",
+    "qualified_on": "2026-12-10T04:55:00",
+    "method": "reviewed, no rebuild: b5f89fb..bb2bfed changes Qwen4 files only (qwen3.8/ patches, docker and kvarn trees identical); short DSH check on the installed environment",
+    "note": "vLLM 0.34.0, patch series 62 + 4 KVarN, environment built from ecec722 on December 5; 63.5 tok/s.",
+    "evidence": "docs/DAILY-ENGINE-UPDATES.md"
   },
   "sglang": {
     "source_commit": "d61ded5b9e2dc46453d924a3d4db06ec2c373f54",
