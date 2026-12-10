@@ -2747,7 +2747,7 @@
     },
     {
       "id": "qwen4-35b-strata",
-      "display_name": "Qwen4-35B-A3B / UD-IQ4_XS (Unsloth) / Strata 0.2.28 + DFlash2",
+      "display_name": "Qwen4-35B-A3B / UD-IQ4_XS (Unsloth) / Strata 0.2.29 + DFlash2",
       "model": "Qwen4-35B-A3B",
       "input_modalities": [
         "text"
@@ -2770,7 +2770,7 @@
         "name": "qwen4-35b-a3b-ud-iq4_xs"
       },
       "runtime_manifest": "config/qwen4-35b-strata-runtime.json",
-      "evidence": "docs/evidence/QWEN4-STRATA-DFLASH2-20261207.md",
+      "evidence": "docs/evidence/QWEN4-STRATA-0229-20261210.md",
       "storage": {
         "access": "ssd-streaming",
         "required_transport": "nvme",
@@ -2809,7 +2809,7 @@
         }
       },
       "selected_settings_note": "Both cards with automatic layer split (3080 layers 0-16, 3080 Ti layers 17-39 and head), DFlash2 drafter (RadixArk/Qwen4-35B-A3B-Dflash2, Q8 pack, block-input tap; the control writes --spec 6 --draft-conf 0.35), 8,308 of 10,240 experts resident in VRAM (7,476 with the MTP layer), the rest read from RAM. GPU free-memory floor 256 MiB.",
-      "pinned_engine": "Strata source build: main f60fcb3 with v0.2.28 merged + PR #7797 (q4_lite CUDA 13 sm_86, engine and control 0.1.75.0) with the DFlash2 drafter; pinned, not part of the automatic Strata updates",
+      "pinned_engine": "Signed Strata v0.2.29 release (feed sequence 154): strata-q4-lite 0.1.77 CUDA 13 + control 0.1.78 with the DFlash2 drafter; pinned, not part of automatic Strata updates",
       "current_configuration_benchmark": {
         "date": "2026-12-07",
         "scope": "Side test outside the router, arm C (DFlash2 spec 6, block-input); medians of 3 runs, server warm, same prompts as the prod baseline",

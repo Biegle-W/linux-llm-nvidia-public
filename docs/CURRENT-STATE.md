@@ -1,4 +1,4 @@
-# Current state — December 9, 2026
+# Current state — December 10, 2026
 
 Snapshot of what is live. Replace facts here when they change; dated detail goes in evidence docs and [HISTORY.md](HISTORY.md).
 
@@ -13,7 +13,7 @@ Snapshot of what is live. Replace facts here when they change; dated detail goes
 | `deepseek-maya` | DeepSeek-V4.1-Flash-1017 UD-IQ1_S (Unsloth Dynamic3.1) | Maya 1.2.9 | 32,768 | `models/unsloth/deepseek-v41-1017-dynamic31-8a6ec9cf/UD-IQ1_S`, NVMe shards 1-4 (122 GB) + SATA shard 5 (symlinked), 233 GB total (shared) |
 | `deepseek-unsloth-strata` | same checkpoint | Strata 0.2.13 (engine 0.1.59, DSV4.1 build); frozen, later Strata versions do not run DeepSeek | 32,768 | same as above |
 | `inkling-strata` | Inkling 2 Mini 26B SQ-10 | Strata 0.2.29 (control 0.1.78, `strata-inkling` 0.1.73), both cards with automatic layer split | 131,072 | `models/strata/models/inkling-2-mini`, NVMe, 10.5 GB |
-| `qwen4-35b-strata` | Qwen4-35B-A3B UD-IQ4_XS (Unsloth) | Strata source build (main `f60fcb3` with v0.2.28 merged + pull request #7797, q4_lite CUDA 13 sm_86, engine and control 0.1.75.0; pinned) + DFlash2 drafter (Q8 pack, block-input tap, spec 6); both cards with automatic layer split, int8 K/V, 8,308 experts in VRAM; thinking off by default | 131,072 | `models/strata/models/qwen4-35b-a3b`, NVMe, 57.33 GB (32.04 GB source GGUF) |
+| `qwen4-35b-strata` | Qwen4-35B-A3B UD-IQ4_XS (Unsloth) | Strata 0.2.29 (signed `strata-q4-lite` 0.1.77 CUDA 13 + control 0.1.78; pinned) + DFlash2 drafter (Q8 pack, block-input tap, spec 6); both cards with automatic layer split, int8 K/V, 8,308 experts in VRAM; thinking off by default | 131,072 | `models/strata/models/qwen4-35b-a3b`, NVMe, 57.33 GB (32.04 GB source GGUF) |
 | `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B SQ-96 | Strata 0.2.29 (control 0.1.78), separate Hy4 engine 0.1.67 | 131,072 | `models/strata/models/hy4-flash`, NVMe, 158.10 GB |
 | `hy4-flash-maya` | Tencent Hy4-Flash 220B-A12B Maya-L | Maya 1.2.9, separate Hy4 engine on both cards | 131,072 | `models/maya-hy4/hy4-flash-maya-l`, SATA SSD, 152.87 GB served (162.5 GB installed) |
 

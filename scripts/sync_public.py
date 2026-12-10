@@ -350,6 +350,7 @@ FILES = (
     'scripts/engine_update.py', 'tests/test_engine_update_cli.py',
     'docs/MODEL-LIFECYCLE-RUNBOOK.md', 'docs/REBOOT-AND-GPU-UNLOCK-RUNBOOK.md',
     'docs/INCIDENT-RECOVERY-RUNBOOK.md', 'docs/DISK-CLEANUP-RUNBOOK.md',
+    'docs/evidence/QWEN4-STRATA-0229-20261210.md',
     'docs/evidence/ENGINE-UPDATES-20261209-DIFFUSION.md',
     'docs/evidence/PROJECT-AUDIT-REMEDIATION-20261209.md',
     'docs/evidence/MAYA-1154-QUALIFICATION-20261105.md', 'docs/evidence/validation-results/20261105-maya1154-qualification.json',

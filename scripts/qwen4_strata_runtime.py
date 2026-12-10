@@ -14,9 +14,9 @@ PROFILE = 'qwen4-35b-strata'
 MANIFEST = 'config/qwen4-35b-strata-runtime.json'
 MODEL = 'qwen4-35b-a3b-ud-iq4_xs'
 SELECTOR = {'kind': 'strata-generated-config', 'name': MODEL}
-COMMIT = 'f60fcb314f0e6e58f0609fbcd1b1e83eb263e800'
-EXE = 'build-q4lite-sm86/strata'
-PYTHON = '.venv/bin/python'
+COMMIT = '3c18849d1ec6a9d737c05a691b0f339f502da6e5'
+EXE = 'packages/q4lite/strata'
+PYTHON = 'terminal/python/bin/python3'
 DRAFT_VOCAB = 'terminal/data/draft_vocab.bin'
 DRAFTER = 'dflash2/dflash2-qwen4-q8.pack'
 ENGINE_FILES = {EXE, 'terminal/strata.py', 'terminal/serve/server.py', DRAFT_VOCAB}
@@ -28,7 +28,7 @@ ENVIRONMENT = {'CUDA_DEVICE_ORDER': 'PCI_BUS_ID', 'STRATA_NO_ARENA_THP': '1', 'S
 SETTINGS = {'context': 131072, 'gpu': [0, 1], 'layer_split': 'auto', 'parallel': 1, 'drafting': 'dflash2',
             'draft_tap': 'block-input', 'kv': 'int8', 'expert_cache': 'auto', 'prefill': 4096, 'vram_reserve_mib': 512,
             'thinking': 'hidden', 'environment': ENVIRONMENT}
-NATIVE_SOURCE = 'runtimes/strata-qwen4-df2-f60fcb3/terminal/serve/server.py'
+NATIVE_SOURCE = 'runtimes/strata-manual/0.2.29-qwen4-20261210/terminal/serve/server.py'
 
 
 def verify_hashes(folder, hashes, required):

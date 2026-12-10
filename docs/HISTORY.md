@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Qwen4-35B-A3B moved to signed Strata v0.2.29 (`0.1.77` / `0.1.78`) — December 10, 2026
+
+At the owner's request ("Yes. Push and update strata"), moved `qwen4-35b-strata` from the custom `f60fcb3` + PR #7797 source build (`0.1.75.0`) to the official signed Strata `v0.2.29` release (`strata-q4-lite` `0.1.77` CUDA 13 + control `0.1.78`, feed sequence `154`) in `runtimes/strata-manual/0.2.29-qwen4-20261210`, keeping DFlash2 drafting and identical weights/context/settings. Paired short DSH validation passed with `3,566.9 tok/s` prefill (before `3,786.9`), `1.70 s` TTFT (`1.62`), and `148.9 tok/s` decode (+24.2% over `119.9`), and owned unload returned both GPUs to `1 MiB`. Route stays pinned; `runtimes/strata-qwen4-df2-f60fcb3` kept for rollback. [Evidence](evidence/QWEN4-STRATA-0229-20261210.md)
+
 ## Diffusion engine updates and pinned Strata checks — December 9, 2026
 
 At the owner's request, updated ComfyUI (`v0.46.0` → `v0.48.0`, `96489a738aa2`, PyTorch unchanged; all 7 image/video checks and both `--check-ui` checks passed) and Raylight (`1.11.0` → `1.12.0`, `ec9376fe4733`; local patch refreshed, Wan 2.2 5B Raylight trial stage moved from USP=2 to CFG=2 per upstream's 1.12.0 restriction and ran 12.4% faster at `28.50 s` repeat). Tela `v0.5.18` (`cu134`) passed `tela doctor` and the 1024² image check (`4.82 s`) but failed `/v1/videos` with HTTP 400 due to upstream changing `lora` and `quant` to `HttpPolicy::deny`, and was rolled back to `v0.5.1`. Upstream check of the two pinned Strata routes confirmed `qwen4-35b-strata` has an official signed `v0.2.29` `strata-q4-lite` `0.1.77` package with DFlash2 (not swapped without owner approval), while `flash-next-strata` stays pinned on Qwen engine `0.1.65` (`v0.2.29` still ships the slower `0.1.73`). [Evidence](evidence/ENGINE-UPDATES-20261209-DIFFUSION.md)

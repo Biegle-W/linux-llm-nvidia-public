@@ -54,7 +54,7 @@
     },
     {
       "profile": "qwen4-35b-strata",
-      "reason": "Strata source build (main f60fcb3 with v0.2.28 merged + PR #7797 9ebb780e, q4_lite CUDA 13 sm_86) with the DFlash2 drafter in runtimes/strata-qwen4-df2-f60fcb3, moved from the v0.2.27 release on the owner's word on 2026-12-07 (\"switch both\"). Move it by hand, only on the owner's word (config/qwen4-35b-strata-runtime.json)"
+      "reason": "Signed Strata v0.2.29 release (feed sequence 154: strata-q4-lite 0.1.77 CUDA 13 + control 0.1.78) with the DFlash2 drafter in runtimes/strata-manual/0.2.29-qwen4-20261210, moved from the f60fcb3 + PR #7797 source build on the owner's word on 2026-12-10. Move it by hand, only on the owner's word (config/qwen4-35b-strata-runtime.json)"
     }
   ],
   "validation": "paired-short-actual-DSH-v1",

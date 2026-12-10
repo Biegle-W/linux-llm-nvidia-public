@@ -1,5 +1,11 @@
 # NVIDIA daily engine updates
 
+## 2026-12-10: `qwen4-35b-strata` moved to signed Strata 0.2.29 (`strata-q4-lite` 0.1.77 + control 0.1.78)
+
+Owner's request ("Yes. Push and update strata"). [QWEN4-STRATA-0229-20261210.md](evidence/QWEN4-STRATA-0229-20261210.md).
+
+- `qwen4-35b-strata`: **promoted** (still pinned); `f60fcb3` + PR #7797 source build (`0.1.75.0`) → signed Strata `v0.2.29` release (`strata-q4-lite` `0.1.77` CUDA 13 + control `0.1.78`, feed sequence `154`), keeping DFlash2 drafting and identical weights/settings. Paired short DSH check: **pass**, prefill `3,566.9` against `3,786.9 tok/s`, TTFT `1.70` against `1.62 s`, decode `148.9` against `119.9 tok/s` (+24.2%), owned unload back to `1 MiB` per card.
+
 ## 2026-12-09 (evening): Diffusion updates — ComfyUI 0.48.0, Raylight 1.12.0; Tela v0.5.18 rolled back
 
 Owner's request ("update all three diffusion engines, and check their updates too"). Upstream review, before and after: [ENGINE-UPDATES-20261209-DIFFUSION.md](evidence/ENGINE-UPDATES-20261209-DIFFUSION.md).
