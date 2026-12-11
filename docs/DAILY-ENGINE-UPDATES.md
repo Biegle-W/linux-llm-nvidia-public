@@ -1,12 +1,13 @@
 # NVIDIA daily engine updates
 
-## 2026-12-11: daily run — driver 620.73.04, Maya 1.2.11
+## 2026-12-11: daily run — driver 620.73.04, Maya 1.2.11, HyperQwen f7230da
 
 Owner's standing daily task, validation test only (short DSH check). Review, before and after: [ENGINE-UPDATES-20261211-DAILY.md](evidence/ENGINE-UPDATES-20261211-DAILY.md).
 
 - driver: a system update installed the 620 userspace at 03:01 (mismatch with the loaded 615 module, unlock pending); after the owner's reboot both cards run 620.73.04 and the unlock is VERIFIED. Every route but the pinned `qwen4-35b-strata` passes the short DSH check on it at its usual speed.
 - maya: **promoted**; `5353726f4643` (v1.2.9) → `fd5ebf62706e` (v1.2.11). `glm-maya` 14.0 against 14.0 tok/s, `deepseek-maya` 8.4 against 8.1, `hy4-flash-maya` 16.1 against 21.6 then 21.3 on a second run. Both local patches applied with line offsets only; the idle adapter accepts the new `idle_unload_setting()` line.
 - The first swap, done with `scripts/engine_update.py`, was rolled back a second later by the updater's own recovery when the after-check started; the build was reinstalled with pre-images and `rollback.sh`. See the evidence file before using `engine_update.py swap` again.
+- hyperqwen: **promoted**; environment rebuilt at `f7230da568fe` (adds the `meteorjson` JSON encoder packages to the requirements; vLLM 0.34.0 and the patch stack unchanged). `qwen27b-hyperqwen` 63.5 and 63.5 against 63.4 tok/s.
 - strata, sglang **unchanged**; comfyui, raylight, mesh, gguf **pinned-current**; tela `v0.5.19` review-required, not installed.
 
 ## 2026-12-10: daily run — HyperQwen pin bb2bfed (no rebuild)

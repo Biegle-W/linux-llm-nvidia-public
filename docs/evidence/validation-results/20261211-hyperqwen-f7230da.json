@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-11",
+  "engine": "hyperqwen",
+  "from": "environment built from ecec722 (pin bb2bfedbdfc0)",
+  "to": "f7230da568fec31c2b0be68257b3df22b38a7cc1",
+  "test": "short DSH check with owned unload, single runs",
+  "before": {
+    "profile": "qwen27b-hyperqwen",
+    "short_DSH": "pass",
+    "prefill_tps": 2081.9768857874747,
+    "ttft_s": 2.809413194656372,
+    "decode_tps": 63.425215654783926
+  },
+  "after": [
+    {
+      "profile": "qwen27b-hyperqwen",
+      "short_DSH": "pass",
+      "prefill_tps": 2194.1848356955925,
+      "ttft_s": 2.668344020843506,
+      "decode_tps": 63.52835808690269
+    },
+    {
+      "profile": "qwen27b-hyperqwen",
+      "short_DSH": "pass",
+      "prefill_tps": 2173.6688265182042,
+      "ttft_s": 2.691357135772705,
+      "decode_tps": 63.46530360638924
+    }
+  ]
+}

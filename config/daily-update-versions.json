@@ -1,10 +1,10 @@
 {
   "hyperqwen": {
-    "source_commit": "bb2bfedbdfc00402dbf13bd310f13977bc43cc64",
-    "qualified_on": "2026-12-10T04:55:00",
-    "method": "reviewed, no rebuild: b5f89fb..bb2bfed changes Qwen4 files only (qwen3.8/ patches, docker and kvarn trees identical); short DSH check on the installed environment",
-    "note": "vLLM 0.34.0, patch series 62 + 4 KVarN, environment built from ecec722 on December 5; 63.5 tok/s.",
-    "evidence": "docs/DAILY-ENGINE-UPDATES.md"
+    "source_commit": "f7230da568fec31c2b0be68257b3df22b38a7cc1",
+    "qualified_on": "2026-12-11T08:25:00",
+    "method": "hands-on: environment rebuilt (scripts/engine_update.py stage), swapped by hand with a pre-image, short DSH check twice",
+    "note": "vLLM 0.34.0, 64 patches + 4 KVarN, meteorjson 3.13.0 added by upstream requirements; 63.5 and 63.5 tok/s (63.4 before). Rollback: data/hyperqwen-update-20261211/rollback.sh",
+    "evidence": "docs/evidence/ENGINE-UPDATES-20261211-DAILY.md"
   },
   "sglang": {
     "source_commit": "d61ded5b9e2dc46453d924a3d4db06ec2c373f54",
