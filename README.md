@@ -12,7 +12,7 @@ Speeds are from the latest short check through the router: one real tool call fr
 
 | API id | Model and weights | Engine | Context | Prompt reading (tok/s) | First token (s) | Generation (tok/s) |
 |---|---|---|---:|---:|---:|---:|
-| `qwen27b-hyperqwen` | Qwen3.8 27B, AutoRound INT4 | HyperQwen (vLLM 0.34.0, `b5f89fb`) | 86,016 | 2,087 | 2.8 | 63.3 |
+| `qwen27b-hyperqwen` | Qwen3.8 27B, AutoRound INT4 | HyperQwen (vLLM 0.34.0, `f7230da`) | 86,016 | 2,194 | 2.7 | 63.5 |
 | `qwen27b-sglang` | same weights | SGLang | 57,344 | 2,219 | 2.8 | 60.1 |
 | `flash-next-strata` | Qwen3.8 Flash Next 125B-A6B, IQ3_XXS (default Flash-Next) | Strata 0.2.29 (control 0.1.78, Qwen engine 0.1.65) + MTP | 131,072 | 1,274 | 4.5 | 69.0 |
 | `inkling-strata` | Inkling 2 Mini 26B, Strata SQ-10, both cards | Strata 0.2.29 (control 0.1.78, `strata-inkling` 0.1.73) | 131,072 | 2,138 | 3.3 | 65.5 |
