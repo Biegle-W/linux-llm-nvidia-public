@@ -9,6 +9,7 @@ Owner's standing daily task, validation test only (short DSH check). Review, bef
 - The first swap, done with `scripts/engine_update.py`, was rolled back a second later by the updater's own recovery when the after-check started; the build was reinstalled with pre-images and `rollback.sh`. See the evidence file before using `engine_update.py swap` again.
 - hyperqwen: **promoted**; environment rebuilt at `f7230da568fe` (adds the `meteorjson` JSON encoder packages to the requirements; vLLM 0.34.0 and the patch stack unchanged). `qwen27b-hyperqwen` 63.5 and 63.5 against 63.4 tok/s.
 - strata, sglang **unchanged**; comfyui, raylight, mesh, gguf **pinned-current**; tela `v0.5.19` review-required, not installed.
+- build time (owner: "yes"): the Maya builder skips the unused Qwen4 engine, uses 8 jobs and an optional ccache; a timing stage of v1.2.11 took 8 min 51 s against 43 minutes (not installed; the scratch stage was removed).
 
 ## 2026-12-10: daily run — HyperQwen pin bb2bfed (no rebuild)
 

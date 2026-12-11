@@ -214,6 +214,7 @@ def apply_request_defaults(data, entry):
 class Handler(BaseHTTPRequestHandler):
     """Loopback HTTP surface of the hub. self.server carries: hub, driver, config, key."""
     protocol_version = 'HTTP/1.1'
+    timeout = 60
 
     def log_message(self, fmt, *args):
         # Method and path only: never bodies, credentials or query strings.
@@ -304,6 +305,7 @@ class Handler(BaseHTTPRequestHandler):
         return state
 
     def do_GET(self):
+        self.close_connection = True
         if not self.authorized():
             return
         path = urlsplit(self.path).path
@@ -332,7 +334,10 @@ class Handler(BaseHTTPRequestHandler):
         if not 0 < length <= MAX_BODY:
             raise HubError(413, 'Request must be between 1 byte and 32 MiB.', 'body_size')
         self.connection.settimeout(60)
-        body = self.rfile.read(length)
+        try:
+            body = self.rfile.read(length)
+        except (OSError, TimeoutError):
+            raise HubError(400, 'Incomplete request body.', 'bad_request') from None
         if len(body) != length:
             raise HubError(400, 'Incomplete request body.', 'bad_request')
         try:
@@ -501,8 +506,11 @@ class Handler(BaseHTTPRequestHandler):
                 write(shared_names.rename_frame(chunk, label))
             relay_sse(response, output, self.secrets(), responses=responses)
         except HubError as error:
-            write(sse_error({'message': str(error), 'code': error.code, 'status': error.status},
-                            self.secrets(), responses=responses))
+            try:
+                write(sse_error({'message': str(error), 'code': error.code, 'status': error.status},
+                                self.secrets(), responses=responses))
+            except OSError:
+                pass
         except (BrokenPipeError, ConnectionResetError):
             pass
         except (OSError, http.client.HTTPException):

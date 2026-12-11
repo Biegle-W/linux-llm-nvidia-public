@@ -171,7 +171,7 @@
       "routes": [
         "qwen4-35b-strata"
       ],
-      "note": "UD-IQ4_XS on the Strata PR #7774 build on both servers (AMD since December 4: one card, HIP gfx1100 build, no MTP drafter). The same route id on both; kept as an extra item while it runs a pull-request build.",
+      "note": "UD-IQ4_XS on Strata on both servers, same route id. AMD (since December 4; one card, HIP gfx1100): pinned source build, Strata 0.2.28 + PR #7797 with the DFlash2 drafter since December 7. NVIDIA: signed Strata v0.2.29 (q4_lite 0.1.77, control 0.1.78) since December 10. Kept as an extra item.",
       "api_name": "qwen4-35b-strata"
     }
   ]

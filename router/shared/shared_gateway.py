@@ -28,6 +28,7 @@ POST_PATHS = ('/v1/chat/completions', '/v1/completions', '/v1/responses', '/rout
 class Handler(BaseHTTPRequestHandler):
     """self.server carries: key (str), allowed (networks), config (router/server.json)."""
     protocol_version = 'HTTP/1.1'
+    timeout = 60
 
     def log_message(self, fmt, *args):
         # Never log credentials, query strings or request/response bodies.

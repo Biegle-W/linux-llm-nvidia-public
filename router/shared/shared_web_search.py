@@ -521,7 +521,7 @@ class Session:
                 added.update(status='in_progress', arguments='')
             self.event('response.output_item.added', output_index=index, item=added)
             if item.get('type') == 'function_call':
-                fields = {'item_id': item['id'], 'output_index': index}
+                fields = {'item_id': item.get('id', ''), 'output_index': index}
                 arguments = item.get('arguments', '')
                 self.event('response.function_call_arguments.delta', **fields, delta=arguments)
                 self.event('response.function_call_arguments.done', **fields, arguments=arguments)
@@ -530,7 +530,7 @@ class Session:
                 if kind not in ('output_text', 'refusal'):
                     continue
                 empty = {'type': kind, **({'text': '', 'annotations': [], 'logprobs': []} if kind == 'output_text' else {'refusal': ''})}
-                fields = {'item_id': item['id'], 'output_index': index, 'content_index': ci}
+                fields = {'item_id': item.get('id', ''), 'output_index': index, 'content_index': ci}
                 self.event('response.content_part.added', **fields, part=empty)
                 text = part.get('text' if kind == 'output_text' else 'refusal', '')
                 for offset in range(0, len(text), 256):
@@ -556,7 +556,10 @@ def serve(handler, data, hub_port, hub_headers=None):
         return handler.error_json(429, 'Local web search is busy; retry shortly.', 'web_search_busy')
     done, cancelled = threading.Event(), threading.Event()
     lock, active = threading.Lock(), [None]
-    streaming = bool(data.get('stream'))
+    raw_stream = data.get('stream', False)
+    if not isinstance(raw_stream, bool):
+        return handler.error_json(400, 'stream must be a boolean.', 'bad_request')
+    streaming = raw_stream
     started = False
     def check():
         if cancelled.is_set():

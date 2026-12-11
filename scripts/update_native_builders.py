@@ -1,4 +1,5 @@
 """Current grouped native adapters; stage only, reuse every model weight."""
+import time
 import hashlib
 import json
 import os
@@ -92,7 +93,26 @@ def preserve_maya_vision(old, source, receipt):
             {'path': str(original), 'sha256': expected})
 
 
-def build_registered_test_executables(build, log, env):
+def maya_build_jobs(component):
+    """Parallel compile jobs for the Maya build: MAYA_BUILD_JOBS, the component's build_jobs, else 8 (1 to 32)."""
+    value=int(os.environ.get('MAYA_BUILD_JOBS') or component.get('build_jobs') or 8)
+    if not 1<=value<=32:raise RuntimeError('Maya build jobs outside 1-32')
+    return str(value)
+
+
+def maya_compile_cache(root,directory,env):
+    """CMake launcher options for a ccache kept outside the stage folders; none when ccache is not installed.
+
+    Each run still has a fresh checkout in a fresh stage: CCACHE_BASEDIR makes its absolute paths relative, so
+    unchanged files of another stage hit the cache."""
+    ccache=shutil.which('ccache')
+    if not ccache:return []
+    store=root/'runtimes/build-cache/maya';store.mkdir(parents=True,exist_ok=True)
+    env.update(CCACHE_DIR=str(store),CCACHE_BASEDIR=str(directory),CCACHE_NOHASHDIR='1',CCACHE_MAXSIZE='20G')
+    return ['-DCMAKE_C_COMPILER_LAUNCHER='+ccache,'-DCMAKE_CXX_COMPILER_LAUNCHER='+ccache,'-DCMAKE_CUDA_COMPILER_LAUNCHER='+ccache]
+
+
+def build_registered_test_executables(build, log, env, jobs='2'):
     """Build excluded targets that CTest registered; never skip missing coverage."""
     from update_builders import run
     listing = json.loads(subprocess.check_output(
@@ -108,7 +128,7 @@ def build_registered_test_executables(build, log, env):
                 raise RuntimeError('Unexpected missing CTest target name')
             missing.add(name)
     if missing:
-        run(['cmake', '--build', build, '--parallel', '2', '--target', *sorted(missing)], log, env=env)
+        run(['cmake', '--build', build, '--parallel', jobs, '--target', *sorted(missing)], log, env=env)
     return sorted(missing)
 
 
@@ -141,10 +161,20 @@ def native(root,component,revision,directory,source,log,receipt):
     run([test,directory],log)
     options=['-DSTRATA_ENABLE_CUDA=ON','-DSTRATA_BUILD_TESTS=ON','-DSTRATA_BUILD_DSV41=ON']
     options += maya_qualification_options(root,directory,source,log,receipt)
-    env=dict(os.environ,CC='gcc-13',CXX='g++-13',MAX_JOBS='2')
+    # Owner, December 11 2026 (build time): no entry runs Maya's own Qwen4 engine (qwen4-35b-strata is on Strata),
+    # so it is left out of the build; the jobs follow the component's build_jobs (default 8); and a compile cache
+    # outside the stage folders is used when ccache is installed. Staging, install and checks are unchanged.
+    jobs=maya_build_jobs(component)
+    options += ['-DMAYA_QWEN4MOE=OFF']
+    env=dict(os.environ,CC='gcc-13',CXX='g++-13',MAX_JOBS=jobs)
+    cache=maya_compile_cache(root,directory,env)
+    options += cache
+    receipt['build']={'jobs':int(jobs),'qwen4moe':False,'compile_cache':bool(cache)}
+    started=time.monotonic()
     run(['cmake','-S',source,'-B',build,'-G','Ninja','-DCMAKE_BUILD_TYPE=Release',*options,*cuda_options(root)],log,env=env)
-    run(['cmake','--build',build,'--parallel','2'],log,env=env)
-    receipt['additional_test_targets'] = build_registered_test_executables(build,log,env)
+    run(['cmake','--build',build,'--parallel',jobs],log,env=env)
+    receipt['additional_test_targets'] = build_registered_test_executables(build,log,env,jobs)
+    receipt['build']['seconds']=round(time.monotonic()-started)
     receipt['ctest']=str(build)
     for profile,binary in [('glm-maya','maya'),('deepseek-maya','maya-ds4')]:
         candidate=build/binary
