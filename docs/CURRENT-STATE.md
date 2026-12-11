@@ -58,6 +58,7 @@ Tool-calling ranking (shared item list with AMD since November 26; main ranking 
 
 ## Recent changes (newest first)
 
+- **Dec 11 (evening):** `scripts/engine_update.py` fixed (owner: "Yes"): a hands-on swap is no longer rolled back by the recovery that its own after-check starts, and `commit` fails when production does not hold what the swap installed. 12 new tests; no runtime change. [Ledger](DAILY-ENGINE-UPDATES.md)
 - **Dec 11:** HyperQwen environment rebuilt at `f7230da` (two JSON encoder packages added upstream; vLLM 0.34.0 and patches unchanged); `qwen27b-hyperqwen` passes twice at 63.5 tok/s. [Evidence](evidence/ENGINE-UPDATES-20261211-DAILY.md)
 - **Dec 11:** NVIDIA driver 620.73.04 (a system update at 03:01, owner's reboot at 07:09; unlock VERIFIED): every route but the pinned Qwen4 passes the short DSH check on it. Maya 1.2.11 (`fd5ebf6`) installed by hand; all three Maya entries pass. The first swap with `scripts/engine_update.py` was undone by the updater's recovery; reinstalled with pre-images. [Evidence](evidence/ENGINE-UPDATES-20261211-DAILY.md)
 - **Dec 10:** daily engine run (validation test only): only HyperQwen had a new commit (`bb2bfed`, Qwen4 files only; Qwen3.8 patch stack and requirements identical), so its pin moved without a rebuild and `qwen27b-hyperqwen` passes the short DSH check (63.5 tok/s). Maya, Strata and sglang unchanged. [Ledger](DAILY-ENGINE-UPDATES.md)

@@ -22,7 +22,10 @@ sys.path.insert(0, str(ROOT / 'network'))
 
 from update_builders import build, latest_release, upstream
 from update_policy import compare_short
-from update_transaction import Transaction, sha, validate_target_layout, write_json
+from update_transaction import Transaction, boot_id, sha, validate_target_layout, write_json
+
+# How long a hands-on swap may stay provisional before recovery treats it as abandoned (it also ends at a reboot).
+HANDS_ON_LEASE_HOURS = 6
 
 
 def _start_ticks(pid):
@@ -194,12 +197,20 @@ def cmd_stage(args, root=ROOT):
     return 0
 
 
-def apply_swap(root, receipt_path, tx_dir, *, check_live=True):
-    """Apply a build receipt through Transaction under coordinator lock + GPU-LOCK."""
+def apply_swap(root, receipt_path, tx_dir, *, check_live=True, lease_hours=HANDS_ON_LEASE_HOURS):
+    """Apply a build receipt through Transaction under coordinator lock + GPU-LOCK.
+
+    The swap stays provisional until `commit` or `rollback`. This process ends before the after-checks start, so
+    the pending record carries a hands-on mark (boot and lease): the updater's recovery leaves such a swap alone
+    while its run is alive and restores production once it is orphaned (a reboot, or the lease ran out)."""
     root = Path(root).resolve()
     tx_dir = Path(tx_dir).resolve()
     tx_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     receipt = json.loads(Path(receipt_path).read_text())
+    state_path = root / 'data/daily-update/state.json'
+    if state_path.is_file() and json.loads(state_path.read_text()).get('pending'):
+        raise RuntimeError('Another provisional update is pending (' + str(json.loads(state_path.read_text())['pending'].get('journal'))
+                           + '); commit or roll it back first')
     validate_target_layout(
         [a['target'] for a in receipt.get('files', [])],
         [a['target'] for a in receipt.get('directories', [])],
@@ -223,7 +234,10 @@ def apply_swap(root, receipt_path, tx_dir, *, check_live=True):
         tx.begin(receipt['component'], receipt['revision'], owner)
         state_path = root / 'data/daily-update/state.json'
         state = json.loads(state_path.read_text()) if state_path.is_file() else {'rejected': {}}
-        state['pending'] = {'journal': str(journal), 'owner': owner, 'component': receipt['component'], 'revision': receipt['revision']}
+        if state.get('pending'):
+            raise RuntimeError('Another provisional update is pending (' + str(state['pending'].get('journal')) + '); commit or roll it back first')
+        state['pending'] = {'journal': str(journal), 'owner': owner, 'component': receipt['component'], 'revision': receipt['revision'],
+                            'hands_on': {'boot_id': boot_id(), 'lease_until': time.time() + float(lease_hours) * 3600}}
         write_json(state_path, state)
         try:
             for action in receipt.get('files', []):
@@ -249,6 +263,8 @@ def commit_swap(root, tx_dir):
     try:
         journal = tx_dir / 'transaction.json'
         tx = Transaction(journal)
+        # Raises when the journal was rolled back (for example by recovery) or production no longer holds the
+        # installed candidate: a commit never reports success for a swap that is not in place.
         tx.commit()
         state_path = root / 'data/daily-update/state.json'
         if state_path.is_file():
@@ -313,6 +329,8 @@ def main(argv=None):
     p_swap = sub.add_parser('swap', help='Swap a staged receipt provisionally under GPU-LOCK + Transaction')
     p_swap.add_argument('--receipt', required=True)
     p_swap.add_argument('--tx-dir', required=True)
+    p_swap.add_argument('--lease-hours', type=float, default=HANDS_ON_LEASE_HOURS,
+                        help='Hours the swap may stay provisional before recovery treats it as abandoned')
 
     p_commit = sub.add_parser('commit', help='Commit a provisional Transaction after post-swap checks pass')
     p_commit.add_argument('--tx-dir', required=True)
@@ -330,7 +348,7 @@ def main(argv=None):
     if args.command == 'stage':
         return cmd_stage(args)
     if args.command == 'swap':
-        print(json.dumps(apply_swap(ROOT, args.receipt, args.tx_dir), indent=2))
+        print(json.dumps(apply_swap(ROOT, args.receipt, args.tx_dir, lease_hours=args.lease_hours), indent=2))
         return 0
     if args.command == 'commit':
         print(json.dumps(commit_swap(ROOT, args.tx_dir), indent=2))

@@ -14,7 +14,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'network'))
-from update_transaction import Transaction, sha, write_json, validate_target_layout
+from update_transaction import Transaction, sha, write_json, validate_target_layout, hands_on_live
 from update_policy import compare_short
 from update_builders import build, upstream, kernel_tests, latest_release
 from update_short_qualification import ShortQualification, stop_owned_with_retry
@@ -104,6 +104,10 @@ class Updater:
 
     def recover(self):
         pending = self.state.get('pending')
+        # A hands-on swap (engine_update.py swap) has no live owner process between its steps. While its run is
+        # alive (same boot, lease not over) it is not an interrupted update: leave it for its commit or rollback.
+        held = pending if hands_on_live(pending) else None
+        if held: pending = None
         owner = pending['owner'] if pending else self.state.get('reservation_owner')
         if not owner: return
         if owner_valid(owner, self.root) and owner['pid'] != os.getpid():
@@ -135,7 +139,8 @@ class Updater:
                 smoke.run()
                 self.stop_worker(self.owner)
             owner = self.owner
-        self.state.pop('pending',None); self.state.pop('reservation_owner',None)
+        if not held: self.state.pop('pending',None)
+        self.state.pop('reservation_owner',None)
         write_json(self.state_path,self.state)
         release_owner(self.reservation,owner)
 
@@ -388,6 +393,8 @@ class Updater:
         if check_only and (self.state.get('pending') or self.state.get('reservation_owner')):
             raise RuntimeError('Recovery required before read-only discovery')
         if not check_only: self.recover()
+        if not check_only and self.state.get('pending'):
+            raise RuntimeError('A hands-on provisional update is in progress; commit or roll it back before a scheduled run')
         if not check_only and not self.resume_publication():
             print(json.dumps({'results':[],'gpu_work_performed':False,'deferred':self.deferrals}));return
         from profile_catalog import load_catalog

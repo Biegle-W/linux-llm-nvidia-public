@@ -347,7 +347,7 @@ FILES = (
     'docs/evidence/validation-results/20261105-flash-iq1m-strata.json',
     'docs/evidence/ALL-MODEL-RAM-CEILINGS-20261105.md', 'docs/evidence/validation-results/20261105-all-model-ram-ceilings.json',
     'docs/evidence/STRATA-0211-QUALIFICATION-20261105.md', 'docs/evidence/validation-results/20261105-strata0211-qualification.json',
-    'scripts/engine_update.py', 'tests/test_engine_update_cli.py',
+    'scripts/engine_update.py', 'tests/test_engine_update_cli.py', 'tests/test_hands_on_swap.py',
     'docs/MODEL-LIFECYCLE-RUNBOOK.md', 'docs/REBOOT-AND-GPU-UNLOCK-RUNBOOK.md',
     'docs/INCIDENT-RECOVERY-RUNBOOK.md', 'docs/DISK-CLEANUP-RUNBOOK.md',
     'docs/evidence/QWEN4-STRATA-0229-20261210.md',

@@ -12,6 +12,25 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def boot_id():
+    return Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+
+
+def hands_on_live(pending, now=None, boot=None):
+    """True while a hands-on swap (engine_update.py swap) is still being worked on.
+
+    Its swap process exits before the after-checks run, so its owner is never a live process. The run counts as
+    alive on the boot that made the swap and until its lease ends; after a reboot or an expired lease it is an
+    orphan and recovery restores production as for any interrupted update."""
+    mark = (pending or {}).get('hands_on')
+    if not isinstance(mark, dict):
+        return False
+    try:
+        return mark['boot_id'] == (boot_id() if boot is None else boot) and (time.time() if now is None else now) < float(mark['lease_until'])
+    except (KeyError, TypeError, ValueError, OSError):
+        return False
+
+
 def validate_target_layout(files,directories):
     """Mixed file/directory targets must be disjoint, including path aliases."""
     resolved_directories=[Path(path).resolve() for path in directories]
@@ -84,12 +103,42 @@ class Transaction:
             raise RuntimeError('Environment directory must not be a symlink')
         backup = target.with_name(target.name + '.before-' + self.path.parent.name)
         if backup.exists(): raise RuntimeError('Environment preimage already exists')
-        action = {'kind': 'directory', 'target': str(target), 'backup': str(backup), 'candidate': str(candidate)}
+        identity = candidate.stat()
+        action = {'kind': 'directory', 'target': str(target), 'backup': str(backup), 'candidate': str(candidate),
+                  'candidate_identity': [identity.st_dev, identity.st_ino]}
         self.data['actions'].append(action); write_json(self.path, self.data)
         os.rename(target, backup); fsync_dir(target.parent)
         os.rename(candidate, target); fsync_dir(target.parent)
 
+    def installed_mismatches(self):
+        """What production holds that is not what this transaction installed (empty when the swap is in place)."""
+        latest = {}
+        for action in self.data['actions']:
+            latest[action['target']] = action   # a target written twice is judged by its last write
+        problems = []
+        for target, action in latest.items():
+            path = Path(target)
+            if action['kind'] == 'file':
+                if not path.is_file() or sha(path) != action['new_sha']:
+                    problems.append('file is not the installed candidate: ' + target)
+            else:
+                identity = action.get('candidate_identity')
+                if not path.is_dir() or not Path(action['backup']).exists():
+                    problems.append('directory swap is not in place: ' + target)
+                elif identity is not None:
+                    found = path.stat()
+                    if [found.st_dev, found.st_ino] != identity:
+                        problems.append('directory is not the installed candidate: ' + target)
+        return problems
+
     def commit(self):
+        """Promote a provisional swap. Refuses a journal that was rolled back, and one whose files are no longer installed."""
+        if self.data['phase'] == 'committed': return
+        if self.data['phase'] != 'prepared':
+            raise RuntimeError('Nothing to commit: this transaction is ' + self.data['phase'] + ' (production was restored or never changed)')
+        problems = self.installed_mismatches()
+        if problems:
+            raise RuntimeError('Refusing to commit, production does not match the swap: ' + '; '.join(problems))
         self.data['phase'] = 'committed'; write_json(self.path, self.data)
 
     def rollback(self):

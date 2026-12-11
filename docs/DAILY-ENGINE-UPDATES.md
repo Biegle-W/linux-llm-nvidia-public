@@ -1,5 +1,14 @@
 # NVIDIA daily engine updates
 
+## 2026-12-11 (evening): `engine_update.py` swap no longer undone by recovery; commit verifies the install
+
+Owner: "Yes" to fixing the tool that undid its own swap that morning (see the entry below). Script-only: nothing swapped, no GPU use.
+
+- **Cause.** `engine_update.py swap` recorded a pending transaction owned by its own process, which exits before the after-checks. `daily_engine_update.py --smoke-current` (the after-check) begins with the updater's recovery, which saw a pending swap with a dead owner and rolled it back; `commit` then marked the rolled-back journal as committed.
+- **Fix.** The pending record of a hands-on swap now carries a mark (the boot it was made on and a lease, 6 hours by default, `swap --lease-hours`). Recovery leaves such a swap alone while its run is alive and still clears a stale reservation; after a reboot or an expired lease it is an orphan and production is restored and checked as before. A pending record without the mark (the scheduled updater's) is recovered as before. `Transaction.commit` refuses a journal that is not `prepared` ("Nothing to commit: this transaction is rolled-back") and one whose installed files or folders are not the candidates it installed (sha256 per file, the candidate folder's identity per directory). `swap` refuses to start while another provisional update is pending, and a scheduled run refuses to start over a live hands-on swap.
+- **Tests.** `tests/test_hands_on_swap.py`, 12 tests in a temporary install root: the December 11 sequence (swap, recovery, commit) keeps the swap; a swap orphaned by a reboot or an expired lease is rolled back and its profiles checked; commit fails on an undone swap, on a file hash mismatch and on a wrong folder. Full suite: 691 pass, 2 skipped.
+- **End to end**, three separate processes in a scratch root under `/tmp` (swap, `daily_engine_update.py --recover-only`, commit): with the fix the engine file and tree stay on the new version through recovery and the journal ends `committed`; with the scripts of the previous commit the same sequence restores the old version and still reports `committed`. Note for anyone repeating it: the old scripts' recovery goes on to check the restored profiles and starts the shared `llm-router-worker.service` unit from the scratch copy; it failed at once on the missing `models/` folder, before any GPU use, and left nothing behind (router idle, both cards at 1 MiB, no lock). Do not run the old recovery outside mocks.
+
 ## 2026-12-11: daily run — driver 620.73.04, Maya 1.2.11, HyperQwen f7230da
 
 Owner's standing daily task, validation test only (short DSH check). Review, before and after: [ENGINE-UPDATES-20261211-DAILY.md](evidence/ENGINE-UPDATES-20261211-DAILY.md).
