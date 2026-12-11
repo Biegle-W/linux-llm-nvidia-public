@@ -12,11 +12,11 @@
     "evidence": "docs/evidence/ENGINE-REFRESH-AND-WEIGHT-SHARING-20261105.md"
   },
   "maya": {
-    "source_commit": "5353726f4643b87acd9d38975fd102b79e949d05",
-    "qualified_on": "2026-12-09T15:42:00",
+    "source_commit": "fd5ebf62706ec736ab630bd05d00f1c1fac185e4",
+    "qualified_on": "2026-12-11T07:56:00",
     "method": "hands-on short DSH check (validation test only, owner December 4)",
-    "note": "Maya v1.2.9 (Qwen4 engine work only; nothing changes for GLM, DeepSeek or Hy4); glm-maya, deepseek-maya and hy4-flash-maya pass at the same speed (generation 14.2, 8.1 and 16.6 tok/s). Both local patches applied with line offsets only.",
-    "evidence": "docs/evidence/ENGINE-UPDATES-20261209-DAILY.md"
+    "note": "Maya v1.2.11 on NVIDIA driver 620.73.04; glm-maya, deepseek-maya and hy4-flash-maya pass (generation 14.0, 8.4 and 16.1 then 21.3 tok/s). Both local patches applied with line offsets only.",
+    "evidence": "docs/evidence/ENGINE-UPDATES-20261211-DAILY.md"
   },
   "strata": {
     "source_commit": "3f72fa282604d2405e00a73c928c5076bc0c0df0",

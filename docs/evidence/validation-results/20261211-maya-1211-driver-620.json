@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-11",
+  "driver": "620.73.04 (615.71.09 until the reboot at 07:09)",
+  "engine": "maya",
+  "from": "5353726f4643b87acd9d38975fd102b79e949d05 (v1.2.9)",
+  "to": "fd5ebf62706ec736ab630bd05d00f1c1fac185e4 (v1.2.11)",
+  "test": "short DSH check with owned unload, single runs",
+  "maya_1.2.9_on_620_first": {
+    "glm-maya": {
+      "profile": "glm-maya",
+      "short_DSH": "pass",
+      "prefill_tps": 536.1,
+      "ttft_s": 10.333021341999995,
+      "decode_tps": 14.0
+    },
+    "deepseek-maya": {
+      "profile": "deepseek-maya",
+      "short_DSH": "pass",
+      "prefill_tps": 185.1,
+      "ttft_s": 32.052060030999996,
+      "decode_tps": 8.1
+    },
+    "hy4-flash-maya": {
+      "profile": "hy4-flash-maya",
+      "short_DSH": "pass",
+      "prefill_tps": 143.4,
+      "ttft_s": 39.048742783999955,
+      "decode_tps": 21.6
+    }
+  },
+  "maya_1.2.9_on_620_second": {
+    "glm-maya": {
+      "profile": "glm-maya",
+      "short_DSH": "pass",
+      "prefill_tps": 522.5,
+      "ttft_s": 10.603951683000105,
+      "decode_tps": 13.8
+    },
+    "deepseek-maya": {
+      "profile": "deepseek-maya",
+      "short_DSH": "pass",
+      "prefill_tps": 190.5,
+      "ttft_s": 31.19621928699985,
+      "decode_tps": 8.3
+    },
+    "hy4-flash-maya": {
+      "profile": "hy4-flash-maya",
+      "short_DSH": "pass",
+      "prefill_tps": 142.4,
+      "ttft_s": 39.31493687700004,
+      "decode_tps": 21.6
+    }
+  },
+  "maya_1.2.11_on_620": {
+    "glm-maya": {
+      "profile": "glm-maya",
+      "short_DSH": "pass",
+      "prefill_tps": 537.3,
+      "ttft_s": 10.317577314000118,
+      "decode_tps": 14.0
+    },
+    "deepseek-maya": {
+      "profile": "deepseek-maya",
+      "short_DSH": "pass",
+      "prefill_tps": 187.5,
+      "ttft_s": 31.75082518699992,
+      "decode_tps": 8.4
+    },
+    "hy4-flash-maya": {
+      "profile": "hy4-flash-maya",
+      "short_DSH": "pass",
+      "prefill_tps": 140.3,
+      "ttft_s": 39.97889517299973,
+      "decode_tps": 16.1
+    }
+  },
+  "unchanged_routes_on_620": {
+    "flash-next-strata": {
+      "profile": "flash-next-strata",
+      "short_DSH": "pass",
+      "prefill_tps": 1238.0,
+      "ttft_s": 4.661875706000046,
+      "decode_tps": 67.6
+    },
+    "inkling-strata": {
+      "profile": "inkling-strata",
+      "short_DSH": "pass",
+      "prefill_tps": 2118.7,
+      "ttft_s": 3.3530359789999693,
+      "decode_tps": 65.6
+    },
+    "hy4-flash-strata": {
+      "profile": "hy4-flash-strata",
+      "short_DSH": "pass",
+      "prefill_tps": 211.5,
+      "ttft_s": 26.711092305999955,
+      "decode_tps": 24.0
+    },
+    "deepseek-unsloth-strata": {
+      "profile": "deepseek-unsloth-strata",
+      "short_DSH": "pass",
+      "prefill_tps": 27.6,
+      "ttft_s": 6.017617132999931,
+      "decode_tps": 12.1
+    },
+    "qwen27b-sglang": {
+      "profile": "qwen27b-sglang",
+      "short_DSH": "pass",
+      "prefill_tps": 2206.8963838346153,
+      "ttft_s": 2.793559094000102,
+      "decode_tps": 60.08446134459734
+    }
+  },
+  "hyperqwen_on_620": {
+    "profile": "qwen27b-hyperqwen",
+    "short_DSH": "pass",
+    "prefill_tps": 2081.9768857874747,
+    "ttft_s": 2.809413194656372,
+    "decode_tps": 63.425215654783926
+  },
+  "maya_1.2.11_on_620_hy4_second_run": {
+    "profile": "hy4-flash-maya",
+    "short_DSH": "pass",
+    "prefill_tps": 173.7,
+    "ttft_s": 31.956096852999963,
+    "decode_tps": 21.3
+  }
+}
