@@ -108,7 +108,12 @@ def transform(text, family):
     lines[method.lineno - 1:method.end_lineno] = [body]
     source = ''.join(lines)
     if family == 'maya':
-        anchor = '    svc.idle_unload_s = max(0.0, a.idle_unload if a.idle_unload is not None else float(cfg.get("idle_unload_s") or 0))'
+        # Maya 1.2.10 reads the setting through idle_unload_setting(); older servers compute it in place.
+        anchors = ('    svc.idle_unload_s = idle_unload_setting(cfg, cli=a.idle_unload)',
+                   '    svc.idle_unload_s = max(0.0, a.idle_unload if a.idle_unload is not None else float(cfg.get("idle_unload_s") or 0))')
+        matched = [value for value in anchors if source.count(value)]
+        assert len(matched) == 1
+        anchor = matched[0]
     else:
         anchor = '    svc.idle_unload_s = a.idle_unload if a.idle_unload is not None else float(cfg.get("idle_unload_s") or 0)'
     assert source.count(anchor) == 1
