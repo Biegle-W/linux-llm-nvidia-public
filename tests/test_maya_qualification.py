@@ -9,6 +9,24 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from update_native_builders import build_registered_test_executables
 
 class MayaQualificationBuildTests(unittest.TestCase):
+    def test_cuda_mmq_reference_preserves_hip_and_older_devices(self):
+        from update_native_builders import configure_maya_mmq_reference
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            src = root / 'tests/glm_dsa/glmd_mmq_ids_test.cu'
+            src.parent.mkdir(parents=True)
+            hip = '#if defined(MAYA_USE_HIP)\n    // HIP; CUDA builds keep the V100 (dp4a) model\n    select_hip();\n'
+            src.write_text(hip + '#endif\n    for (int t = 0; t < 64; ++t) {\n')
+            self.assertTrue(configure_maya_mmq_reference(root))
+            result = src.read_text()
+            self.assertIn('select_hip();\n#else', result)
+            self.assertIn('props.major * 10 + props.minor >= 75', result)
+            self.assertFalse(configure_maya_mmq_reference(root))
+            self.assertEqual(result, src.read_text())
+            src.write_text(hip + '#endif\n')
+            with self.assertRaisesRegex(RuntimeError, 'Review changed'):
+                configure_maya_mmq_reference(root)
+
     def test_missing_registered_tests_are_built_without_skipping_present_tests(self):
         listing={'tests':[{'name':'cpu_missing'},{'name':'gpu_present','command':['/build/gpu_present']},{'name':'cpu_missing'}]}
         with patch('update_native_builders.subprocess.check_output',return_value=json.dumps(listing)), patch('update_builders.run') as run:

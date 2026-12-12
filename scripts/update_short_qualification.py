@@ -27,6 +27,15 @@ def check_memory_events(text):
     return values
 
 
+def paging_sample(cgroup):
+    """Optional worker counters for diagnosing slow file-backed model reads."""
+    try:
+        stats = dict(line.split() for line in (cgroup / 'memory.stat').read_text().splitlines())
+        return {key: int(stats[key]) for key in ('file', 'pgmajfault', 'workingset_refault_file')}
+    except (OSError, KeyError, ValueError):
+        return {}
+
+
 def fingerprint(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
@@ -98,7 +107,7 @@ class ShortQualification:
                 reason=watch.step()
                 if reason:raise RuntimeError('Retained worker resource guard: '+reason)
                 events=check_memory_events((cg/'memory.events').read_text())
-                samples.append({'time':time.time(),'memory_events':events})
+                samples.append({'time':time.time(),'memory_events':events, **paging_sample(cg)})
             sample()
             def observe():
                 while not stop.wait(2):

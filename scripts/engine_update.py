@@ -144,11 +144,22 @@ def cmd_smoke(args, root=ROOT):
     out_dir.mkdir(parents=True, exist_ok=True)
     summary = {'label': args.label, 'started': time.time(), 'results': {}, 'passed': False}
     updater = str(Path(root) / 'scripts/daily_engine_update.py')
+    baselines = {}
+    if args.label == 'after':
+        before = json.loads((out_dir / 'before-summary.json').read_text())
+        for profile in args.profiles:
+            row = before['results'].get(profile, {})
+            if not row.get('passed') or not row.get('metrics', {}).get('run_id'):
+                raise ValueError('Missing completed baseline for ' + profile)
+            baselines[profile] = row['metrics']['run_id']
     for idx, profile in enumerate(args.profiles, 1):
         out_json = out_dir / f'{args.label}-{idx}-{profile}.json'
         err_log = out_dir / f'{args.label}-{idx}-{profile}.err'
+        command = [sys.executable, updater, '--smoke-current', profile]
+        if profile in baselines:
+            command.extend(['--baseline-run', baselines[profile]])
         proc = subprocess.run(
-            [sys.executable, updater, '--smoke-current', profile],
+            command,
             cwd=str(root), capture_output=True, text=True,
         )
         out_json.write_text(proc.stdout)
@@ -158,6 +169,7 @@ def cmd_smoke(args, root=ROOT):
         if ok:
             try:
                 record['metrics'] = json.loads(proc.stdout.strip().splitlines()[-1])
+                write_json(out_json, record['metrics'])
             except (ValueError, IndexError):
                 ok = False
                 record['error'] = 'Malformed JSON output from --smoke-current'

@@ -6,6 +6,7 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import signal
 import sys
@@ -17,7 +18,7 @@ sys.path.insert(0, str(ROOT / 'network'))
 from update_transaction import Transaction, sha, write_json, validate_target_layout, hands_on_live
 from update_policy import compare_short
 from update_builders import build, upstream, kernel_tests, latest_release
-from update_short_qualification import ShortQualification, stop_owned_with_retry
+from update_short_qualification import ShortQualification, stop_owned_with_retry, fingerprint
 
 
 # Consecutive held runs (publication or engine work) before a hold fails the unit for attention.
@@ -297,7 +298,24 @@ class Updater:
             self.state.pop('pending',None); write_json(self.state_path,self.state)
             raise
 
-    def smoke_current(self,name):
+    def reuse_smoke_fixture(self, name, baseline):
+        if not re.fullmatch(r'current-smoke-[0-9]+', baseline):
+            raise ValueError('Invalid baseline run ID')
+        run = self.base / baseline
+        result = json.loads((run / 'result.json').read_text())
+        if result['profile'] != name or result['checks'].get('unload') is not True:
+            raise ValueError('Expected a completed baseline for this profile')
+        record = json.loads((run / 'current/fixtures' / (name + '.json')).read_text())
+        directory = Path(record['directory'])
+        proof = directory / 'proof.txt'
+        if (directory.parent != Path('/tmp') or not directory.name.startswith('nvidia-daily-tool-')
+                or directory.is_symlink() or directory.stat().st_uid != os.getuid()
+                or proof.is_symlink() or not proof.is_file() or proof.stat().st_uid != os.getuid()
+                or fingerprint(proof.read_text()) != result['fixture_sha256']):
+            raise ValueError('Missing or changed baseline proof')
+        write_json(self.run_dir / 'current/fixtures' / (name + '.json'), record)
+
+    def smoke_current(self,name,baseline=None):
         """One current-engine end-to-end qualification; no build or promotion."""
         self.recover()
         from profile_catalog import get_profile, require_enabled
@@ -306,11 +324,13 @@ class Updater:
         if name not in maintained:raise RuntimeError('Unknown maintained profile')
         profile = require_enabled(get_profile(name))
         self.run_dir=self.base/('current-smoke-'+str(time.time_ns()));self.run_dir.mkdir(mode=0o700)
+        if baseline is not None:
+            self.reuse_smoke_fixture(name, baseline)
         if not self.idle_reserve(manual=True,current_only=True):raise RuntimeError('Current-engine diagnostic requires idle and unloaded serving; no work interrupted')
         try:
             result=ShortQualification(self.root,profile,self.run_dir/'current'/'short'/name,self.manager,self.owner).run()
             write_json(self.run_dir/'result.json',result)
-            print(json.dumps({'profile':name,'short_DSH':'pass','prefill_tps':result['prefill_tps'],'ttft_s':result['ttft_s'],'decode_tps':result['decode_tps']}))
+            print(json.dumps({**result, 'run_id':self.run_dir.name, 'short_DSH':'pass'}))
         finally:
             self.stop_worker(self.owner);release_owner(self.reservation,self.owner)
             self.state.pop('reservation_owner',None);write_json(self.state_path,self.state);self.reconcile_router()
@@ -488,6 +508,7 @@ def main():
     parser.add_argument('--recover-only',action='store_true')
     parser.add_argument('--check-only',action='store_true',help='Read upstream revisions; no build, GPU use, publication or promotion')
     parser.add_argument('--smoke-current',metavar='PROFILE',help='Verify one current engine through the owned short DSH path; no update/publication')
+    parser.add_argument('--baseline-run', help='Reuse this completed smoke run’s proof file')
     parser.add_argument('--components',nargs='+',metavar='ID',help='Qualify only these maintained components; full catalog coverage remains validated')
     parser.add_argument('--local-only',action='store_true',help='Save results locally without commits, exports or pushes; all qualification and ownership gates remain')
     parser.add_argument('--manual',action='store_true',help='Permit admission outside the nightly window; still requires idle and ownership checks')
@@ -503,11 +524,12 @@ def main():
     if not (args.recover_only or args.check_only or sys.stdout.isatty() or settings.get('scheduled_visibility')=='guarded-headless'):
         raise RuntimeError('GPU qualification requires a visible terminal or the explicit scheduled-headless policy')
     if args.local_only and not args.manual:parser.error('--local-only requires --manual')
+    if args.baseline_run and not args.smoke_current:parser.error('--baseline-run requires --smoke-current')
     updater = Updater()
     updater.local_only = args.local_only
     install_interrupt_handlers()
     if args.recover_only: updater.recover()
-    elif args.smoke_current:updater.smoke_current(args.smoke_current)
+    elif args.smoke_current:updater.smoke_current(args.smoke_current,args.baseline_run)
     else: updater.run(args.manual,args.check_only,args.components)
 
 

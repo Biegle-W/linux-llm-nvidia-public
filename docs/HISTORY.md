@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Paired DSH checks and CUDA test selection — December 12, 2026
+
+The hands-on updater reuses each profile’s proof file and saves full comparison inputs. Short validation also records optional worker paging counters. The Maya builder and installed MMQ test select the CUDA reference by compute capability. Both cards passed at the original tolerance. Serving settings and promotion thresholds are unchanged.
+
 ## Maya 1.2.14 and GLM kernel investigation — December 12, 2026
 
 Maya 1.2.14 (`7feea0ab`) passed the short DSH and unload checks on GLM, DeepSeek and Hy4. The GLM MMQ test used the V100 reference on Ampere. Selecting the MMA reference in a diagnostic copy resolved the mismatch on both cards without changing the kernel or tolerance. [Maya 1.2.14 and the GLM kernel investigation](evidence/MAYA-1214-20261212.md)

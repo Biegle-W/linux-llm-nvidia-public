@@ -132,9 +132,32 @@ def build_registered_test_executables(build, log, env, jobs='2'):
     return sorted(missing)
 
 
+def configure_maya_mmq_reference(source):
+    """Match ggml's TURING_MMA_AVAILABLE in the CUDA test, leaving HIP untouched."""
+    path = source / 'tests/glm_dsa/glmd_mmq_ids_test.cu'
+    text = path.read_text()
+    marker = "CUDA builds keep the V100 (dp4a) model"
+    if marker not in text:
+        return False  # upstream has changed the test, do not override its selection
+    anchor = '#endif\n    for (int t = 0; t < 64; ++t) {'
+    if text.count(anchor) != 1:
+        raise RuntimeError('Review changed Maya MMQ reference selection')
+    cuda = """#else
+    int device = 0;
+    cudaDeviceProp props{};
+    if (cudaGetDevice(&device) != cudaSuccess ||
+        cudaGetDeviceProperties(&props, device) != cudaSuccess) return 1;
+    g_mma = props.major * 10 + props.minor >= 75;
+    std::printf("CUDA sm_%d%d MMQ reference: %s\\n", props.major, props.minor, g_mma ? "MMA" : "dp4a");
+"""
+    path.write_text(text.replace('; ' + marker, '').replace(anchor, cuda + anchor))
+    return True
+
+
 def maya_qualification_options(root, directory, source, log, receipt):
     from update_builders import run
     run(['patch', '--batch', '--fuzz=0', '-p1', '-i', root/'patches'/MAYA_QUALIFICATION_PATCH], log, source)
+    receipt['mmq_cuda_reference'] = configure_maya_mmq_reference(source)
     python = root/'runtimes/project-maya/.venv/bin/python'
     run([python, '-c', 'import numpy'], log, timeout=60)
     fixture = directory/'ple-fixture'

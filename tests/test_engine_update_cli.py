@@ -40,6 +40,56 @@ def sample_short():
 
 
 class AuditRemediationTests(unittest.TestCase):
+    def test_after_pairs_by_profile_and_writes_full_metrics(self):
+        with tempfile.TemporaryDirectory() as td:
+            args = argparse.Namespace(label='before', out=td, profiles=['a','b'])
+            def smoke(cmd, **kwargs):
+                p = cmd[cmd.index('--smoke-current')+1]
+                row = dict(run_id='current-smoke-'+str(ord(p)), profile=p, checks={'unload':True})
+                return Mock(returncode=0, stdout='progress\n'+json.dumps(row), stderr='')
+            with patch.object(engine_update.subprocess, 'run', side_effect=smoke) as run:
+                self.assertEqual(engine_update.cmd_smoke(args), 0)
+                args.label, args.profiles = 'after', ['b']
+                self.assertEqual(engine_update.cmd_smoke(args), 0)
+                self.assertEqual(run.call_args.args[0][-2:], ['--baseline-run','current-smoke-98'])
+                self.assertTrue(json.loads((Path(td)/'after-1-b.json').read_text())['checks']['unload'])
+                args.profiles = ['missing']
+                with self.assertRaises(ValueError):
+                    engine_update.cmd_smoke(args)
+                self.assertEqual(run.call_count, 3)
+
+    def test_proof_identity_and_tampering(self):
+        from daily_engine_update import Updater
+        from update_short_qualification import ShortQualification, fingerprint
+        with tempfile.TemporaryDirectory() as td, tempfile.TemporaryDirectory(
+                dir='/tmp', prefix='nvidia-daily-tool-') as path:
+            u = Updater.__new__(Updater)
+            u.base = Path(td)
+            u.run_dir = u.base/'current-smoke-2'
+            run = u.base/'current-smoke-1'
+            records = run/'current/fixtures'
+            records.mkdir(parents=True)
+            proof = Path(path)/'proof.txt'
+            proof.write_text('original')
+            (records/'model.json').write_text(json.dumps({'directory':path}))
+            (run/'result.json').write_text(json.dumps(dict(profile='model', checks={'unload':True},
+                                                           fixture_sha256=fingerprint('original'))))
+            u.reuse_smoke_fixture('model', run.name)
+            q = ShortQualification(td, {'id':'model'}, u.run_dir/'current/short/model', None, None)
+            self.assertEqual(q.fixture, Path(path))
+            proof.write_text('changed')
+            for profile, name in [('model',run.name), ('other',run.name), ('model','../current-smoke-1')]:
+                with self.assertRaises(ValueError):
+                    u.reuse_smoke_fixture(profile,name)
+
+    def test_paging_sample_is_optional(self):
+        from update_short_qualification import paging_sample
+        with tempfile.TemporaryDirectory() as td:
+            cg = Path(td)
+            self.assertEqual(paging_sample(cg), {})
+            (cg/'memory.stat').write_text('file 123\npgmajfault 45\nworkingset_refault_file 8\n')
+            self.assertEqual(paging_sample(cg), dict(file=123,pgmajfault=45,workingset_refault_file=8))
+
     def test_router_client_accepts_both_shared_api_name_and_route_id(self):
         catalog = {'data': [{'id': 'qwen3.8-flash-next-strata', 'route': 'flash-next-strata', 'engine': 'Strata'}]}
         calls = []

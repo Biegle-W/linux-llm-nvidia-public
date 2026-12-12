@@ -58,6 +58,7 @@ Tool-calling ranking (shared item list with AMD since November 26; main ranking 
 
 ## Recent changes (newest first)
 
+- **Dec 12:** Paired DSH checks reuse the baseline proof per profile. The installed Maya MMQ test and builder select the reference by CUDA capability. Both GPUs passed the original tolerance. [Runbook](ENGINE-UPDATE-RUNBOOK.md)
 - **Dec 12:** Maya 1.2.14 (`7feea0ab`) passed the short DSH and unload checks on GLM, DeepSeek and Hy4. The GLM MMQ test used the V100 reference on Ampere. Selecting the MMA reference in a diagnostic copy resolved the mismatch on both cards without changing the kernel or tolerance. [Maya 1.2.14 and the GLM kernel investigation](evidence/MAYA-1214-20261212.md)
 - **Dec 12 (earlier):** Maya 1.2.13 (`b770796`, first install from the reduced build and through the fixed `engine_update.py`) and HyperQwen `055c7de`; all four entries pass the short DSH check. One Maya build test (`glmd_mmq_ids_test`) failed on both cards. See the investigation above. [Evidence](evidence/ENGINE-UPDATES-20261212-DAILY.md)
 - **Dec 11 (evening):** `scripts/engine_update.py` fixed (owner: "Yes"): a hands-on swap is no longer rolled back by the recovery that its own after-check starts, and `commit` fails when production does not hold what the swap installed. 12 new tests; no runtime change. [Ledger](DAILY-ENGINE-UPDATES.md)
@@ -127,7 +128,7 @@ Entries before November 15 are in [HISTORY.md](HISTORY.md).
 
 ## Open items
 
-- **Hy4 Maya 1.2.14** had one unexplained slow prefill (28.5 tok/s, 193.74 s to first token). The matched repeat passed at 139.5 tok/s and 39.77 s. Watch the next validation.
+- **Hy4 Maya 1.2.14** can have slow first prompts after switching models. Check file-cache residency and major faults alongside prompt-cache counts when reviewing performance. Keep the required repeat on severe slowdowns.
 
 - **Tela MiniMax H3** stays pinned on `v0.5.1`. The v0.5.20 source still denies per-request LoRA and quantization changes. Previously, `v0.5.18` (`cu134`) passed `tela doctor` and the 1024² image check (`4.82 s`) on Dec 9 but failed `/v1/videos` with HTTP 400 because upstream changed `lora` and `quant` to `HttpPolicy::deny`, preventing one `tela serve` process from serving both the LoRA-free image model and the 8-step turbo video model. Still has only short checks (no image editing, Ref2VA, I2V, or 600 s idle-stop test). [ENGINE-UPDATES-20261209-DIFFUSION.md](evidence/ENGINE-UPDATES-20261209-DIFFUSION.md) · [TELA-H3-ENTRY-20261207.md](evidence/TELA-H3-ENTRY-20261207.md)
 - **`hy4-flash-maya`** completed the 49-item short tool-use rerun on Nov 24-25 (48.1 against `hy4-flash-strata` 58.5) and the Dec 4 rank tier (54/75, tied with `hy4-flash-strata`), though it still runs with its soft cap equal to the 89.77 GiB hard limit and spends 5-7 minutes measuring its prompt route on cold starts until `hy4-prompt-route.txt` settles.
