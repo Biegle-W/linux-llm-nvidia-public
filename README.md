@@ -12,16 +12,16 @@ Speeds are from the latest short check through the router: one real tool call fr
 
 | API id | Model and weights | Engine | Context | Prompt reading (tok/s) | First token (s) | Generation (tok/s) |
 |---|---|---|---:|---:|---:|---:|
-| `qwen27b-hyperqwen` | Qwen3.8 27B, AutoRound INT4 | HyperQwen (vLLM 0.34.0, `f7230da`) | 86,016 | 2,194 | 2.7 | 63.5 |
+| `qwen27b-hyperqwen` | Qwen3.8 27B, AutoRound INT4 | HyperQwen (vLLM 0.34.0, `055c7de`) | 86,016 | 2,197 | 2.7 | 63.5 |
 | `qwen27b-sglang` | same weights | SGLang | 57,344 | 2,219 | 2.8 | 60.1 |
 | `flash-next-strata` | Qwen3.8 Flash Next 125B-A6B, IQ3_XXS (default Flash-Next) | Strata 0.2.29 (control 0.1.78, Qwen engine 0.1.65) + MTP | 131,072 | 1,274 | 4.5 | 69.0 |
 | `inkling-strata` | Inkling 2 Mini 26B, Strata SQ-10, both cards | Strata 0.2.29 (control 0.1.78, `strata-inkling` 0.1.73) | 131,072 | 2,138 | 3.3 | 65.5 |
 | `qwen4-35b-strata` | Qwen4-35B-A3B, Unsloth UD-IQ4_XS, both cards | Strata 0.2.29 (`strata-q4-lite` 0.1.77 + control 0.1.78) + DFlash2 | 131,072 | 3,567 | 1.7 | 148.9 |
-| `glm-maya` | GLM-5.3 Flash 320B-A18B, Maya-S24 | Maya 1.2.11 | 65,536 | 537 | 10.3 | 14.0 |
-| `deepseek-maya` | DeepSeek V4.1 Flash, Unsloth UD-IQ1_S | Maya 1.2.11 | 32,768 | 180-211 | 29-33 | 8.4 |
+| `glm-maya` | GLM-5.3 Flash 320B-A18B, Maya-S24 | Maya 1.2.13 | 65,536 | 534 | 10.4 | 13.4 |
+| `deepseek-maya` | DeepSeek V4.1 Flash, Unsloth UD-IQ1_S | Maya 1.2.13 | 32,768 | 180-211 | 29-33 | 9.1 |
 | `deepseek-unsloth-strata` | same weights | Strata 0.2.13 (frozen: later Strata dropped DeepSeek) | 32,768 | 87 (cold; 28 with prompt reuse) | 65.6 (6.0) | 11.9 |
 | `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B, SQ-96 | Strata 0.2.29 (control 0.1.78, Hy4 engine 0.1.67) | 131,072 | 213 | 26.5 | 27.9 |
-| `hy4-flash-maya` | Tencent Hy4-Flash, Maya-L, both cards | Maya 1.2.11 (Hy4 engine) | 131,072 | 140-174 | 32-40 | 16.1-21.3 |
+| `hy4-flash-maya` | Tencent Hy4-Flash, Maya-L, both cards | Maya 1.2.13 (Hy4 engine) | 131,072 | 140-174 | 32-40 | 16.8-22.0 |
 
 Weights, drives and sizes per entry are in [docs/CURRENT-STATE.md](docs/CURRENT-STATE.md); the registry itself is [config/maintained-profiles.json](config/maintained-profiles.json).
 

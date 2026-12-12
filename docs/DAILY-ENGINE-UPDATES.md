@@ -1,5 +1,14 @@
 # NVIDIA daily engine updates
 
+## 2026-12-12: daily run — Maya 1.2.13, HyperQwen 055c7de
+
+Owner's standing daily task, validation test only (short DSH check). Review, before and after: [ENGINE-UPDATES-20261212-DAILY.md](evidence/ENGINE-UPDATES-20261212-DAILY.md).
+
+- maya: **promoted**; `fd5ebf62706e` (v1.2.11) → `b77079680433` (v1.2.13), the first install from the reduced build (523 s) and the first through the fixed `engine_update.py` swap and commit. `glm-maya` 13.4 against 13.7 tok/s, `deepseek-maya` 9.1 against 8.2, `hy4-flash-maya` 16.8 then 22.0 on a second run against 21.6. Installed hashes identical after the swap, after the checks and after the commit.
+- maya build tests: 281 of 283 on each card. `glmd_mmq_sm70_test` needs V100 code (not built here); `glmd_mmq_ids_test` fails on both cards (glm-dsa prefill kernel, GGUF types 12 and 13, 6.3e-4 from the host reference): open item, no earlier log to compare with. The fixture tests need `MAYA_PYTHON` and `MAYA_GGUF_PY` (the default `python3` has no numpy or gguf-py).
+- hyperqwen: **promoted**; `f7230da568fe` → `055c7de4de54` (Qwen4-only upstream changes; environment rebuilt, patch stack unchanged). `qwen27b-hyperqwen` 63.5 against 63.3 tok/s.
+- strata 0.2.29, sglang: unchanged. tela v0.5.19: listed only. `qwen4-35b-strata`: pinned, not run.
+
 ## 2026-12-11 (evening): `engine_update.py` swap no longer undone by recovery; commit verifies the install
 
 Owner: "Yes" to fixing the tool that undid its own swap that morning (see the entry below). Script-only: nothing swapped, no GPU use.

@@ -1,10 +1,10 @@
 {
   "hyperqwen": {
-    "source_commit": "f7230da568fec31c2b0be68257b3df22b38a7cc1",
-    "qualified_on": "2026-12-11T08:25:00",
-    "method": "hands-on: environment rebuilt (scripts/engine_update.py stage), swapped by hand with a pre-image, short DSH check twice",
-    "note": "vLLM 0.34.0, 64 patches + 4 KVarN, meteorjson 3.13.0 added by upstream requirements; 63.5 and 63.5 tok/s (63.4 before). Rollback: data/hyperqwen-update-20261211/rollback.sh",
-    "evidence": "docs/evidence/ENGINE-UPDATES-20261211-DAILY.md"
+    "source_commit": "055c7de4de54e0b7d8e280418fd2f41b078d1908",
+    "qualified_on": "2026-12-12T06:05:00",
+    "method": "hands-on: environment rebuilt and swapped with scripts/engine_update.py, short DSH check",
+    "note": "vLLM 0.34.0, patch stack unchanged (Qwen4-only upstream changes); 63.5 tok/s (63.3 before). Previous environment: runtimes/env-hyperqwen.before-tx",
+    "evidence": "docs/evidence/ENGINE-UPDATES-20261212-DAILY.md"
   },
   "sglang": {
     "source_commit": "d61ded5b9e2dc46453d924a3d4db06ec2c373f54",
@@ -12,11 +12,11 @@
     "evidence": "docs/evidence/ENGINE-REFRESH-AND-WEIGHT-SHARING-20261105.md"
   },
   "maya": {
-    "source_commit": "fd5ebf62706ec736ab630bd05d00f1c1fac185e4",
-    "qualified_on": "2026-12-11T07:56:00",
+    "source_commit": "b77079680433870ba1163e9ab14699167d33b20a",
+    "qualified_on": "2026-12-12T05:35:00",
     "method": "hands-on short DSH check (validation test only, owner December 4)",
-    "note": "Maya v1.2.11 on NVIDIA driver 620.73.04; glm-maya, deepseek-maya and hy4-flash-maya pass (generation 14.0, 8.4 and 16.1 then 21.3 tok/s). Both local patches applied with line offsets only.",
-    "evidence": "docs/evidence/ENGINE-UPDATES-20261211-DAILY.md"
+    "note": "Maya v1.2.13, reduced build, installed with scripts/engine_update.py; glm-maya, deepseek-maya and hy4-flash-maya pass (generation 13.4, 9.1 and 16.8 then 22.0 tok/s). Build tests 281 of 283 per card; glmd_mmq_ids_test open.",
+    "evidence": "docs/evidence/ENGINE-UPDATES-20261212-DAILY.md"
   },
   "strata": {
     "source_commit": "3f72fa282604d2405e00a73c928c5076bc0c0df0",

@@ -1,0 +1,89 @@
+{
+ "date": "2026-12-12",
+ "scope": "validation test only: short DSH check with owned unload",
+ "maya": {
+  "after-1-glm-maya": {
+   "profile": "glm-maya",
+   "short_DSH": "pass",
+   "prefill_tps": 534.4,
+   "ttft_s": 10.372388003001106,
+   "decode_tps": 13.4
+  },
+  "after-2-deepseek-maya": {
+   "profile": "deepseek-maya",
+   "short_DSH": "pass",
+   "prefill_tps": 192.7,
+   "ttft_s": 30.840590983993025,
+   "decode_tps": 9.1
+  },
+  "after-3-hy4-flash-maya": {
+   "profile": "hy4-flash-maya",
+   "short_DSH": "pass",
+   "prefill_tps": 141.0,
+   "ttft_s": 39.74084057599248,
+   "decode_tps": 16.8
+  },
+  "before-1-glm-maya": {
+   "profile": "glm-maya",
+   "short_DSH": "pass",
+   "prefill_tps": 533.1,
+   "ttft_s": 10.40724765699997,
+   "decode_tps": 13.7
+  },
+  "before-2-deepseek-maya": {
+   "profile": "deepseek-maya",
+   "short_DSH": "pass",
+   "prefill_tps": 189.8,
+   "ttft_s": 31.30225886098924,
+   "decode_tps": 8.2
+  },
+  "before-3-hy4-flash-maya": {
+   "profile": "hy4-flash-maya",
+   "short_DSH": "pass",
+   "prefill_tps": 142.2,
+   "ttft_s": 39.40219717299624,
+   "decode_tps": 21.6
+  },
+  "recheck-1-hy4-flash-maya": {
+   "profile": "hy4-flash-maya",
+   "short_DSH": "pass",
+   "prefill_tps": 173.7,
+   "ttft_s": 31.952451012009988,
+   "decode_tps": 22.0
+  }
+ },
+ "hyperqwen": {
+  "before-4-qwen27b-hyperqwen": {
+   "profile": "qwen27b-hyperqwen",
+   "short_DSH": "pass",
+   "prefill_tps": 2178.72657618549,
+   "ttft_s": 2.6904845237731934,
+   "decode_tps": 63.27040163875721
+  },
+  "after-1-qwen27b-hyperqwen": {
+   "profile": "qwen27b-hyperqwen",
+   "short_DSH": "pass",
+   "prefill_tps": 2196.951026619093,
+   "ttft_s": 2.6646203994750977,
+   "decode_tps": 63.52007451808754
+  }
+ },
+ "hashes": [
+  "before swap: 6c4746c6c802ace5 2c39b8ff6887639e 8b63c8b874abdc28 v1.2.11",
+  "after swap: 46c6e08e7867a362 e78fd0ad5b770101 88b9692811231a18 v1.2.13",
+  "after checks: 46c6e08e7867a362 e78fd0ad5b770101 88b9692811231a18 v1.2.13",
+  "after commit: 46c6e08e7867a362 e78fd0ad5b770101 88b9692811231a18 v1.2.13"
+ ],
+ "hyperqwen_env_identity": [
+  "before swap: inode 21364780",
+  "after swap: inode 21759957",
+  "after check: inode 21759957",
+  "after commit: inode 21759957"
+ ],
+ "maya_build": {
+  "jobs": 8,
+  "qwen4moe": false,
+  "compile_cache": false,
+  "seconds": 523
+ }
+}
