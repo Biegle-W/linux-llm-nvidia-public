@@ -12,7 +12,7 @@ import tempfile
 import shutil
 import urllib.request
 from inference_swap_guard import (
-    SwapGuard, read_cgroup, swap_guard_from_policy,
+    read_cgroup, swap_guard_from_policy,
     parse_gpu_telemetry, terminate_process_group,
 )
 from profile_catalog import comfy_worker_budget, budget_limit_string, require_host_capacity

@@ -187,7 +187,6 @@ class Hy4MayaRuntime(unittest.TestCase):
 
     def test_update_coverage_and_manual_engine_install(self):
         from update_builders import canonical
-        from update_native_builders import native
         policy = json.loads((ROOT / 'config/daily-update.json').read_text())
         component = next(c for c in policy['components'] if c['id'] == 'maya')
         self.assertIn(PROFILE, component['profiles'])

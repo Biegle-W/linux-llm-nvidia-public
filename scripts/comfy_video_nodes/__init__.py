@@ -6,7 +6,7 @@ import time
 import subprocess
 import uuid
 import torch
-import folder_paths
+import folder_paths  # noqa: F401 - preserve initialization order before comfy.sd
 import comfy.sd
 import comfy.utils
 import comfy.model_management as mm

@@ -33,7 +33,7 @@ Start with [CURRENT-STATE.md](CURRENT-STATE.md) and the root [AGENTS.md](../AGEN
 | [INFERENCE-SWAP-POLICY.md](INFERENCE-SWAP-POLICY.md) | RAM/swap/pressure guard policy and its history. |
 | [OPERATIONAL-LIFECYCLE.md](OPERATIONAL-LIFECYCLE.md) | Idle unload, lifecycle telemetry, manual candidate staging. |
 | [GPU-UNLOCK-HEALTH.md](GPU-UNLOCK-HEALTH.md) | GPU unlock health service and checks. |
-| [LOCAL-SETUP.md](LOCAL-SETUP.md) | Dependencies, builds and local setup notes. |
+| [LOCAL-SETUP.md](LOCAL-SETUP.md) | Worker preflight, router access and historical setup notes. |
 | [PUBLIC-SYNC.md](PUBLIC-SYNC.md) | Exporting to the public mirror. |
 | [REPOSITORY-MAP.md](REPOSITORY-MAP.md) | Repository family and retirement policy. |
 

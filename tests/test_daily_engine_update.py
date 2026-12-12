@@ -318,7 +318,6 @@ class RecoveryIntegrationTests(unittest.TestCase):
 class NativeCoverageTests(unittest.TestCase):
     def test_native_tests_cover_both_cards_and_reject_skips(self):
         from update_builders import kernel_tests
-        from unittest.mock import Mock
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
             def completed(command,log,**kwargs):Path(log).write_text('100% tests passed')

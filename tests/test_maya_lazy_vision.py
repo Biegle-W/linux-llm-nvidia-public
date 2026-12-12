@@ -1,16 +1,16 @@
 """Exercise the installed vision class without importing or starting an inference server."""
 import ast
 import base64
-import contextlib
-import hashlib
+import contextlib  # noqa: F401 - provided to Vision via globals()
+import hashlib  # noqa: F401 - provided to Vision via globals()
 import io
-import os
+import os  # noqa: F401 - provided to Vision via globals()
 from pathlib import Path
 import shutil
 import subprocess
-import tempfile
-import threading
-import time
+import tempfile  # noqa: F401 - provided to Vision via globals()
+import threading  # noqa: F401 - provided to Vision via globals()
+import time  # noqa: F401 - provided to Vision via globals()
 import unittest
 from unittest.mock import patch
 

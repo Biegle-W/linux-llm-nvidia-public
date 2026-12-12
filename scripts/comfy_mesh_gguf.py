@@ -24,7 +24,7 @@ def slim_metadata(metadata,n_blocks):
     return metadata
 
 def load_ltx_gguf(weights_path,device,dtype,n_blocks=None):
-    import torch
+    import torch  # noqa: F401 - preserve initialization order before comfy.sd
     import comfy.sd
     import comfy.model_management as mm
     nodes=gguf_nodes()

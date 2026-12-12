@@ -12,7 +12,7 @@ from unittest.mock import Mock, patch
 import sys
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'network'))
-import api as gateway
+import api  # noqa: F401 - initializes the shared router import path
 import shared_gateway
 import shared_web_search
 import test_router

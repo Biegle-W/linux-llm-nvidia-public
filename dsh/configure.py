@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Register local models under one NVIDIA router provider; retain unrelated routes."""
-import copy,json,sys
+import copy,sys
 from pathlib import Path
 import yaml
 ROOT=Path(__file__).resolve().parents[1]

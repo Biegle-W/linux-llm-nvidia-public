@@ -1,6 +1,6 @@
 """Short real DSH tool round trip, then owned unload. No context stress."""
 from pathlib import Path
-import argparse,json,os,time,uuid,tempfile,subprocess,urllib.request,urllib.error,shutil,sys
+import argparse,json,os,time,uuid,tempfile,subprocess,urllib.request,urllib.error,sys
 p=argparse.ArgumentParser();p.add_argument('--model',required=True);p.add_argument('--require-followup',action='store_true');p.add_argument('--keep-loaded-on-pass',action='store_true');p.add_argument('--output',type=Path);p.add_argument('--updater-owner-file',type=Path);p.add_argument('--backend-model');p.add_argument('--fixture',type=Path);a=p.parse_args();os.umask(0o077)
 R=Path(__file__).resolve().parents[1];H=R/'data/harness-smoke';O=a.output or H/(str(time.time_ns())+'-'+a.model);O.mkdir(parents=True,exist_ok=False);state={'phase':'preflight','model':a.model,'pid':os.getpid(),'started':time.time()};owned=None;timing_tap=None
 k=(R/'data/local-api-key').read_text().strip();opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))

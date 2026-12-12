@@ -7,7 +7,6 @@ import os
 from pathlib import Path
 import re
 import subprocess
-import sys
 import time
 
 MARKER = 'Managed by Local-LLM GPU unlock health'

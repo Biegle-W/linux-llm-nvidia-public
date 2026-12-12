@@ -11,7 +11,6 @@ from pathlib import Path
 import platform
 import re
 import subprocess
-import sys
 import time
 
 CONFIG = Path('/etc/gpu-unlock-health.json')

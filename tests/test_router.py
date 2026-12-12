@@ -19,7 +19,6 @@ sys.path.insert(0,str(ROOT/'network'))
 import router
 import router_driver
 import shared_hub
-import shared_names
 from request_admission import RequestAdmission
 from worker_manager import Workers, RouterError
 

@@ -6,7 +6,8 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch,Mock
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / 'scripts'), str(ROOT / 'network')]
 from update_policy import compare_short
 from update_builders import upstream
 
@@ -219,7 +220,6 @@ class RecoveryVisibility(unittest.TestCase):
 
 class OwnedCleanupRetry(unittest.TestCase):
     def test_short_qualification_cleanup_retries_transient_states(self):
-        import daily_engine_update  # Resolve the same guarded worker interface.
         from worker_manager import RouterError
         from update_short_qualification import ShortQualification
         with tempfile.TemporaryDirectory()as tmp:
@@ -232,7 +232,6 @@ class OwnedCleanupRetry(unittest.TestCase):
             self.assertTrue(all(c.kwargs=={'allowed_lock':q.owner}for c in q.manager.stop_owned.call_args_list))
             self.assertEqual([c.args for c in sleep.call_args_list],[(2,)]*3)
     def test_cleanup_deadline_propagates_busy_without_unbounded_retry(self):
-        import daily_engine_update
         from worker_manager import RouterError
         from update_short_qualification import stop_owned_with_retry
         manager=Mock();manager.stop_owned.side_effect=RouterError('busy','backend_busy')
@@ -240,7 +239,6 @@ class OwnedCleanupRetry(unittest.TestCase):
             with self.assertRaises(RouterError):stop_owned_with_retry(manager,{'owner':'fixture'})
         self.assertEqual(manager.stop_owned.call_count,1);sleep.assert_not_called()
     def test_ownership_conflict_is_not_retried_or_bypassed(self):
-        import daily_engine_update
         from worker_manager import RouterError
         from update_short_qualification import stop_owned_with_retry
         manager=Mock();manager.stop_owned.side_effect=RouterError('foreign owner','ownership_conflict')
