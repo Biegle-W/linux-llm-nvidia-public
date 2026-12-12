@@ -15,11 +15,11 @@ Speeds are from the latest short check through the router: one real tool call fr
 | `qwen27b-hyperqwen` | Qwen3.8 27B, AutoRound INT4 | HyperQwen (vLLM 0.34.0, `055c7de`) | 86,016 | 2,197 | 2.7 | 63.5 |
 | `qwen27b-sglang` | same weights | SGLang | 57,344 | 2,219 | 2.8 | 60.1 |
 | `flash-next-strata` | Qwen3.8 Flash Next 125B-A6B, IQ3_XXS (default Flash-Next) | Strata 0.2.29 (control 0.1.78, Qwen engine 0.1.65) + MTP | 131,072 | 1,274 | 4.5 | 69.0 |
-| `inkling-strata` | Inkling 2 Mini 26B, Strata SQ-10, both cards | Strata 0.2.29 (control 0.1.78, `strata-inkling` 0.1.73) | 131,072 | 2,138 | 3.3 | 65.5 |
-| `qwen4-35b-strata` | Qwen4-35B-A3B, Unsloth UD-IQ4_XS, both cards | Strata 0.2.29 (`strata-q4-lite` 0.1.77 + control 0.1.78) + DFlash2 | 131,072 | 3,567 | 1.7 | 148.9 |
+| `inkling-strata` | Inkling 2 Mini 26B, Strata SQ-10, both cards | Strata 0.2.29 (control 0.1.78, `strata-inkling` 0.1.73) | 131,072 | 2,142 | 3.35 | 65.7 |
+| `qwen4-35b-strata` | Qwen4-35B-A3B, Unsloth UD-IQ4_XS, both cards | Strata 0.2.29 (`strata-q4-lite` 0.1.77 + control 0.1.78) + DFlash2 | 131,072 | 3,793 | 1.64 | 151.9 |
 | `glm-maya` | GLM-5.3 Flash 320B-A18B, Maya-S24 | Maya 1.2.14 | 65,536 | 542.6 | 10.22 | 13.9 |
-| `deepseek-maya` | DeepSeek V4.1 Flash, Unsloth UD-IQ1_S | Maya 1.2.14 | 32,768 | 189.9 | 31.31 | 8.4 |
-| `deepseek-unsloth-strata` | same weights | Strata 0.2.13 (frozen: later Strata dropped DeepSeek) | 32,768 | 87 (cold; 28 with prompt reuse) | 65.6 (6.0) | 11.9 |
+| `deepseek-maya` | DeepSeek V4.1 Flash, Unsloth UD-IQ1_S | Maya 1.2.14 | 32,768 | 188.0 | 31.71 | 7.5 |
+| `deepseek-unsloth-strata` | same weights | Strata 0.2.13 (frozen: later Strata dropped DeepSeek) | 32,768 | 28.2 (5,539 cached) | 5.98 | 12.3 |
 | `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B, SQ-96 | Strata 0.2.29 (control 0.1.78, Hy4 engine 0.1.67) | 131,072 | 213 | 26.5 | 27.9 |
 | `hy4-flash-maya` | Tencent Hy4-Flash, Maya-L, both cards | Maya 1.2.14 (Hy4 engine) | 131,072 | 139.5 | 39.77 | 21.6 |
 
@@ -58,11 +58,11 @@ A new version is kept unless it really breaks something: a failed load, check or
 
 - **Router** (`network/`, port 10100 on loopback and Tailscale): authenticated OpenAI-compatible API (Chat Completions with streaming and tool calls). The model id selects model, weights and engine together. One request runs at a time, up to eight wait in order; a request for an unloaded model loads it first. Idle models unload after 10 minutes. [network/README.md](network/README.md)
 - **Engines:** HyperQwen (a patched vLLM) and SGLang for the dense Qwen 27B; Strata for Flash-Next, Inkling, Qwen4-35B-A3B (pinned signed Strata 0.2.29 `strata-q4-lite` 0.1.77 + DFlash2), Hy4 and the frozen DeepSeek build; Maya for GLM, DeepSeek and Hy4. No entry runs on llama.cpp since Kolibri 1.1 was retired on December 5. Each engine version, binary hash and local patch is pinned in `config/`.
-- **Memory layout:** Qwen 27B and Inkling 2 Mini fit entirely in VRAM across both cards. Qwen4-35B-A3B keeps 8,308 experts in VRAM across both cards with the rest memory-mapped from NVMe. The large MoE models keep attention and part of the experts on the GPUs and the rest in RAM or streamed from NVMe/SATA (`hy4-flash-strata` runs on the 12 GB card with all experts in RAM). Flash-Next uses a hand-tuned layer split between the 12 GB and 10 GB cards; other two-card entries use the engine's automatic split. No entry needs a GPU-to-GPU link.
+- **Memory layout:** Qwen 27B and Inkling 2 Mini fit entirely in VRAM across both cards. Qwen4-35B-A3B keeps 8,308 experts in VRAM across both cards with the rest in host RAM. Both Qwen4 and Inkling load from SATA. The large MoE models keep attention and part of the experts on the GPUs and the rest in RAM or streamed from NVMe/SATA (`hy4-flash-strata` runs on the 12 GB card with all experts in RAM). Flash-Next uses a hand-tuned layer split between the 12 GB and 10 GB cards; other two-card entries use the engine's automatic split. No entry needs a GPU-to-GPU link.
 - **Guards:** every worker runs in a systemd scope with a RAM budget (87.77 GiB soft, 89.77 GiB hard, 2 GiB host reserve; `hy4-flash-maya` has its soft cap at the hard limit). It is stopped on sustained swap writes, full memory pressure above the entry's limit (10-15%), too little free VRAM (per-entry floor, 256 MiB for most) or GPU temperature. [Swap and pressure policy](docs/INFERENCE-SWAP-POLICY.md)
 - **GPU unlock health:** a boot and package-update service checks that the GPU unlock is still in place after kernel or driver changes. Inference work starts only when it reads VERIFIED. [GPU-UNLOCK-HEALTH.md](docs/GPU-UNLOCK-HEALTH.md)
 - **Web client:** DeepSeek Harness (`dsh/`) lists the router's models. Selections of retired entries move to their replacement.
-- **Storage:** weights live on the NVMe (streamed MoE models) or the SATA SSD. `scripts/weights_tracker.py` reports what every file is used by. When a new model needs room, weights of retired entries go first. [STORAGE-POLICY.md](docs/STORAGE-POLICY.md)
+- **Storage:** both DeepSeek engines share all five shards on one NVMe drive. GPU/RAM-resident models load from SATA. Check each destination before downloading. `scripts/weights_tracker.py` reports what every file is used by. When a new model needs room, weights of retired entries go first. [STORAGE-POLICY.md](docs/STORAGE-POLICY.md)
 - **Images and video:** ComfyUI entries for Qwen Image 2.1 Turbo, FLUX.3 Klein and MiniMax H3 Image, plus Wan 2.2 5B and LTX 2.3 video, and the **Tela MiniMax H3** (`tela serve`, RTX 3080 Ti with approved host-RAM streaming exception) desktop entry for H3 Image and FL2VA video with audio. Generated samples are in [assets/samples/comfy](assets/samples/comfy/README.md).
 
 ## Using the API

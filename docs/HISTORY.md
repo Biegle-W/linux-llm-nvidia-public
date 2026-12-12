@@ -4,6 +4,14 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## DeepSeek consolidated on NVMe — December 12, 2026
+
+DeepSeek Maya and Strata now share all five UD-IQ1_S shards on one NVMe device. The registry and launcher reject split placement. The model lifecycle runbook requires checking the physical destination before downloading weights.
+
+## Qwen4 and Inkling on SATA — December 12, 2026
+
+Both Strata routes now load from SATA through their existing paths. Inkling keeps its weights on both GPUs. Qwen4 keeps 8,308 experts on the GPUs and uses host RAM for the remainder. The move preserved engine pins, context and API names. See the [storage policy](STORAGE-POLICY.md) for physical placement and verification.
+
 ## Repository audit — December 12, 2026
 
 Removed unused imports, corrected the local setup and unload instructions, and moved the running change log out of the live route reference. Historical evidence retains its original paths. The audit left routes, engine pins, guard settings, weights and the public file list unchanged.

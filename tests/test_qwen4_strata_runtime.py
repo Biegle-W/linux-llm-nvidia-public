@@ -47,7 +47,20 @@ class Qwen4StrataRuntime(unittest.TestCase):
     def test_registry_matches_the_trial_arm(self):
         self.assertEqual(self.profile['selected_settings'], SETTINGS)
         self.assertEqual((self.profile['allocated_context'], self.profile['launch']), (131072, ['qwen4']))
-        self.assertEqual(self.profile['storage']['required_transport'], 'nvme')
+        self.assertEqual(self.profile['storage']['access'], 'ram-resident')
+        self.assertEqual(self.profile['storage']['required_transport'], 'sata')
+
+    def test_sata_preflight_includes_nested_weights(self):
+        from storage_policy import verify_storage
+
+        def lookup(command, **kwargs):
+            if command[0] == 'findmnt':
+                return '/dev/other' if command[-1].endswith('.pack') else '/dev/weights'
+            return 'disk nvme' if command[-1] == '/dev/other' else 'disk sata'
+
+        with patch('storage_policy.subprocess.check_output', side_effect=lookup):
+            with self.assertRaisesRegex(RuntimeError, 'requires sata'):
+                verify_storage(self.profile, self.root)
 
     def test_config_matches_trial(self):
         config = prepare_config(self.profile, self.root)

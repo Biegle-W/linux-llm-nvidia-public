@@ -67,18 +67,59 @@ class Runtime(unittest.TestCase):
         g=WorkerWatch('/unused',rt.PROFILE,'fixture').guard
         self.assertEqual((g.write_limit,g.combined_limit,g.pressure_limit),(128,160,15))
 
-class MixedStorage(unittest.TestCase):
+class SharedStorage(unittest.TestCase):
     def setUp(self):
-        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name);(self.root/'weights').mkdir()
-        for n in ['core.gguf','engram.gguf']:(self.root/'weights'/n).write_bytes(b'fixture')
-        self.p={'id':rt.PROFILE,'storage':{'checkpoint_directory':'weights','required_transport':'nvme','file_transports':{'core.gguf':'nvme','engram.gguf':'sata'}}}
-    def replies(self,last='sata'):return ['/dev/core\n','part\ndisk nvme\n','/dev/engram\n','part\ndisk '+last+'\n']
-    def test_declared_split_passes(self):
-        with patch('storage_policy.subprocess.check_output',side_effect=self.replies()):self.assertEqual(verify_storage(self.p,self.root)['weight_files'],2)
-    def test_wrong_engram_transport_refused(self):
-        with patch('storage_policy.subprocess.check_output',side_effect=self.replies('nvme')),self.assertRaisesRegex(RuntimeError,'requires sata'):verify_storage(self.p,self.root)
-    def test_missing_shard_policy_refused(self):
-        self.p['storage']['file_transports'].pop('core.gguf')
-        with self.assertRaisesRegex(RuntimeError,'explicit per-file'):verify_storage(self.p,self.root)
+        from profile_catalog import get_profile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.profiles = [get_profile(name) for name in (rt.PROFILE, 'deepseek-maya')]
+        storage = self.profiles[0]['storage']
+        self.assertEqual(storage, self.profiles[1]['storage'])
+        self.assertEqual(len(storage['file_transports']), 5)
+        self.assertEqual(set(storage['file_transports'].values()), {'nvme'})
+        folder = self.root / storage['checkpoint_directory']
+        folder.mkdir(parents=True)
+        for name in storage['file_transports']:
+            (folder / name).write_bytes(b'fixture')
 
-if __name__=='__main__':unittest.main()
+    def verify(self, last_device, last_transport='nvme', error=None):
+        for profile in self.profiles:
+            replies = ['/dev/core', 'disk nvme'] + ['/dev/core'] * 3 + [last_device, 'disk ' + last_transport]
+            with self.subTest(profile=profile['id']), patch('storage_policy.subprocess.check_output', side_effect=replies):
+                if error:
+                    with self.assertRaisesRegex(RuntimeError, error):
+                        verify_storage(profile, self.root)
+                else:
+                    self.assertEqual(verify_storage(profile, self.root)['weight_files'], 5)
+
+    def test_deepseek_engines_must_share_checkpoint(self):
+        from profile_catalog import validate_catalog
+        self.profiles[1]['storage']['checkpoint_directory'] = 'other'
+        with self.assertRaisesRegex(ValueError, 'share one checkpoint'):
+            validate_catalog({'schema': 1, 'profiles': self.profiles})
+
+    def test_registry_rejects_old_split(self):
+        from profile_catalog import validate_catalog
+        files = self.profiles[0]['storage']['file_transports']
+        files[max(files)] = 'sata'
+        with self.assertRaisesRegex(ValueError, 'five NVMe shards'):
+            validate_catalog({'schema': 1, 'profiles': self.profiles})
+
+    def test_all_five_shards_on_one_nvme(self):
+        self.verify('/dev/core')
+
+    def test_engram_on_sata_refused(self):
+        self.verify('/dev/other', 'sata', 'requires nvme')
+
+    def test_second_nvme_refused(self):
+        self.verify('/dev/other', error='one NVMe device')
+
+    def test_missing_shard_policy_refused(self):
+        self.profiles[0]['storage']['file_transports'].popitem()
+        with self.assertRaisesRegex(RuntimeError, 'explicit per-file'):
+            verify_storage(self.profiles[0], self.root)
+
+
+if __name__ == '__main__':
+    unittest.main()

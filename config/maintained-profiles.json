@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-09",
+  "updated": "2026-12-12",
   "scope": "Current Linux NVIDIA workstation only",
   "selection_policy": {
     "group_by": [
@@ -2054,7 +2054,7 @@
           "DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00002-of-00005.gguf": "nvme",
           "DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00003-of-00005.gguf": "nvme",
           "DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00004-of-00005.gguf": "nvme",
-          "DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00005-of-00005.gguf": "sata"
+          "DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00005-of-00005.gguf": "nvme"
         },
         "base_weight_bytes": 232979608420,
         "base_weight_gb": 232.97960842
@@ -2526,7 +2526,7 @@
           "DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00002-of-00005.gguf": "nvme",
           "DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00003-of-00005.gguf": "nvme",
           "DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00004-of-00005.gguf": "nvme",
-          "DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00005-of-00005.gguf": "sata"
+          "DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00005-of-00005.gguf": "nvme"
         },
         "base_weight_bytes": 232979608420,
         "base_weight_gb": 232.97960842
@@ -2688,7 +2688,7 @@
       "evidence": "docs/evidence/INKLING2-MINI-STRATA-ENTRY-20261124.md",
       "storage": {
         "access": "gpu-resident",
-        "required_transport": "nvme",
+        "required_transport": "sata",
         "checkpoint_directory": "models/strata/models/inkling-2-mini",
         "base_weight_bytes": 10471526400,
         "base_weight_gb": 10.4715264
@@ -2772,8 +2772,8 @@
       "runtime_manifest": "config/qwen4-35b-strata-runtime.json",
       "evidence": "docs/evidence/QWEN4-STRATA-0229-20261210.md",
       "storage": {
-        "access": "ssd-streaming",
-        "required_transport": "nvme",
+        "access": "ram-resident",
+        "required_transport": "sata",
         "checkpoint_directory": "models/strata/models/qwen4-35b-a3b",
         "base_weight_bytes": 32036540704,
         "base_weight_gb": 32.036540704,

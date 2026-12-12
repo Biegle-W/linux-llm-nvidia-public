@@ -42,6 +42,11 @@ def verify_storage(profile, root=ROOT):
         raise RuntimeError(f"{profile['id']}: checkpoint files are missing; check the storage mount.")
     if per_file is not None and set(per_file) != {p.name for p in files}:
         raise RuntimeError('Checkpoint files differ from the explicit per-file storage policy.')
+    if profile['id'] == 'qwen4-35b-strata':
+        # The trunk, PLE shards, expert pack and drafter use separate links to the SATA drive.
+        # Checking only the top-level GGUF would miss a partial migration.
+        manifest = json.loads((root / profile['runtime_manifest']).read_text())
+        files = sorted(set(files) | {folder / row['file'] for row in manifest['files']})
     devices = {}
     for path in files:
         expected = per_file[path.name] if per_file else storage['required_transport']
@@ -69,6 +74,9 @@ def verify_storage(profile, root=ROOT):
             devices[device] = expected
         elif devices[device] != expected:
             raise RuntimeError('One device cannot satisfy conflicting per-file transport requirements.')
+    if profile['id'] in ('deepseek-maya', 'deepseek-unsloth-strata'):
+        if len(files) != 5 or len(devices) != 1 or set(devices.values()) != {'nvme'}:
+            raise RuntimeError('DeepSeek requires five shards on one NVMe device')
     return {'profile': profile['id'], 'resolved_directory': str(folder),
             'transport': storage['required_transport'], 'devices': sorted(devices), 'weight_files': len(files)}
 

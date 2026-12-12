@@ -175,7 +175,11 @@ class InklingStrataRuntime(unittest.TestCase):
                     self.prepare(pins=pins)
 
     def test_storage_preflight(self):
+        self.assertEqual(self.profile['storage']['access'], 'gpu-resident')
         with patch('storage_policy.subprocess.check_output', side_effect=['/dev/test', 'disk nvme']):
+            with self.assertRaisesRegex(RuntimeError, 'requires sata'):
+                verify_storage(self.profile, self.root)
+        with patch('storage_policy.subprocess.check_output', side_effect=['/dev/test', 'disk sata']):
             self.assertEqual(verify_storage(self.profile, self.root)['weight_files'], 1)
 
     def test_short_check_headroom_and_native_phase(self):

@@ -65,8 +65,9 @@ Read effective guard values from the selected configuration, kernel cgroup setti
 
 ## Current classification
 
-- VRAM-only: shared Qwen3.8-27B AutoRound INT4/INT8 on HyperQwen/vLLM and SGLang, checkpoint on SATA.
-- SSD streaming: Flash-Next IQ3_XXS and GLM Maya-S24 on NVMe; shared Unsloth UD-IQ1_S DeepSeek on Strata and Maya, core on NVMe and Engram on SATA.
+- VRAM-only: shared Qwen3.8-27B AutoRound INT4/INT8 on HyperQwen/vLLM and SGLang, and Inkling SQ-10 load from SATA.
+- GPU and host RAM — Qwen4 Strata loads from SATA.
+- SSD streaming — Flash-Next IQ3_XXS, GLM Maya-S24 and Hy4 Strata use NVMe. Both DeepSeek routes share all five UD-IQ1_S shards on one NVMe device. Hy4 Maya uses SATA.
 
 The [November 5 all-models rerun](evidence/ALL-MODELS-RERUN-20261105.md) is a full
 result table in this format; current numbers are in [CURRENT-STATE.md](CURRENT-STATE.md). The [storage policy](STORAGE-POLICY.md) reserves NVMe for
