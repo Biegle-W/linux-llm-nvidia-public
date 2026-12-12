@@ -72,7 +72,7 @@ See [the change log](HISTORY.md) for releases, investigations and validation res
 - **Current engines (Strata 0.2.30, Qwen4 pinned on 0.2.29, Maya 1.2.14, HyperQwen vLLM 0.34.0 `055c7de`)** have short-check validation figures only; no long-context or sustained run has been repeated since November 7.
 - **Quality benchmark gaps:** none of the ranked entries was run with thinking on (only the Inkling 2 Mini trial, which cannot turn it off); samples are screening-size.
 - **Cross-server sync items (`router/shared/` & `benchmarks/shared/`):** coordinate with `linux-llm-amd` to add upstream client-disconnect cancellation in `shared_hub.py`, and fix the lockless `connection.sock` race in `shared_web_search.py`.
-- Possible follow-up from Nov 7 research: the DeepSeek entries still use the automatic layer split and might gain from the same hand-set split sweep that helped Flash-Next.
+- **DeepSeek GPU placement** remains automatic. The December 12 short DSH checks favored Maya’s automatic 22/18 split. Strata’s 21/19 automatic split finished within 1.1% of the manual alternatives with saved prompt reuse disabled. The two engines order the GPUs differently.
 
 
 ## Idle state
