@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Maya 1.2.14 and GLM kernel investigation — December 12, 2026
+
+Maya 1.2.14 (`7feea0ab`) passed the short DSH and unload checks on GLM, DeepSeek and Hy4. The GLM MMQ test used the V100 reference on Ampere. Selecting the MMA reference in a diagnostic copy resolved the mismatch on both cards without changing the kernel or tolerance. [Maya 1.2.14 and the GLM kernel investigation](evidence/MAYA-1214-20261212.md)
+
 ## Qwen4-35B-A3B moved to signed Strata v0.2.29 (`0.1.77` / `0.1.78`) — December 10, 2026
 
 At the owner's request ("Yes. Push and update strata"), moved `qwen4-35b-strata` from the custom `f60fcb3` + PR #7797 source build (`0.1.75.0`) to the official signed Strata `v0.2.29` release (`strata-q4-lite` `0.1.77` CUDA 13 + control `0.1.78`, feed sequence `154`) in `runtimes/strata-manual/0.2.29-qwen4-20261210`, keeping DFlash2 drafting and identical weights/context/settings. Paired short DSH validation passed with `3,566.9 tok/s` prefill (before `3,786.9`), `1.70 s` TTFT (`1.62`), and `148.9 tok/s` decode (+24.2% over `119.9`), and owned unload returned both GPUs to `1 MiB`. Route stays pinned; `runtimes/strata-qwen4-df2-f60fcb3` kept for rollback. [Evidence](evidence/QWEN4-STRATA-0229-20261210.md)

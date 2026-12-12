@@ -161,6 +161,18 @@ def native(root,component,revision,directory,source,log,receipt):
     run([test,directory],log)
     options=['-DSTRATA_ENABLE_CUDA=ON','-DSTRATA_BUILD_TESTS=ON','-DSTRATA_BUILD_DSV41=ON']
     options += maya_qualification_options(root,directory,source,log,receipt)
+    # Maya 1.2.14 added a launch hook in ds4_kernels.cu. Two CUDA tests
+    # omit the library that defines it. The serving target already links it.
+    if revision == '7feea0abca26d8ddb92fb6ee1d4aa3f7622e0807':
+        cmake = source / 'CMakeLists.txt'
+        text = cmake.read_text()
+        for target, deps in [('ds4_gguf_test', 'maya_kernels_cpu '), ('ds4_route_count_test', '')]:
+            prefix = f'target_link_libraries({target} PRIVATE {deps}'
+            line = prefix + '${_maya_gpu_runtime_target})'
+            if text.count(line) != 1:
+                raise RuntimeError(f'Unexpected Maya 1.2.14 test linkage for {target}')
+            text = text.replace(line, prefix + 'maya_kernels ${_maya_gpu_runtime_target})')
+        cmake.write_text(text)
     # Owner, December 11 2026 (build time): no entry runs Maya's own Qwen4 engine (qwen4-35b-strata is on Strata),
     # so it is left out of the build; the jobs follow the component's build_jobs (default 8); and a compile cache
     # outside the stage folders is used when ccache is installed. Staging, install and checks are unchanged.

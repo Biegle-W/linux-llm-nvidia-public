@@ -12,11 +12,11 @@
     "evidence": "docs/evidence/ENGINE-REFRESH-AND-WEIGHT-SHARING-20261105.md"
   },
   "maya": {
-    "source_commit": "b77079680433870ba1163e9ab14699167d33b20a",
-    "qualified_on": "2026-12-12T05:35:00",
+    "source_commit": "7feea0abca26d8ddb92fb6ee1d4aa3f7622e0807",
+    "qualified_on": "2026-12-12T12:06:47",
     "method": "hands-on short DSH check (validation test only, owner December 4)",
-    "note": "Maya v1.2.13, reduced build, installed with scripts/engine_update.py; glm-maya, deepseek-maya and hy4-flash-maya pass (generation 13.4, 9.1 and 16.8 then 22.0 tok/s). Build tests 281 of 283 per card; glmd_mmq_ids_test open.",
-    "evidence": "docs/evidence/ENGINE-UPDATES-20261212-DAILY.md"
+    "note": "Maya 1.2.14. GLM, DeepSeek and Hy4 passed paired DSH checks and owned unloads.",
+    "evidence": "docs/evidence/MAYA-1214-20261212.md"
   },
   "strata": {
     "source_commit": "3f72fa282604d2405e00a73c928c5076bc0c0df0",

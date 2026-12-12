@@ -1,0 +1,715 @@
+{
+  "before": "1.2.13",
+  "after": "1.2.14",
+  "profiles": {
+    "glm-maya": {
+      "before": {
+        "loading_excluded": true,
+        "prompt_tokens": 5431,
+        "output_tokens": 23,
+        "cached_tokens": 0,
+        "prefill_tps": 536.0,
+        "ttft_s": 10.321750327013433,
+        "decode_tps": 14.0,
+        "qualification": "short-dsh-v1",
+        "profile": "glm-maya",
+        "context": 65536,
+        "checks": {
+          "tool": true,
+          "tool_result": true,
+          "followup": true,
+          "unload": true
+        },
+        "resources_passed": true,
+        "telemetry_samples": 10
+      },
+      "after": {
+        "loading_excluded": true,
+        "prompt_tokens": 5431,
+        "output_tokens": 23,
+        "cached_tokens": 0,
+        "prefill_tps": 542.6,
+        "ttft_s": 10.220458582989522,
+        "decode_tps": 13.9,
+        "qualification": "short-dsh-v1",
+        "profile": "glm-maya",
+        "context": 65536,
+        "checks": {
+          "tool": true,
+          "tool_result": true,
+          "followup": true,
+          "unload": true
+        },
+        "resources_passed": true,
+        "telemetry_samples": 10
+      },
+      "compare": {
+        "passed": true,
+        "reasons": [],
+        "warnings": [],
+        "speed_only_failure": false,
+        "scope": "Single matched short DSH tool calls; no sustained/full-context claim"
+      }
+    },
+    "deepseek-maya": {
+      "before": {
+        "loading_excluded": true,
+        "prompt_tokens": 5704,
+        "output_tokens": 61,
+        "cached_tokens": 0,
+        "prefill_tps": 187.1,
+        "ttft_s": 31.76042835500266,
+        "decode_tps": 8.1,
+        "qualification": "short-dsh-v1",
+        "profile": "deepseek-maya",
+        "context": 32768,
+        "checks": {
+          "tool": true,
+          "tool_result": true,
+          "followup": true,
+          "unload": true
+        },
+        "resources_passed": true,
+        "telemetry_samples": 25
+      },
+      "after": {
+        "loading_excluded": true,
+        "prompt_tokens": 5704,
+        "output_tokens": 61,
+        "cached_tokens": 0,
+        "prefill_tps": 189.9,
+        "ttft_s": 31.310157989006257,
+        "decode_tps": 8.4,
+        "qualification": "short-dsh-v1",
+        "profile": "deepseek-maya",
+        "context": 32768,
+        "checks": {
+          "tool": true,
+          "tool_result": true,
+          "followup": true,
+          "unload": true
+        },
+        "resources_passed": true,
+        "telemetry_samples": 25
+      },
+      "compare": {
+        "passed": true,
+        "reasons": [],
+        "warnings": [],
+        "speed_only_failure": false,
+        "scope": "Single matched short DSH tool calls; no sustained/full-context claim"
+      }
+    },
+    "hy4-flash-maya": {
+      "before": {
+        "loading_excluded": true,
+        "prompt_tokens": 5524,
+        "output_tokens": 27,
+        "cached_tokens": 0,
+        "prefill_tps": 143.6,
+        "ttft_s": 38.654231312990305,
+        "decode_tps": 21.8,
+        "qualification": "short-dsh-v1",
+        "profile": "hy4-flash-maya",
+        "context": 131072,
+        "checks": {
+          "tool": true,
+          "tool_result": true,
+          "followup": true,
+          "unload": true
+        },
+        "resources_passed": true,
+        "telemetry_samples": 23
+      },
+      "after": {
+        "loading_excluded": true,
+        "prompt_tokens": 5524,
+        "output_tokens": 27,
+        "cached_tokens": 0,
+        "prefill_tps": 139.5,
+        "ttft_s": 39.77128232399991,
+        "decode_tps": 21.6,
+        "qualification": "short-dsh-v1",
+        "profile": "hy4-flash-maya",
+        "context": 131072,
+        "checks": {
+          "tool": true,
+          "tool_result": true,
+          "followup": true,
+          "unload": true
+        },
+        "resources_passed": true,
+        "telemetry_samples": 24
+      },
+      "compare": {
+        "passed": true,
+        "reasons": [],
+        "warnings": [],
+        "speed_only_failure": false,
+        "scope": "Single matched short DSH tool calls; no sustained/full-context claim"
+      },
+      "first_matched_attempt": {
+        "loading_excluded": true,
+        "prompt_tokens": 5524,
+        "output_tokens": 27,
+        "cached_tokens": 0,
+        "prefill_tps": 28.5,
+        "ttft_s": 193.73961796000367,
+        "decode_tps": 18.5,
+        "qualification": "short-dsh-v1",
+        "profile": "hy4-flash-maya",
+        "context": 131072,
+        "checks": {
+          "tool": true,
+          "tool_result": true,
+          "followup": true,
+          "unload": true
+        },
+        "resources_passed": true,
+        "telemetry_samples": 100
+      },
+      "first_comparison": {
+        "passed": false,
+        "reasons": [
+          "Severe regression >50%: prefill_tps",
+          "Severe TTFT regression >3x"
+        ],
+        "warnings": [
+          "Regression >5%: decode_tps"
+        ],
+        "speed_only_failure": true,
+        "scope": "Single matched short DSH tool calls; no sustained/full-context claim"
+      }
+    }
+  },
+  "mmq": {
+    "1211-gpu0-stock": [
+      {
+        "type": 12,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 4.18e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 12,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.53e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 13,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 2.96e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 13,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 2.22e-07,
+        "host_relative_l2": 0.000638,
+        "result": "FAIL"
+      },
+      {
+        "type": 19,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 3.09e-07,
+        "host_relative_l2": 0.000485,
+        "result": "FAIL"
+      },
+      {
+        "type": 19,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.59e-07,
+        "host_relative_l2": 0.00047,
+        "result": "FAIL"
+      }
+    ],
+    "1211-gpu0-mma": [
+      {
+        "type": 12,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 4.18e-07,
+        "host_relative_l2": 1.65e-05,
+        "result": "ok"
+      },
+      {
+        "type": 12,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.53e-07,
+        "host_relative_l2": 1.55e-05,
+        "result": "ok"
+      },
+      {
+        "type": 13,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 2.96e-07,
+        "host_relative_l2": 2.53e-05,
+        "result": "ok"
+      },
+      {
+        "type": 13,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 2.22e-07,
+        "host_relative_l2": 1.84e-05,
+        "result": "ok"
+      },
+      {
+        "type": 19,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 3.09e-07,
+        "host_relative_l2": 2.34e-05,
+        "result": "ok"
+      },
+      {
+        "type": 19,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.59e-07,
+        "host_relative_l2": 9.64e-06,
+        "result": "ok"
+      }
+    ],
+    "1211-gpu1-stock": [
+      {
+        "type": 12,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 4.3e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 12,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.56e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 13,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 1.32e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 13,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 2.07e-07,
+        "host_relative_l2": 0.000638,
+        "result": "FAIL"
+      },
+      {
+        "type": 19,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 1.34e-07,
+        "host_relative_l2": 0.000485,
+        "result": "FAIL"
+      },
+      {
+        "type": 19,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.63e-07,
+        "host_relative_l2": 0.00047,
+        "result": "FAIL"
+      }
+    ],
+    "1211-gpu1-mma": [
+      {
+        "type": 12,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 4.3e-07,
+        "host_relative_l2": 1.65e-05,
+        "result": "ok"
+      },
+      {
+        "type": 12,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.56e-07,
+        "host_relative_l2": 1.55e-05,
+        "result": "ok"
+      },
+      {
+        "type": 13,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 1.32e-07,
+        "host_relative_l2": 2.53e-05,
+        "result": "ok"
+      },
+      {
+        "type": 13,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 2.07e-07,
+        "host_relative_l2": 1.84e-05,
+        "result": "ok"
+      },
+      {
+        "type": 19,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 1.34e-07,
+        "host_relative_l2": 2.34e-05,
+        "result": "ok"
+      },
+      {
+        "type": 19,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.63e-07,
+        "host_relative_l2": 9.64e-06,
+        "result": "ok"
+      }
+    ],
+    "1213-gpu0-stock": [
+      {
+        "type": 12,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 4.18e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 12,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.53e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 13,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 2.96e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 13,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 2.22e-07,
+        "host_relative_l2": 0.000638,
+        "result": "FAIL"
+      },
+      {
+        "type": 19,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 3.09e-07,
+        "host_relative_l2": 0.000485,
+        "result": "FAIL"
+      },
+      {
+        "type": 19,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.59e-07,
+        "host_relative_l2": 0.00047,
+        "result": "FAIL"
+      }
+    ],
+    "1213-gpu0-mma": [
+      {
+        "type": 12,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 4.18e-07,
+        "host_relative_l2": 1.65e-05,
+        "result": "ok"
+      },
+      {
+        "type": 12,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.53e-07,
+        "host_relative_l2": 1.55e-05,
+        "result": "ok"
+      },
+      {
+        "type": 13,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 2.96e-07,
+        "host_relative_l2": 2.53e-05,
+        "result": "ok"
+      },
+      {
+        "type": 13,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 2.22e-07,
+        "host_relative_l2": 1.84e-05,
+        "result": "ok"
+      },
+      {
+        "type": 19,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 3.09e-07,
+        "host_relative_l2": 2.34e-05,
+        "result": "ok"
+      },
+      {
+        "type": 19,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.59e-07,
+        "host_relative_l2": 9.64e-06,
+        "result": "ok"
+      }
+    ],
+    "1213-gpu1-stock": [
+      {
+        "type": 12,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 4.3e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 12,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.56e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 13,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 1.32e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 13,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 2.07e-07,
+        "host_relative_l2": 0.000638,
+        "result": "FAIL"
+      },
+      {
+        "type": 19,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 1.34e-07,
+        "host_relative_l2": 0.000485,
+        "result": "FAIL"
+      },
+      {
+        "type": 19,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.63e-07,
+        "host_relative_l2": 0.00047,
+        "result": "FAIL"
+      }
+    ],
+    "1213-gpu1-mma": [
+      {
+        "type": 12,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 4.3e-07,
+        "host_relative_l2": 1.65e-05,
+        "result": "ok"
+      },
+      {
+        "type": 12,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.56e-07,
+        "host_relative_l2": 1.55e-05,
+        "result": "ok"
+      },
+      {
+        "type": 13,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 1.32e-07,
+        "host_relative_l2": 2.53e-05,
+        "result": "ok"
+      },
+      {
+        "type": 13,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 2.07e-07,
+        "host_relative_l2": 1.84e-05,
+        "result": "ok"
+      },
+      {
+        "type": 19,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 1.34e-07,
+        "host_relative_l2": 2.34e-05,
+        "result": "ok"
+      },
+      {
+        "type": 19,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.63e-07,
+        "host_relative_l2": 9.64e-06,
+        "result": "ok"
+      }
+    ],
+    "1214-gpu0-stock": [
+      {
+        "type": 12,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 4.18e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 12,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.53e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 13,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 2.96e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 13,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 2.22e-07,
+        "host_relative_l2": 0.000638,
+        "result": "FAIL"
+      },
+      {
+        "type": 19,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 3.09e-07,
+        "host_relative_l2": 0.000485,
+        "result": "FAIL"
+      },
+      {
+        "type": 19,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.59e-07,
+        "host_relative_l2": 0.00047,
+        "result": "FAIL"
+      }
+    ],
+    "1214-gpu0-mma": [
+      {
+        "type": 12,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 4.18e-07,
+        "host_relative_l2": 1.65e-05,
+        "result": "ok"
+      },
+      {
+        "type": 12,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.53e-07,
+        "host_relative_l2": 1.55e-05,
+        "result": "ok"
+      },
+      {
+        "type": 13,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 2.96e-07,
+        "host_relative_l2": 2.53e-05,
+        "result": "ok"
+      },
+      {
+        "type": 13,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 2.22e-07,
+        "host_relative_l2": 1.84e-05,
+        "result": "ok"
+      },
+      {
+        "type": 19,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 3.09e-07,
+        "host_relative_l2": 2.34e-05,
+        "result": "ok"
+      },
+      {
+        "type": 19,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.59e-07,
+        "host_relative_l2": 9.64e-06,
+        "result": "ok"
+      }
+    ],
+    "1214-gpu1-stock": [
+      {
+        "type": 12,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 4.3e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 12,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.56e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 13,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 1.32e-07,
+        "host_relative_l2": 0.000632,
+        "result": "FAIL"
+      },
+      {
+        "type": 13,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 2.07e-07,
+        "host_relative_l2": 0.000638,
+        "result": "FAIL"
+      },
+      {
+        "type": 19,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 1.34e-07,
+        "host_relative_l2": 0.000485,
+        "result": "FAIL"
+      },
+      {
+        "type": 19,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.63e-07,
+        "host_relative_l2": 0.00047,
+        "result": "FAIL"
+      }
+    ],
+    "1214-gpu1-mma": [
+      {
+        "type": 12,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 4.3e-07,
+        "host_relative_l2": 1.65e-05,
+        "result": "ok"
+      },
+      {
+        "type": 12,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.56e-07,
+        "host_relative_l2": 1.55e-05,
+        "result": "ok"
+      },
+      {
+        "type": 13,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 1.32e-07,
+        "host_relative_l2": 2.53e-05,
+        "result": "ok"
+      },
+      {
+        "type": 13,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 2.07e-07,
+        "host_relative_l2": 1.84e-05,
+        "result": "ok"
+      },
+      {
+        "type": 19,
+        "shape": "[4096 x 6144]",
+        "gpu_relative_l2": 1.34e-07,
+        "host_relative_l2": 2.34e-05,
+        "result": "ok"
+      },
+      {
+        "type": 19,
+        "shape": "[6144 x 2048]",
+        "gpu_relative_l2": 1.63e-07,
+        "host_relative_l2": 9.64e-06,
+        "result": "ok"
+      }
+    ]
+  }
+}

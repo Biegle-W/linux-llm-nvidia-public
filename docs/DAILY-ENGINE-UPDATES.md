@@ -1,5 +1,9 @@
 # NVIDIA daily engine updates
 
+## 2026-12-12 — Maya follow-up
+
+Maya 1.2.14 (`7feea0ab`) passed the short DSH and unload checks on GLM, DeepSeek and Hy4. The GLM MMQ test used the V100 reference on Ampere. Selecting the MMA reference in a diagnostic copy resolved the mismatch on both cards without changing the kernel or tolerance. Tela 0.5.20 still rejects the video settings. All other tracked revisions were unchanged. [Maya 1.2.14 and the GLM kernel investigation](evidence/MAYA-1214-20261212.md)
+
 ## 2026-12-12: daily run — Maya 1.2.13, HyperQwen 055c7de
 
 Owner's standing daily task, validation test only (short DSH check). Review, before and after: [ENGINE-UPDATES-20261212-DAILY.md](evidence/ENGINE-UPDATES-20261212-DAILY.md).

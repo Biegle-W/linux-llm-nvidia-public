@@ -1,4 +1,4 @@
-# Current state — December 10, 2026
+# Current state — December 12, 2026
 
 Snapshot of what is live. Replace facts here when they change; dated detail goes in evidence docs and [HISTORY.md](HISTORY.md).
 
@@ -9,13 +9,13 @@ Snapshot of what is live. Replace facts here when they change; dated detail goes
 | `qwen27b-hyperqwen` | Qwen3.8-27B AutoRound INT4 (fast heads, INT8 embedding) | HyperQwen-vLLM (vLLM 0.34.0) | 86,016 | `models/engine-tests/qwen38-27b-hyperqwen-fast`, SATA, 16 GB (shared with SGLang) |
 | `qwen27b-sglang` | same checkpoint | SGLang | 57,344 | same as above |
 | `flash-next-strata` | Qwen3.8-Flash-Next GSQ-RCO IQ3_XXS | Strata 0.2.29 (control 0.1.78, Qwen engine 0.1.65 in `runtimes/strata-qwen/`, pinned) + MTP; layers 0-28 on the 3080, 29-47 + head on the 3080 Ti, stage-trimmed | 131,072 | `models/strata/models/IQ3_XXS`, NVMe, 76 GB |
-| `glm-maya` | GLM-5.3-Flash Maya-S24 | Maya 1.2.13 | 65,536 | `models/maya/Maya-S24`, NVMe, 98 GB |
-| `deepseek-maya` | DeepSeek-V4.1-Flash-1017 UD-IQ1_S (Unsloth Dynamic3.1) | Maya 1.2.13 | 32,768 | `models/unsloth/deepseek-v41-1017-dynamic31-8a6ec9cf/UD-IQ1_S`, NVMe shards 1-4 (122 GB) + SATA shard 5 (symlinked), 233 GB total (shared) |
+| `glm-maya` | GLM-5.3-Flash Maya-S24 | Maya 1.2.14 | 65,536 | `models/maya/Maya-S24`, NVMe, 98 GB |
+| `deepseek-maya` | DeepSeek-V4.1-Flash-1017 UD-IQ1_S (Unsloth Dynamic3.1) | Maya 1.2.14 | 32,768 | `models/unsloth/deepseek-v41-1017-dynamic31-8a6ec9cf/UD-IQ1_S`, NVMe shards 1-4 (122 GB) + SATA shard 5 (symlinked), 233 GB total (shared) |
 | `deepseek-unsloth-strata` | same checkpoint | Strata 0.2.13 (engine 0.1.59, DSV4.1 build); frozen, later Strata versions do not run DeepSeek | 32,768 | same as above |
 | `inkling-strata` | Inkling 2 Mini 26B SQ-10 | Strata 0.2.29 (control 0.1.78, `strata-inkling` 0.1.73), both cards with automatic layer split | 131,072 | `models/strata/models/inkling-2-mini`, NVMe, 10.5 GB |
 | `qwen4-35b-strata` | Qwen4-35B-A3B UD-IQ4_XS (Unsloth) | Strata 0.2.29 (signed `strata-q4-lite` 0.1.77 CUDA 13 + control 0.1.78; pinned) + DFlash2 drafter (Q8 pack, block-input tap, spec 6); both cards with automatic layer split, int8 K/V, 8,308 experts in VRAM; thinking off by default | 131,072 | `models/strata/models/qwen4-35b-a3b`, NVMe, 57.33 GB (32.04 GB source GGUF) |
 | `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B SQ-96 | Strata 0.2.29 (control 0.1.78), separate Hy4 engine 0.1.67 | 131,072 | `models/strata/models/hy4-flash`, NVMe, 158.10 GB |
-| `hy4-flash-maya` | Tencent Hy4-Flash 220B-A12B Maya-L | Maya 1.2.13, separate Hy4 engine on both cards | 131,072 | `models/maya-hy4/hy4-flash-maya-l`, SATA SSD, 152.87 GB served (162.5 GB installed) |
+| `hy4-flash-maya` | Tencent Hy4-Flash 220B-A12B Maya-L | Maya 1.2.14, separate Hy4 engine on both cards | 131,072 | `models/maya-hy4/hy4-flash-maya-l`, SATA SSD, 152.87 GB served (162.5 GB installed) |
 
 Every entry runs under 87.77 GiB soft / 89.77 GiB hard worker RAM with 2 GiB host reserve, except `hy4-flash-maya`, whose soft cap equals its 89.77 GiB hard limit (owner-approved). ComfyUI image (Qwen Turbo, FLUX3 Klein, MiniMax H3 Image) and video (Wan 2.2 5B, LTX 2.3 Mesh) entries run from desktop launchers; see [COMFY-VIDEO-HD-ENTRIES-20261105.md](evidence/COMFY-VIDEO-HD-ENTRIES-20261105.md).
 
@@ -58,7 +58,8 @@ Tool-calling ranking (shared item list with AMD since November 26; main ranking 
 
 ## Recent changes (newest first)
 
-- **Dec 12:** Maya 1.2.13 (`b770796`, first install from the reduced build and through the fixed `engine_update.py`) and HyperQwen `055c7de`; all four entries pass the short DSH check. One Maya build test (`glmd_mmq_ids_test`) fails on both cards, open item. [Evidence](evidence/ENGINE-UPDATES-20261212-DAILY.md)
+- **Dec 12:** Maya 1.2.14 (`7feea0ab`) passed the short DSH and unload checks on GLM, DeepSeek and Hy4. The GLM MMQ test used the V100 reference on Ampere. Selecting the MMA reference in a diagnostic copy resolved the mismatch on both cards without changing the kernel or tolerance. [Maya 1.2.14 and the GLM kernel investigation](evidence/MAYA-1214-20261212.md)
+- **Dec 12 (earlier):** Maya 1.2.13 (`b770796`, first install from the reduced build and through the fixed `engine_update.py`) and HyperQwen `055c7de`; all four entries pass the short DSH check. One Maya build test (`glmd_mmq_ids_test`) failed on both cards. See the investigation above. [Evidence](evidence/ENGINE-UPDATES-20261212-DAILY.md)
 - **Dec 11 (evening):** `scripts/engine_update.py` fixed (owner: "Yes"): a hands-on swap is no longer rolled back by the recovery that its own after-check starts, and `commit` fails when production does not hold what the swap installed. 12 new tests; no runtime change. [Ledger](DAILY-ENGINE-UPDATES.md)
 - **Dec 11:** HyperQwen environment rebuilt at `f7230da` (two JSON encoder packages added upstream; vLLM 0.34.0 and patches unchanged); `qwen27b-hyperqwen` passes twice at 63.5 tok/s. [Evidence](evidence/ENGINE-UPDATES-20261211-DAILY.md)
 - **Dec 11:** NVIDIA driver 620.73.04 (a system update at 03:01, owner's reboot at 07:09; unlock VERIFIED): every route but the pinned Qwen4 passes the short DSH check on it. Maya 1.2.11 (`fd5ebf6`) installed by hand; all three Maya entries pass. The first swap with `scripts/engine_update.py` was undone by the updater's recovery; reinstalled with pre-images. [Evidence](evidence/ENGINE-UPDATES-20261211-DAILY.md)
@@ -126,12 +127,14 @@ Entries before November 15 are in [HISTORY.md](HISTORY.md).
 
 ## Open items
 
-- **Tela MiniMax H3** stays pinned on `v0.5.1`: `v0.5.18` (`cu134`) passed `tela doctor` and the 1024² image check (`4.82 s`) on Dec 9 but failed `/v1/videos` with HTTP 400 because upstream changed `lora` and `quant` to `HttpPolicy::deny`, preventing one `tela serve` process from serving both the LoRA-free image model and the 8-step turbo video model. Still has only short checks (no image editing, Ref2VA, I2V, or 600 s idle-stop test). [ENGINE-UPDATES-20261209-DIFFUSION.md](evidence/ENGINE-UPDATES-20261209-DIFFUSION.md) · [TELA-H3-ENTRY-20261207.md](evidence/TELA-H3-ENTRY-20261207.md)
+- **Hy4 Maya 1.2.14** had one unexplained slow prefill (28.5 tok/s, 193.74 s to first token). The matched repeat passed at 139.5 tok/s and 39.77 s. Watch the next validation.
+
+- **Tela MiniMax H3** stays pinned on `v0.5.1`. The v0.5.20 source still denies per-request LoRA and quantization changes. Previously, `v0.5.18` (`cu134`) passed `tela doctor` and the 1024² image check (`4.82 s`) on Dec 9 but failed `/v1/videos` with HTTP 400 because upstream changed `lora` and `quant` to `HttpPolicy::deny`, preventing one `tela serve` process from serving both the LoRA-free image model and the 8-step turbo video model. Still has only short checks (no image editing, Ref2VA, I2V, or 600 s idle-stop test). [ENGINE-UPDATES-20261209-DIFFUSION.md](evidence/ENGINE-UPDATES-20261209-DIFFUSION.md) · [TELA-H3-ENTRY-20261207.md](evidence/TELA-H3-ENTRY-20261207.md)
 - **`hy4-flash-maya`** completed the 49-item short tool-use rerun on Nov 24-25 (48.1 against `hy4-flash-strata` 58.5) and the Dec 4 rank tier (54/75, tied with `hy4-flash-strata`), though it still runs with its soft cap equal to the 89.77 GiB hard limit and spends 5-7 minutes measuring its prompt route on cold starts until `hy4-prompt-route.txt` settles.
 - **MiniMax H3 Image** has only the short square-image checks: no image editing, one non-square size, and the saved workflow has not been opened in the browser UI. 4096² leaves about 0.5 GiB on the 3080 Ti. [MINIMAX-H3-IMAGE-20261115.md](evidence/MINIMAX-H3-IMAGE-20261115.md)
 - **`deepseek-unsloth-strata` is frozen on Strata 0.2.13.** Upstream dropped DeepSeek in 0.2.14, so this profile gets no more engine fixes; `deepseek-maya` runs the same checkpoint on an engine that is still updated. Keeping or retiring the Strata profile is the owner's call. [ENGINE-UPDATES-20261115-MAYA-1165-STRATA-0214.md](evidence/ENGINE-UPDATES-20261115-MAYA-1165-STRATA-0214.md)
 - **ComfyUI 0.48.0 and Raylight 1.12.0** (promoted Dec 9) have only the short 1024² image and 512x288 video checks; the earlier image models' 2048² and the 720p and 1080p video sizes were not re-run on 0.45.0–0.48.0 (MiniMax H3 Image was measured on 0.45.0 at 2048² and 4096²). Raylight 1.12.0 disabled USP for Wan 2.2 5B TI2V, so the isolated Raylight trial stage now runs CFG=2 + FSDP (`28.50 s` repeat, 12.4% faster than `1.11.0`'s `32.53 s`). [ENGINE-UPDATES-20261209-DIFFUSION.md](evidence/ENGINE-UPDATES-20261209-DIFFUSION.md)
-- **Current engines (Strata 0.2.29, Maya 1.2.13, HyperQwen vLLM 0.34.0 `055c7de`)** have short-check validation figures only; no long-context or sustained run has been repeated since November 7.
+- **Current engines (Strata 0.2.29, Maya 1.2.14, HyperQwen vLLM 0.34.0 `055c7de`)** have short-check validation figures only; no long-context or sustained run has been repeated since November 7.
 - **Quality benchmark gaps:** none of the ranked entries was run with thinking on (only the Inkling 2 Mini trial, which cannot turn it off); samples are screening-size.
 - **Cross-server sync items (`router/shared/` & `benchmarks/shared/`):** coordinate with `linux-llm-amd` to add upstream client-disconnect cancellation in `shared_hub.py`, fix the lockless `connection.sock` race in `shared_web_search.py`, and update the `qwen4-35b-strata` description in `benchmarks/shared/models.json` from PR #7774 to PR #7797 + DFlash2.
 - Possible follow-up from Nov 7 research: the DeepSeek entries still use the automatic layer split and might gain from the same hand-set split sweep that helped Flash-Next.
