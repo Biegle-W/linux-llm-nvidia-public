@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Cross-server validation and rankings — December 12, 2026
+
+Qwen4 joined the seven-model shared registry. Nine API IDs are common. Both servers use the same strict read task, client timing report and 45-item ranking checkpoint. The earlier 75-item analysis remains supplemental. Hardware-specific profiles and serving policies stayed in place.
+
 ## Paired DSH checks and CUDA test selection — December 12, 2026
 
 The hands-on updater reuses each profile’s proof file and saves full comparison inputs. Short validation also records optional worker paging counters. The Maya builder and installed MMQ test select the CUDA reference by compute capability. Both cards passed at the original tolerance. Serving settings and promotion thresholds are unchanged.

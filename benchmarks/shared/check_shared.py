@@ -71,6 +71,15 @@ def check(server, root=ROOT, tooluse_manifest=None, check_routes=True):
         missing = want - routes
         if missing and check_routes:
             errors.append(f"{m['model']}: route(s) not enabled here: {', '.join(sorted(missing))}")
+    mapped = [pair.get(server) for pair in models['api_names'].values()]
+    if set(mapped) != listed or len(set(mapped)) != len(mapped):
+        errors.append('Every shared route must have exactly one API name')
+    for name, pair in models['api_names'].items():
+        if not any(all(pair.get(side) in m[side]['routes'] for side in ('amd','nvidia'))
+                   for m in models['models']):
+            errors.append(f'{name}: API name must map to the same underlying model')
+    if spec['rank_tier'].get('headline_checkpoint') != 45:
+        errors.append('Expected the shared 45-item ranking checkpoint')
     pending = {r for u in models['extra'] if server in ([u['server']] if isinstance(u['server'], str) else u['server'])
                for r in u['routes']}
     for r in sorted(routes - listed):
@@ -109,8 +118,20 @@ def main(argv=None):
     ap.add_argument('--root', type=Path, default=ROOT)
     ap.add_argument('--tooluse-manifest', type=Path)
     ap.add_argument('--skip-routes', action='store_true', help='skip check 2 (for a public mirror whose registries are not current)')
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument('--peer', action='store_true', help='Compare live IDs and shared files over the server SSH alias')
+    mode.add_argument('--snapshot', action='store_true', help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     errors, notes = check(a.server, a.root, a.tooluse_manifest, not a.skip_routes)
+    if a.snapshot or a.peer:
+        if not (HERE / 'dsh_contract.py').exists():
+            ap.error('Peer checking is available only in the private server checkout')
+        from dsh_contract import snapshot, check_peer
+    if not errors and a.snapshot:
+        print(json.dumps(snapshot(a.server, a.root)))
+        return 0
+    if not errors and a.peer:
+        check_peer(a.server, a.root)
     for n in notes: print('note:', n)
     for e in errors: print('MISMATCH:', e)
     print('shared models and benchmarks: ' + ('OK' if not errors else f'{len(errors)} mismatch(es)'))

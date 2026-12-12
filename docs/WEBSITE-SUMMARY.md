@@ -27,7 +27,17 @@ Sources include config/maintained-profiles.json, config/daily-update-versions.js
 
 ## Speed (standard short tool-call check)
 
-One short DSH web-client tool call on a roughly 5.6K–7K-token prompt, followed by the tool result, a follow-up and an owned unload. Rates and first-token time refer to the first call and exclude model load. Each row uses one passing run on the serving build, selected by fastest decode within the current engine and control combination.
+### Shared client validation (dsh-client-v1)
+
+| API ID | Prompt / answer | Prompt / TTFT (tok/s) | First token (s) | Client decode (tok/s) | Cached tokens | Date |
+|---|---:|---:|---:|---:|---|---|
+| qwen3.8-27b-vllm | 5,825 / 39 | 2,102.8 | 2.77 | 83.4 | Unknown | 2026-12-12 |
+
+Single strict DSH run, load excluded. Gross prompt rate includes any cache reuse. Client decode uses the first and last meaningful streamed deltas and can be distorted by buffering.
+
+### Historical speed records
+
+One short DSH web-client tool call on a roughly 5.6K–7K-token prompt, followed by the tool result, a follow-up and an owned unload. Rates and first-token time refer to the first call and exclude model load. Historical rows use engine timings where available. They are not interchangeable with client estimates. For new cross-server reports use dsh-client-v1 effective prefill, client first token and client decode, with cache state, prompt and answer counts, build, context and storage. Report the first valid run and label any repeat separately.
 
 | Route | Prefill (tok/s) | Time to first token (s) | Decode (tok/s) | Prompt tokens | Date | Engine version measured | Source | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -65,20 +75,20 @@ The SGLang token count comes from docs/evidence/validation-results/20261105-engi
 
 ## Main quality ranking: rank tier (shared with the AMD server)
 
-| Rank | Model | Quant | Engine | Route | Correct /75 | Group | Core /30 | Correct /45 | Items answered | Minutes | Date | Source |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Qwen3.8-27B | AutoRound INT4 | SGLang | qwen3.8-27b-sglang | 62 | A | 25 | 37 | 82 of 144 | 14.9 of 15 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
-| 1 | Qwen3.8-27B | AutoRound INT4 | HyperQwen-vLLM | qwen3.8-27b-vllm | 62 | A | 28 | 39 | 77 of 144 | 14.6 of 15 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
-| 1 | Qwen3.8-Flash-Next | IQ3_XXS | Strata | qwen3.8-flash-next-strata | 62 | A B | 25 | 38 | 111 of 144 | 14.6 of 15 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
-| 4 | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S | Strata | deepseek-v4.1-flash-strata | 60 | A | 25 | 36 | 75 of 144 | 30.0 of 30 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
-| 5 | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S | Maya | deepseek-v4.1-flash-maya | 58 | A B | 22 | 33 | 75 of 144 | 29.5 of 30 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
-| 6 | Tencent Hy4-Flash 220B-A12B | Maya-L | Maya | hy4-flash-maya | 54 | A B | 19 | 30 | 118 of 144 | 30.0 of 30 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
-| 6 | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | hy4-flash-strata | 54 | A B | 19 | 30 | 115 of 144 | 29.1 of 30 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
-| 8 | Qwen4-35B-A3B | UD-IQ4_XS | Strata (PR #7774 build) | qwen4-35b-strata | 53 | A B | 21 | 32 | 144 of 144 | 6.4 of 30 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
-| 9 | GLM-5.3-Flash | Maya-S24 | Maya | glm-5.3-flash-maya | 44 | B C | 16 | 24 | 144 of 144 | 22.2 of 30 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
-| 10 | Inkling 2 Mini 26B | SQ-10 | Strata | inkling-2-mini-strata | 27 | C | 11 | 16 | 134 of 144 | 15.0 of 15 | 2026-12-04 | docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md |
+| Rank | Route | Correct /45 | Core /30 | Items answered in budget |
+|---:|---|---:|---:|---:|
+| 1 | `qwen3.8-27b-vllm` | 39 | 28 | 77 |
+| 2 | `qwen3.8-flash-next-strata` | 38 | 25 | 111 |
+| 3 | `qwen3.8-27b-sglang` | 37 | 25 | 82 |
+| 4 | `deepseek-v4.1-flash-strata` | 36 | 25 | 75 |
+| 5 | `deepseek-v4.1-flash-maya` | 33 | 22 | 75 |
+| 6 | `qwen4-35b-strata` | 32 | 21 | 144 |
+| 7 | `hy4-flash-maya` | 30 | 19 | 118 |
+| 7 | `hy4-flash-strata` | 30 | 19 | 115 |
+| 9 | `glm-5.3-flash-maya` | 24 | 16 | 144 |
+| 10 | `inkling-2-mini-strata` | 16 | 11 | 134 |
 
-The main quality ranking on both servers since 2026-12-04 (owner: "they should be the same"): 144 frozen public-suite items (MMLU-Pro, MATH-500 and AIME, BigCodeBench, IFEval, MuSR, BFCL single turn), a 30-item core every route must answer, then as many as fit in 15 minutes (smaller models) or 30 (larger); temperature 0, thinking off. Definition: benchmarks/shared/rank/README.md. All eleven routes enabled then ran it on 2026-12-04; Kolibri 1.1 (kolibri-1.1-llamacpp, 56 of 75) was retired on 2026-12-05 and is no longer listed. Ranked by correct answers of the first 75 items, the largest checkpoint every route reached. Group letters come from exact paired McNemar tests with Holm correction (alpha 0.05); routes sharing a letter are not separated. Inkling's score is mostly unreadable double answers (22 of 75 malformed).
+Both servers rank strict correct answers on the first 45 frozen items, with ties. The shared 144-item rank tier uses a 30-item core, temperature 0, thinking off and a 15 or 30 minute budget after warm-up. These are December 4 results for currently enabled routes. See [measured builds and supplemental 75-item results](evidence/RANK-TIER-ALL-ROUTES-20261204.md). Statistical groups at 75 do not apply to 45.
 
 ## Quality ranking (short tool-use test)
 

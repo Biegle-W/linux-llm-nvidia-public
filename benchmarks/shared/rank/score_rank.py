@@ -293,7 +293,13 @@ def markdown(r):
              'Wilson intervals are pointwise approximations for a fixed item mix. Each ranking and the longest-shared '
              'table uses its own exact two-sided McNemar/Holm family at α=0.05. No simultaneous guarantee across tables. '
              'Shared letters mean no detected difference, not equivalence. Minutes always refer to the whole run.', '']
-    for label, scope in [('Core ranking', r['core']), *[('Extended ranking', e) for e in r['extended']]]:
+    headline = next((e for e in r['extended'] if e['prefix_n'] == 45), None)
+    scopes = [('Main ranking', headline)] if headline else []
+    if not headline and 45 in r['prefix_checkpoints']:
+        lines += ['Main ranking unavailable at 45 items. See coverage below.', '']
+    scopes.append(('Core ranking', r['core']))
+    scopes.extend(('Extended ranking', e) for e in r['extended'] if e is not headline)
+    for label, scope in scopes:
         lines += [f"## {label}: first {scope['prefix_n']} items", ''] + scope_markdown(scope)
     if r['skipped_checkpoints']:
         lines += ['Extended rankings omitted (fewer than three eligible routes): ' + ', '.join(

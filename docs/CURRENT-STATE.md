@@ -1,8 +1,8 @@
 # Current state — December 12, 2026
 
-Snapshot of what is live. Replace facts here when they change; dated detail goes in evidence docs and [HISTORY.md](HISTORY.md).
+Seven underlying models and nine shared API names match AMD. The tenth NVIDIA route is a second Hy4 engine. Run `python3 benchmarks/shared/check_shared.py --server nvidia --peer` during maintenance to check both live catalogs and both shared trees. Replace facts here when they change; dated detail goes in evidence docs and [HISTORY.md](HISTORY.md).
 
-## Ten enabled text models (`/v1/models`)
+## Ten enabled text routes (`/v1/models`)
 
 | API id | Model / quant | Engine | Context | Weights (location, size) |
 |---|---|---|---:|---|
@@ -25,7 +25,7 @@ Last long-prompt speeds for `flash-next-strata` (Nov 7 on Strata 0.2.11, no cach
 
 ## Main quality ranking: rank tier
 
-Shared with the AMD server since December 4 (owner: "they should be the same"; [benchmarks/shared/rank](../benchmarks/shared/rank/README.md)). All eleven routes enabled then ran it on December 4. Correct of the first 75 items (the checkpoint all share): qwen3.8-27b-sglang, qwen3.8-27b-vllm and qwen3.8-flash-next-strata 62, deepseek-v4.1-flash-strata 60, deepseek-v4.1-flash-maya 58, kolibri-1.1-llamacpp 56 (retired December 5), hy4-flash-maya and hy4-flash-strata 54, qwen4-35b-strata 53, glm-5.3-flash-maya 44, inkling-2-mini-strata 27. Paired McNemar/Holm separates 12 of 55 pairs: Inkling below all, GLM below both Qwen3.8-27B routes and DeepSeek on Strata; the top nine form one group. [Results](evidence/RANK-TIER-ALL-ROUTES-20261204.md)
+**Main quality ranking.** Both servers use strict correct answers on the first 45 items of the frozen 144-item rank tier. The first 30 are the core. Temperature 0, thinking off, 15 minutes for smaller models and 30 for larger ones. On December 4, Qwen3.8-27B vLLM scored 39/45, Flash-Next 38/45 and Qwen3.8-27B SGLang 37/45. These are raw counts. [Full ranking](WEBSITE-SUMMARY.md) · [Original results and 75-item analysis](evidence/RANK-TIER-ALL-ROUTES-20261204.md)
 
 ## Tool-calling ranking: short tool-use test
 
@@ -137,7 +137,7 @@ Entries before November 15 are in [HISTORY.md](HISTORY.md).
 - **ComfyUI 0.48.0 and Raylight 1.12.0** (promoted Dec 9) have only the short 1024² image and 512x288 video checks; the earlier image models' 2048² and the 720p and 1080p video sizes were not re-run on 0.45.0–0.48.0 (MiniMax H3 Image was measured on 0.45.0 at 2048² and 4096²). Raylight 1.12.0 disabled USP for Wan 2.2 5B TI2V, so the isolated Raylight trial stage now runs CFG=2 + FSDP (`28.50 s` repeat, 12.4% faster than `1.11.0`'s `32.53 s`). [ENGINE-UPDATES-20261209-DIFFUSION.md](evidence/ENGINE-UPDATES-20261209-DIFFUSION.md)
 - **Current engines (Strata 0.2.29, Maya 1.2.14, HyperQwen vLLM 0.34.0 `055c7de`)** have short-check validation figures only; no long-context or sustained run has been repeated since November 7.
 - **Quality benchmark gaps:** none of the ranked entries was run with thinking on (only the Inkling 2 Mini trial, which cannot turn it off); samples are screening-size.
-- **Cross-server sync items (`router/shared/` & `benchmarks/shared/`):** coordinate with `linux-llm-amd` to add upstream client-disconnect cancellation in `shared_hub.py`, fix the lockless `connection.sock` race in `shared_web_search.py`, and update the `qwen4-35b-strata` description in `benchmarks/shared/models.json` from PR #7774 to PR #7797 + DFlash2.
+- **Cross-server sync items (`router/shared/` & `benchmarks/shared/`):** coordinate with `linux-llm-amd` to add upstream client-disconnect cancellation in `shared_hub.py`, and fix the lockless `connection.sock` race in `shared_web_search.py`.
 - Possible follow-up from Nov 7 research: the DeepSeek entries still use the automatic layer split and might gain from the same hand-set split sweep that helped Flash-Next.
 
 

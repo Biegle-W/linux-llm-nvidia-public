@@ -3,6 +3,22 @@ import http.client,json,threading,time,urllib.request
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
 from benchmark_models import metric_delta
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'benchmarks/shared'))
+# The standalone public reference has no private comparison module.
+try:
+ from dsh_contract import client_report, meaningful_delta
+except ModuleNotFoundError as exc:
+ if exc.name != 'dsh_contract': raise
+ client_report = None
+ def meaningful_delta(event):
+  for choice in event.get('choices', []):
+   delta = choice.get('delta') or {}
+   if delta.get('content') or delta.get('reasoning_content'): return True
+   for call in delta.get('tool_calls') or []:
+    fn = call.get('function') or {}
+    if fn.get('name') or fn.get('arguments'): return True
+  return False
 class ToolMetrics:
  def __init__(self,output,key,model,upstream_port=10100,backend_model=None,ownership_check=None,request_transform=None):
   self.output=Path(output);self.key=key;self.model=model;self.claimed=False;self.lock=threading.Lock();self.completed=threading.Event()
@@ -42,11 +58,7 @@ class ToolMetrics:
        try:
         event=json.loads(payload);usage=event.get('usage') or usage;native=event.get('timings') or native
         if event.get('error'):record['backend_error']=True
-        meaningful=False
-        for choice in event.get('choices',[]):
-         delta=choice.get('delta') or {};meaningful=meaningful or bool(delta.get('content') or delta.get('reasoning_content'))
-         for tc in delta.get('tool_calls',[]):meaningful=meaningful or bool((tc.get('function') or {}).get('name') or (tc.get('function') or {}).get('arguments'))
-        if meaningful:
+        if meaningful_delta(event):
          now=time.perf_counter()-started
          if first is None:first=now
          last=now;chunks+=1
@@ -73,6 +85,7 @@ class ToolMetrics:
    except (ValueError,TypeError,IndexError):return 0
   prompt=u.get('prompt_tokens');count=u.get('completion_tokens');cached=(u.get('prompt_tokens_details') or {}).get('cached_tokens',n.get('cache_n',0)) or 0
   r.update(prompt_tokens=prompt,output_tokens=count,cached_tokens=cached,native_timings=n,client_ttft_s=first,client_last_token_s=last,meaningful_sse_chunks=chunks,generation_wall_s=time.perf_counter()-start,usage=u)
+  if client_report: r['client_report']=client_report(u,first,last,chunks,n)
   r['prefill_tps']=n.get('prompt_per_second');r['prefill_method']='native request timings' if r['prefill_tps'] else None
   if not r['prefill_tps'] and prompt is not None:
    metric='sglang:per_stage_req_latency_seconds' if self.model.endswith('sglang') else 'vllm:request_prefill_time_seconds';stage='prefill_forward' if self.model.endswith('sglang') else None

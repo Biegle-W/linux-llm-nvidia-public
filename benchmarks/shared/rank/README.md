@@ -1,5 +1,7 @@
 # Rank tier: the shared main quality ranking
 
+Use the first 45 scored items in frozen order as the common headline on both servers. Report strict correct counts, tied ranks, the 30-item core and total coverage. A missing grade within the first 45 makes that route ineligible for the headline. Preserve longer comparisons separately.
+
 Owner, December 4, 2026: both servers have the same quality tests. Since then the rank tier, built on AMD on November 25, is the **main quality ranking on both servers**. The [short tool-use test](../README.md#tests) is the tool-calling ranking on both. This folder is byte-identical in both private repositories, like the rest of `benchmarks/shared/`. It runs only when the owner asks for it.
 
 ## What is shared

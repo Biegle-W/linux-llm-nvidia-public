@@ -1,6 +1,6 @@
 {
   "purpose": "Benchmark definitions both LLM servers use, so results from the AMD and NVIDIA servers are measured the same way. Hardware-specific parts (engines, launch settings, guards, load caps) stay in each server's own repository.",
-  "updated": "2026-12-04",
+  "updated": "2026-12-12",
   "test_types": "Two kinds of test (owner, December 4, 2026): the validation test, which finishes in minutes and shows that a model works in the harness, and the quality ranking, which is longer and runs only when the owner asks for it. Since December 4 both servers have the same two quality rankings: the rank tier (main) and the short tool-use test (tool calling).",
   "quality_ranking": {
     "name": "short tool-use test",
@@ -76,7 +76,7 @@
     "file_sha256": {
       "rank-items.json": "caf36d87640be51379923af7e6134801cc91f8681f49e0eb2ed431707aee5cd3",
       "run_rank.py": "e5c56191ec177bbc94e072b6aad4d3fff427b55104fe405d8d634de49365aba7",
-      "score_rank.py": "756ad3b449f13701b0cceab4eccbfbc13f09e0a83d478743e576de69110df3ac",
+      "score_rank.py": "3dd2ffe072e3e5200fe3b774557b653bf3de5996a1a9c84fee408e2c576416bc",
       "pub/run_pub.py": "185e29ed8592608a701689c2c6c5b2d915e265917cbdd85933a263f2f94390b9",
       "pub/suite_pub.py": "15347a3057b5b0e57cdcb3ba156beb9e9c0d3d77a1dd4636277dc2cf72da7ce2",
       "pub/grade_pub.py": "b6fcd26d19feda9d1ef4dd01d179c51a2125f677a4e5cece5cae5be1113deba2",
@@ -94,7 +94,9 @@
       "amd": "benchmarks/shared/rank through the hub (127.0.0.1:30100), speed file hardware/quant-eval/rank/speeds.json",
       "nvidia": "benchmarks/shared/rank through the router (127.0.0.1:10100) with the local API key, speed file config/rank-speeds.json"
     },
-    "when": "only when the owner asks for it; never as part of an engine update, a new model or new weights"
+    "when": "only when the owner asks for it; never as part of an engine update, a new model or new weights",
+    "headline_checkpoint": 45,
+    "headline_rule": "Rank on strict correct out of the first 45 frozen items. Equal counts tie. Report the 30-item core and coverage separately. Incomplete routes remain unranked. Longer checkpoints are supplemental."
   },
   "validation_test": {
     "name": "validation test",
@@ -105,7 +107,7 @@
       "one strict DSH read-tool round trip through the server's router or hub, then an owned unload"
     ],
     "runners": {
-      "amd": "MANUALUPD_RECHECK=1 python3 -B <manual update driver> recheck <engine> (strict DSH check through the hub)",
+      "amd": "Guarded hardware/daily-update/short_cases.py run_case via the manual update driver",
       "nvidia": "scripts/daily_engine_update.py --smoke-current PROFILE"
     },
     "not_included": "the gBench template and tool cases (gbench_template_cases), a quality test since December 4"
@@ -141,7 +143,8 @@
       "context",
       "weights size GB and drive"
     ],
-    "label": "say whether the prompt cache was reused and that one run is one run"
+    "label": "say whether the prompt cache was reused and that one run is one run",
+    "client_metrics": "First streamed tool request, excluding load. Client TTFT to the first meaningful delta. Gross client prompt rate = total prompt tokens / client TTFT. Effective prompt rate = uncached prompt tokens / client TTFT when known. Client decode = (answer tokens - 1) / (last - first meaningful delta) when observable. Keep native rates separately."
   },
   "not_shared": {
     "amd": [

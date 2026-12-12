@@ -1,6 +1,6 @@
 {
   "purpose": "The model set both LLM servers serve. Each server picks its own weights, quant, context and placement for its hardware (owner, November 26, 2026: different weights are fine, the same models are the goal). A model is matched when both servers list at least one route for it. Routes only one server runs are listed under extra and stay as they are.",
-  "updated": "2026-12-05",
+  "updated": "2026-12-12",
   "api_names_note": "Owner, November 26: the model names clients see through each server's API match. Each key of api_names is the shared API name; amd and nvidia give the internal route it serves on that server. /v1/models lists the shared names. The internal route ids are still accepted, so saved client selections keep working. Extra routes keep their own name.",
   "api_names": {
     "qwen3.8-27b-vllm": {
@@ -34,6 +34,10 @@
     "hy4-flash-strata": {
       "amd": "hy4-flash-sq-64-strata",
       "nvidia": "hy4-flash-strata"
+    },
+    "qwen4-35b-strata": {
+      "amd": "qwen4-35b-strata",
+      "nvidia": "qwen4-35b-strata"
     }
   },
   "models": [
@@ -150,6 +154,24 @@
         ],
         "weights": "SQ-96"
       }
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "engines": [
+        "Strata"
+      ],
+      "amd": {
+        "routes": [
+          "qwen4-35b-strata"
+        ],
+        "weights": "UD-IQ4_XS + DFlash2"
+      },
+      "nvidia": {
+        "routes": [
+          "qwen4-35b-strata"
+        ],
+        "weights": "UD-IQ4_XS + DFlash2"
+      }
     }
   ],
   "extra": [
@@ -161,18 +183,6 @@
       ],
       "note": "Second engine for Hy4-Flash, which both servers serve on Strata. Runs only on NVIDIA; kept as it is.",
       "api_name": "hy4-flash-maya"
-    },
-    {
-      "model": "Qwen4-35B-A3B",
-      "server": [
-        "amd",
-        "nvidia"
-      ],
-      "routes": [
-        "qwen4-35b-strata"
-      ],
-      "note": "UD-IQ4_XS on Strata on both servers, same route id. AMD (since December 4; one card, HIP gfx1100): pinned source build, Strata 0.2.28 + PR #7797 with the DFlash2 drafter since December 7. NVIDIA: signed Strata v0.2.29 (q4_lite 0.1.77, control 0.1.78) since December 10. Kept as an extra item.",
-      "api_name": "qwen4-35b-strata"
     }
   ]
 }

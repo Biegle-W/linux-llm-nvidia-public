@@ -12,6 +12,7 @@ Promotion policy is unchanged: promote unless it really breaks ([policy](DAILY-E
 cd ~/Desktop/linux-llm-nvidia
 gpu-unlock-health status --brief                                 # must say VERIFIED; never create data/GPU-LOCK by hand
 systemctl --user is-enabled nvidia-daily-engine-update.timer     # expect: disabled
+python3 benchmarks/shared/check_shared.py --server nvidia --peer # compare both live catalogs and shared trees
 python3 scripts/engine_update.py check                           # read-only discovery, no GPU
 ```
 
