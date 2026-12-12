@@ -10,18 +10,18 @@ This file supplies the NVIDIA tables on the biegle.ca test-results page. Since 2
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | qwen27b-hyperqwen | Qwen3.8-27B | AutoRound-INT4-fast-heads-INT8-embedding | HyperQwen-vLLM | vLLM 0.34.0 (HyperQwen b5f89fbe1ab5) | 86016 | 15.792 | SATA | VRAM only |
 | qwen27b-sglang | Qwen3.8-27B | AutoRound-INT4-fast-heads-INT8-embedding | SGLang | d61ded5b9e2d | 57344 | 15.792 | SATA | VRAM only |
-| flash-next-strata | Qwen3.8-Flash-Next | IQ3_XXS | Strata | 0.2.29 (control 0.1.78, Qwen 0.1.65 pinned) | 131072 | 75.840 | NVMe | streamed from SSD |
+| flash-next-strata | Qwen3.8-Flash-Next | IQ3_XXS | Strata | 0.2.30 (control 0.1.79, Qwen 0.1.65 pinned) | 131072 | 75.840 | NVMe | streamed from SSD |
 | glm-maya | GLM-5.3-Flash | Maya-S24 | Maya | 1.2.14 | 65536 | 94.702 | NVMe | streamed from SSD |
 | deepseek-maya | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S (Unsloth Dynamic3.1) | Maya | 1.2.14 | 32768 | 232.97960842 | NVMe | streamed from SSD |
 | deepseek-unsloth-strata | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S (Unsloth Dynamic3.1) | Strata | 0.2.13 (DSV4.1 0.1.59, frozen) | 32768 | 232.97960842 | NVMe | streamed from SSD |
-| inkling-strata | Inkling 2 Mini 26B | SQ-10 | Strata | 0.2.29 (control 0.1.78, Inkling 0.1.73) | 131072 | 10.4715264 | SATA | VRAM only |
+| inkling-strata | Inkling 2 Mini 26B | SQ-10 | Strata | 0.2.30 (control 0.1.79, Inkling 0.1.73) | 131072 | 10.4715264 | SATA | VRAM only |
 | qwen4-35b-strata | Qwen4-35B-A3B | UD-IQ4_XS (Unsloth) | Strata | 0.2.29 signed release (`strata-q4-lite` 0.1.77 + control 0.1.78), DFlash2 drafter, pinned | 131072 | 32.036540704 | SATA | partly in system memory |
-| hy4-flash-strata | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | 0.2.29 (control 0.1.78, Hy4 0.1.67) | 131072 | 158.096740352 | NVMe | partly in system memory |
+| hy4-flash-strata | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | 0.2.30 (control 0.1.79, Hy4 0.1.67) | 131072 | 158.096740352 | NVMe | partly in system memory |
 | hy4-flash-maya | Tencent Hy4-Flash 220B-A12B | Maya-L | Maya | 1.2.14 | 131072 | 152.87284608 | SATA | streamed from SSD |
 
 Weight sizes are decimal GB of served checkpoint files. The two dense Qwen routes share one checkpoint, as do the two DeepSeek routes (all five shards on one NVMe device). Hy4 on Strata uses the 3080 Ti with all experts in RAM and reads its Engram table from NVMe. Hy4 on Maya maps experts into the file cache, caches a fraction on both cards and reads table rows from SATA. Qwen4-35B-A3B keeps 8,308 experts in VRAM across the two cards and reads the rest from RAM after loading from SATA.
 
-Maya 1.2.14 and Strata 0.2.29 (control 0.1.78) are serving as of December 12; `flash-next-strata` keeps Qwen engine 0.1.65 in `runtimes/strata-qwen/` (`config/flash-next-strata-runtime.json`, hash-verified at launch); see `docs/evidence/MAYA-1214-20261212.md`.
+Strata 0.2.30 (Control 0.1.79) serves Flash-Next, Hy4 and Inkling. Flash-Next keeps its hash-verified Qwen engine 0.1.65. Qwen4 stays on 0.2.29 and DeepSeek stays on 0.2.13. Maya remains at 1.2.14.
 
 Sources include config/maintained-profiles.json, config/daily-update-versions.json, config/sglang-runtime.json, docs/CURRENT-STATE.md, docs/DAILY-ENGINE-UPDATES.md, docs/evidence/QUALITY-BENCHMARK-20261111.md and the Hy4 trial records below.
 
@@ -33,7 +33,9 @@ Sources include config/maintained-profiles.json, config/daily-update-versions.js
 |---|---:|---:|---:|---:|---|---|
 | qwen3.8-27b-vllm | 5,825 / 39 | 2,102.8 | 2.77 | 83.4 | Unknown | 2026-12-12 |
 | qwen4-35b-strata | 5,726 / 39 | 3,493.7 | 1.64 | 186.6 | 0 | 2026-12-12 |
-| inkling-2-mini-strata | 6,965 / 64 | 2,078.0 | 3.35 | 67.8 | 0 | 2026-12-12 |
+| qwen3.8-flash-next-strata | 5,599 / 41 | 1,218.9 | 4.59 | 85.0 | 0 | 2026-12-12 |
+| hy4-flash-strata | 5,532 / 29 | 208.0 | 26.59 | 39.3 | 0 | 2026-12-12 |
+| inkling-2-mini-strata | 6,965 / 89 | 2,084.7 | 3.34 | 66.9 | 0 | 2026-12-12 |
 | deepseek-v4.1-flash-maya | 5,712 / 62 | 180.1 | 31.71 | 7.7 | 0 | 2026-12-12 |
 | deepseek-v4.1-flash-strata | 5,706 / 60 | 953.8 | 5.98 | 12.1 | 5,539 | 2026-12-12 |
 

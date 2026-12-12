@@ -1,5 +1,19 @@
 # NVIDIA daily engine updates
 
+## Strata 0.2.30 — December 12, 2026
+
+Signed Control 0.1.79 passed paired short DSH validation on Flash-Next, Hy4 and Inkling. The updater now reads the nested package list, checks the installed component manifests and preserves the working directories required by Hy4 and Inkling. All engine binaries and both Qwen4 and DeepSeek pins stayed unchanged.
+
+[Release notes](https://github.com/Niko1221/Strata/releases/tag/v0.2.30) and [changes since 0.2.29](https://github.com/Niko1221/Strata/compare/v0.2.29...v0.2.30) focus on Qwen4 v3 routing and new Qwen4 packages. The q4-lite spill warning concerns those new tiers. The three updated profiles use the same CUDA 13 inference binaries as before. Signed feed sequence 155 matched the installed Hy4 and Inkling manifests. Only Flash-Next needed a preset change.
+
+One real DSH tool call per side at 131,072 configured tokens. Native rates and client first output exclude model loading. Follow-up and owned unload passed. No sustained speed or full-context claim.
+
+| Route | Prefill tok/s | First output s | Decode tok/s | Prompt / output before → after | Cached before → after |
+|---|---:|---:|---:|---:|---:|
+| `flash-next-strata` | 1,270.0 → 1,258.5 | 4.55 → 4.59 | 68.8 → 69.1 | 5599 / 41 → 5599 / 41 | 0 → 0 |
+| `hy4-flash-strata` | 212.7 → 214.4 | 26.84 → 26.59 | 23.2 → 24.2 | 5532 / 29 → 5532 / 29 | 0 → 0 |
+| `inkling-strata` | 2,140.9 → 2,131.7 | 3.32 → 3.34 | 65.4 → 65.4 | 6965 / 89 → 6965 / 89 | 0 → 0 |
+
 ## 2026-12-12 — Maya follow-up
 
 Maya 1.2.14 (`7feea0ab`) passed the short DSH and unload checks on GLM, DeepSeek and Hy4. The GLM MMQ test used the V100 reference on Ampere. Selecting the MMA reference in a diagnostic copy resolved the mismatch on both cards without changing the kernel or tolerance. Tela 0.5.20 still rejects the video settings. All other tracked revisions were unchanged. [Maya 1.2.14 and the GLM kernel investigation](evidence/MAYA-1214-20261212.md)

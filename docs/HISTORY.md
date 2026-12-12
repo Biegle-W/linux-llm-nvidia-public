@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Strata 0.2.30 — December 12, 2026
+
+Signed Control 0.1.79 passed paired short DSH validation on Flash-Next, Hy4 and Inkling. The updater now reads the nested package list, checks the installed component manifests and preserves the working directories required by Hy4 and Inkling. All engine binaries and both Qwen4 and DeepSeek pins stayed unchanged.
+
 ## DeepSeek consolidated on NVMe — December 12, 2026
 
 DeepSeek Maya and Strata now share all five UD-IQ1_S shards on one NVMe device. The registry and launcher reject split placement. The model lifecycle runbook requires checking the physical destination before downloading weights.

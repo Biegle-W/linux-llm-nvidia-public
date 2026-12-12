@@ -195,6 +195,66 @@ class InklingStrataRuntime(unittest.TestCase):
                 self.assertEqual(watch.phase(), phase)
                 status.assert_called_once_with('/status')
 
+    def test_signed_shape_feed_uses_component_manifest(self):
+        from update_native_builders import strata_shape_package
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            package = dict(shape='inkling2', platform='linux-x86_64', backend='cuda',
+                           variant='cuda13', manifest_sha256=hashlib.sha256(b'installed').hexdigest())
+            packages = [dict(package, variant='cuda12'), package]
+            feed = {'shape_engines': {'packages': packages}}
+            self.assertEqual(strata_shape_package(feed, 'inkling2', root), package)
+            manifest = root / 'engine-component.json'
+            manifest.write_bytes(b'installed')
+            self.assertIsNone(strata_shape_package(feed, 'inkling2', root))
+            manifest.write_bytes(b'changed')
+            self.assertEqual(strata_shape_package(feed, 'inkling2', root), package)
+            with self.assertRaisesRegex(RuntimeError, 'missing'):
+                strata_shape_package(feed, 'hy4', root)
+            packages.append(package)
+            with self.assertRaisesRegex(RuntimeError, 'Ambiguous'):
+                strata_shape_package(feed, 'inkling2', root)
+
+    def test_control_only_stage_preserves_shape_preset(self):
+        from update_native_builders import signed_strata
+        self.prepare()
+        stage = self.root / 'stage'
+        version = '0.1.79'
+        package = dict(shape='inkling2', platform='linux-x86_64', backend='cuda',
+                       variant='cuda13', manifest_sha256=self.pins['engine_files_sha256']['engine-component.json'])
+        feed = {'shape_engines': {'packages': [package]}, 'control': {'version': version}}
+        names = ['strata-feed.json', 'strata-feed.json.sig', f'strata-control-{version}-linux-x86_64.tar.gz']
+        release = {'tag_name': 'v0.2.30', 'assets': [{'name': n} for n in names]}
+
+        def download(asset, folder):
+            path = folder / asset['name']
+            if asset['name'] == names[0]:
+                path.write_text(json.dumps(feed))
+            return path
+
+        def run(cmd, *args, **kwargs):
+            if cmd[0] == 'cp':
+                terminal = stage / 'terminal'
+                terminal.mkdir()
+                (terminal / 'current').symlink_to('0.1.78')
+            else:
+                serve = stage / 'packages/control/serve'
+                serve.mkdir(parents=True)
+                (serve / 'server.py').write_text('pass')
+
+        receipt = {'files': [], 'directories': []}
+        with ExitStack() as stack:
+            stack.enter_context(patch('update_builders.upstream', return_value='revision'))
+            stack.enter_context(patch('update_builders.latest_release', return_value=release))
+            stack.enter_context(patch('update_builders.canonical', return_value=self.preset))
+            stack.enter_context(patch('update_builders.run', side_effect=run))
+            stack.enter_context(patch('update_native_builders.transform', return_value='pass'))
+            stack.enter_context(patch('update_native_builders.download', side_effect=download))
+            signed_strata(self.root, {'profiles': [PROFILE]}, 'revision', stage, stage / 'source', None, receipt)
+        self.assertEqual(receipt['files'], [])
+        self.assertEqual(receipt['strata_feed']['updated_shape_engines'], [])
+        self.assertEqual((stage / 'terminal/current').resolve(), stage / 'terminal' / version)
+
     def test_update_coverage_and_manual_engine_install(self):
         from update_builders import canonical
         from update_native_builders import signed_strata

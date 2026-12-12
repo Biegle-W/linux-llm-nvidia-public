@@ -267,6 +267,20 @@ def strata_qwen_actions(root,component,directory,terminal,version,qwen,release,r
         c=directory/(profile+'-launch-private.json');write_json(c,cfg);file_action(receipt,cfg_path,c)
 
 
+def strata_shape_package(feed, shape, engine_directory):
+    packages = feed['shape_engines']['packages']
+    matches = [p for p in packages if
+               (p['shape'], p['platform'], p['backend'], p['variant']) ==
+               (shape, 'linux-x86_64', 'cuda', 'cuda13')]
+    if len(matches) != 1:
+        raise RuntimeError(f'Ambiguous/missing Strata feed entry for shape {shape}')
+    package = matches[0]
+    manifest = engine_directory / 'engine-component.json'
+    if manifest.is_file() and sha(manifest) == package['manifest_sha256']:
+        return None
+    return package
+
+
 def signed_strata(root,component,revision,directory,source,log,receipt):
     """Feed-driven signed Strata staging: updates control and only changed shape engines.
 
@@ -295,21 +309,15 @@ def signed_strata(root,component,revision,directory,source,log,receipt):
             continue
         mpath=root/manifest_rel
         cur=json.loads(mpath.read_text())
-        installed_manifest=root/cur['engine_directory']/'manifest.json'
-        installed_sha=sha(installed_manifest) if installed_manifest.is_file() else ''
-        pkgs=[p for p in feed_raw.get('shape_engines',[])
-              if (p.get('shape'),p.get('platform'),p.get('backend'),p.get('variant'))==(shape,'linux-x86_64','cuda','cuda13')]
-        if len(pkgs)!=1:
-            raise RuntimeError(f'Ambiguous/missing Strata feed entry for shape {shape}')
-        pkg=pkgs[0]
-        if pkg.get('manifest_sha256')!=installed_sha:
+        pkg=strata_shape_package(feed_raw,shape,root/cur['engine_directory'])
+        if pkg is not None:
             aname=Path(pkg['url']).name
             selected[shape]=str(download(next(a for a in assets if a['name']==aname),dl))
             shape_downloads[shape]=(profile_id,manifest_rel,target_base,pkg)
     verify_code='''import sys,json,os,hashlib
 from pathlib import Path
 sys.path.insert(0,str(Path(sys.argv[1])/'terminal'))
-from strata_control import updater,engine_component as ec,signing
+from strata_control import updater,engine_component as ec,signing,shape_engine
 paths=json.loads(sys.argv[2]);dest=Path(sys.argv[3]);os.environ.pop('STRATA_UPDATE_TRUSTED_KEYS',None)
 keys=signing.load_trusted_keys()
 signing.verify_bytes(keys,Path(paths['strata-feed.json']).read_bytes(),json.loads(Path(paths['strata-feed.json.sig']).read_text()))
@@ -323,12 +331,14 @@ updater.extract(ctl_pkg,dest/'control','tar.gz',6*1024**3,allow_links=True)
 for shape in ('inkling2','hy4'):
     if shape not in paths: continue
     pkg=Path(paths[shape])
-    entries=[p for p in feed.get('shape_engines',[]) if Path(p['url']).name==pkg.name]
+    entries=[p for p in feed['shape_engines']['packages'] if p['shape']==shape and Path(p['url']).name==pkg.name]
     if len(entries)!=1 or entries[0]['sha256']!=hashlib.file_digest(pkg.open('rb'),'sha256').hexdigest():
         raise RuntimeError('Signed feed shape engine digest mismatch: '+shape)
     folder=dest/shape
     updater.extract(pkg,folder,'tar.gz',6*1024**3)
-    manifest=ec.read_manifest(folder);ec.verify_signature(manifest,{**os.environ,ec.ENV_REQUIRE_SIGNED:'1'});ec.verify(manifest,full=True)
+    if hashlib.file_digest((folder/ec.MANIFEST).open('rb'),'sha256').hexdigest()!=entries[0]['manifest_sha256']:
+        raise RuntimeError('Signed feed manifest digest mismatch: '+shape)
+    manifest=ec.read_manifest(folder,shape_engine.component_id(shape));ec.verify_signature(manifest,{**os.environ,ec.ENV_REQUIRE_SIGNED:'1'});ec.verify(manifest,full=True)
 '''
     packages=directory/'packages';packages.mkdir(parents=True,exist_ok=True)
     run([sys.executable,'-I','-c',verify_code,source,json.dumps(selected),packages],log)
@@ -345,13 +355,16 @@ for shape in ('inkling2','hy4'):
     if not link.is_symlink():raise RuntimeError('Strata current selector is not a symlink')
     link.unlink();link.symlink_to(control_version)
     receipt['directories'].append({'target':str(terminal),'candidate':str(candidate)})
-    # Update control cwd in each active Strata preset while keeping pinned Qwen engine intact.
+    # Only Flash-Next runs from the control directory. Shape engines run from the repo.
     for profile_id in component['profiles']:
         cfg_path=canonical(root,profile_id)
         if not cfg_path.is_file():
-            continue
+            raise RuntimeError('Missing Strata launch preset for '+profile_id)
         cfg=json.loads(cfg_path.read_text())
-        cfg['cwd']=str(terminal/control_version)
+        if profile_id=='flash-next-strata':
+            cfg['cwd']=str(terminal/control_version)
+        elif not any(row[0]==profile_id for row in shape_downloads.values()):
+            continue
         for shape,(sp_profile,manifest_rel,target_base,pkg) in shape_downloads.items():
             if sp_profile!=profile_id:
                 continue
@@ -369,7 +382,7 @@ for shape in ('inkling2','hy4'):
             m_cand=directory/Path(manifest_rel).name;write_json(m_cand,manifest)
             file_action(receipt,mpath,m_cand)
             exe_name=Path(cfg['exe']).name
-            cfg.update(exe=str(target_dir/exe_name),lib_dirs=[str(target_dir),str(target_dir/'lib')])
+            cfg.update(exe=str(target_dir/exe_name),lib_dirs=[str(target_dir)])
         c=directory/(profile_id+'-launch-private.json');write_json(c,cfg)
         file_action(receipt,cfg_path,c)
     receipt['strata_feed']={'release':release['tag_name'],'control_version':control_version,

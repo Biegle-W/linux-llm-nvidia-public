@@ -14,13 +14,13 @@ Speeds are from the latest short check through the router: one real tool call fr
 |---|---|---|---:|---:|---:|---:|
 | `qwen27b-hyperqwen` | Qwen3.8 27B, AutoRound INT4 | HyperQwen (vLLM 0.34.0, `055c7de`) | 86,016 | 2,197 | 2.7 | 63.5 |
 | `qwen27b-sglang` | same weights | SGLang | 57,344 | 2,219 | 2.8 | 60.1 |
-| `flash-next-strata` | Qwen3.8 Flash Next 125B-A6B, IQ3_XXS (default Flash-Next) | Strata 0.2.29 (control 0.1.78, Qwen engine 0.1.65) + MTP | 131,072 | 1,274 | 4.5 | 69.0 |
-| `inkling-strata` | Inkling 2 Mini 26B, Strata SQ-10, both cards | Strata 0.2.29 (control 0.1.78, `strata-inkling` 0.1.73) | 131,072 | 2,142 | 3.35 | 65.7 |
+| `flash-next-strata` | Qwen3.8 Flash Next 125B-A6B, IQ3_XXS (default Flash-Next) | Strata 0.2.30 (control 0.1.79, Qwen engine 0.1.65) + MTP | 131,072 | 1,258 | 4.59 | 69.1 |
+| `inkling-strata` | Inkling 2 Mini 26B, Strata SQ-10, both cards | Strata 0.2.30 (control 0.1.79, `strata-inkling` 0.1.73) | 131,072 | 2,132 | 3.34 | 65.4 |
 | `qwen4-35b-strata` | Qwen4-35B-A3B, Unsloth UD-IQ4_XS, both cards | Strata 0.2.29 (`strata-q4-lite` 0.1.77 + control 0.1.78) + DFlash2 | 131,072 | 3,793 | 1.64 | 151.9 |
 | `glm-maya` | GLM-5.3 Flash 320B-A18B, Maya-S24 | Maya 1.2.14 | 65,536 | 542.6 | 10.22 | 13.9 |
 | `deepseek-maya` | DeepSeek V4.1 Flash, Unsloth UD-IQ1_S | Maya 1.2.14 | 32,768 | 188.0 | 31.71 | 7.5 |
 | `deepseek-unsloth-strata` | same weights | Strata 0.2.13 (frozen: later Strata dropped DeepSeek) | 32,768 | 28.2 (5,539 cached) | 5.98 | 12.3 |
-| `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B, SQ-96 | Strata 0.2.29 (control 0.1.78, Hy4 engine 0.1.67) | 131,072 | 213 | 26.5 | 27.9 |
+| `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B, SQ-96 | Strata 0.2.30 (control 0.1.79, Hy4 engine 0.1.67) | 131,072 | 214 | 26.59 | 24.2 |
 | `hy4-flash-maya` | Tencent Hy4-Flash, Maya-L, both cards | Maya 1.2.14 (Hy4 engine) | 131,072 | 139.5 | 39.77 | 21.6 |
 
 Hy4 on Maya reports the repeat. The first matched run took 193.74 seconds to first token. See the [paired results](docs/evidence/MAYA-1214-20261212.md).
