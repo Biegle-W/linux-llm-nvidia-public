@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## NVIDIA engine validation — December 13, 2026
+
+Promoted Maya 1.2.16 on all three routes after paired DSH checks and kernel tests on both cards. Saved calibration kept the Hy4 cold repeat comparable with 1.2.14. Qwen4 remains pinned to Strata 0.2.29. [Update details](DAILY-ENGINE-UPDATES.md)
+
 ## NVIDIA project audit — December 13, 2026
 
 Removed 38.89 GB of approved obsolete build outputs, environments and archives from NVIDIA. The latest Maya and HyperQwen rollbacks remain available. The rank coordinator now checks idle status before admission, verifies release after each route and stops on failed grading. Authentication stays inside the Python client. All ten route placements passed, with no change to the serving catalog or published scores.

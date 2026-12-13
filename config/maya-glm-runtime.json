@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "profile": "glm-maya",
-  "source_commit": "7feea0abca26d8ddb92fb6ee1d4aa3f7622e0807",
+  "source_commit": "58ad9406b09306780e809c23f8ec70463f398b73",
   "ggml_commit": "3cf03257f219afbe7334045ff7c6a06ac68c627d",
   "binary": {
     "path": "runtimes/maya-glm-v1150/maya",
-    "sha256": "f9c737ee08a35f09d9bd4708d230a2e42edfb8f408420e2a9a208e0ddc13d706"
+    "sha256": "51827ea0e557528fedcfbeb8e4cf7f2267a44b2c063ae9d2333ae0d167f7ed6e"
   },
   "mode": "normal; existing weights, context and sampling retained",
   "evidence": "docs/evidence/MAYA-QUALIFICATION-REPAIR-20261106.md",

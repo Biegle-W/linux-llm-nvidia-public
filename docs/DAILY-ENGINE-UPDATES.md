@@ -1,5 +1,11 @@
 # NVIDIA daily engine updates
 
+## December 13, 2026 — Maya 1.2.16
+
+Build 58ad9406 passed the paired DSH tool, follow-up, resource and owned unload checks for GLM, DeepSeek and Hy4. The NVIDIA builder selects the MMA host reference for the GLM test on sm_86. That test and the two DeepSeek checks passed on both cards. The CUDA serving kernels were unchanged by the test fix.
+
+Hy4 measured two GPU layouts for 247 and 249 seconds. These starts warmed file pages before the prompt. The first had 138.6 tok/s prefill, 40.43 s TTFT and 15.2 tok/s decode. With saved calibration and both shards cold the repeat had 29.1 tok/s prefill, 190.25 s TTFT and 20.4 tok/s decode. All three had zero prompt tokens cached. The background reader remains off.
+
 ## Strata 0.2.30 — December 12, 2026
 
 Signed Control 0.1.79 passed paired short DSH validation on Flash-Next, Hy4 and Inkling. The updater now reads the nested package list, checks the installed component manifests and preserves the working directories required by Hy4 and Inkling. All engine binaries and both Qwen4 and DeepSeek pins stayed unchanged.
