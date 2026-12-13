@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Tela split-mode validation — December 12, 2026
+
+Tela 0.5.20 passed the image and audio/video checks in separate guarded processes. The video process used the turbo LoRA at startup and kept the eight-step schedule in the request. The existing single-process desktop remains on 0.5.1.
+
 ## Router disconnect handling — December 12, 2026
 
 The NVIDIA hub now closes pending model connections after a client disconnects, including streamed responses and local web search. Search checks the stream flag before reserving capacity. Loopback regression tests cover blocked model responses and queue release.

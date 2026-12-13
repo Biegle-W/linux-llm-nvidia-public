@@ -63,7 +63,7 @@ A new version is kept unless it really breaks something: a failed load, check or
 - **GPU unlock health:** a boot and package-update service checks that the GPU unlock is still in place after kernel or driver changes. Inference work starts only when it reads VERIFIED. [GPU-UNLOCK-HEALTH.md](docs/GPU-UNLOCK-HEALTH.md)
 - **Web client:** DeepSeek Harness (`dsh/`) lists the router's models. Selections of retired entries move to their replacement.
 - **Storage:** both DeepSeek engines share all five shards on one NVMe drive. GPU/RAM-resident models load from SATA. Check each destination before downloading. `scripts/weights_tracker.py` reports what every file is used by. When a new model needs room, weights of retired entries go first. [STORAGE-POLICY.md](docs/STORAGE-POLICY.md)
-- **Images and video:** ComfyUI entries for Qwen Image 2.1 Turbo, FLUX.3 Klein and MiniMax H3 Image, plus Wan 2.2 5B and LTX 2.3 video, and the **Tela MiniMax H3** (`tela serve`, RTX 3080 Ti with approved host-RAM streaming exception) desktop entry for H3 Image and FL2VA video with audio. Generated samples are in [assets/samples/comfy](assets/samples/comfy/README.md).
+- **Images and video:** ComfyUI entries for Qwen Image 2.1 Turbo, FLUX.3 Klein and MiniMax H3 Image, plus Wan 2.2 5B and LTX 2.3 video, and the **Tela MiniMax H3** (`tela serve`, RTX 3080 Ti with approved host-RAM streaming exception) desktop entry for H3 Image and FL2VA video with audio. The single-process desktop uses Tela 0.5.1. Separate 0.5.20 launches passed the short image and video checks. Generated samples are in [assets/samples/comfy](assets/samples/comfy/README.md).
 
 ## Using the API
 
