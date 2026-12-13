@@ -1,6 +1,6 @@
 # NVIDIA LLM server results
 
-Last updated: 2026-12-12
+Last updated: 2026-12-13
 
 The NVIDIA router now releases a pending model request when its client disconnects, including during local web search. Tela 0.5.20 passed separate image and video launches. The desktop still uses 0.5.1.
 
@@ -85,34 +85,32 @@ The SGLang token count comes from docs/evidence/validation-results/20261105-engi
 
 | Rank | Route | Correct /45 | Core /30 | Items answered in budget |
 |---:|---|---:|---:|---:|
-| 1 | `qwen3.8-27b-vllm` | 39 | 28 | 77 |
-| 2 | `qwen3.8-flash-next-strata` | 38 | 25 | 111 |
-| 3 | `qwen3.8-27b-sglang` | 37 | 25 | 82 |
+| 1 | `qwen3.8-flash-next-strata` | 38 | 25 | 113 |
+| 2 | `qwen3.8-27b-sglang` | 37 | 25 | 82 |
+| 2 | `qwen3.8-27b-vllm` | 37 | 26 | 93 |
+| 4 | `deepseek-v4.1-flash-maya` | 36 | 25 | 75 |
 | 4 | `deepseek-v4.1-flash-strata` | 36 | 25 | 75 |
-| 5 | `deepseek-v4.1-flash-maya` | 33 | 22 | 75 |
-| 6 | `qwen4-35b-strata` | 32 | 21 | 144 |
-| 7 | `hy4-flash-maya` | 30 | 19 | 118 |
-| 7 | `hy4-flash-strata` | 30 | 19 | 115 |
-| 9 | `glm-5.3-flash-maya` | 24 | 16 | 144 |
+| 6 | `hy4-flash-maya` | 31 | 20 | 117 |
+| 6 | `qwen4-35b-strata` | 31 | 21 | 144 |
+| 8 | `hy4-flash-strata` | 29 | 18 | 114 |
+| 9 | `glm-5.3-flash-maya` | 23 | 17 | 144 |
 | 10 | `inkling-2-mini-strata` | 16 | 11 | 134 |
 
-Both servers rank strict correct answers on the first 45 frozen items, with ties. The shared 144-item rank tier uses a 30-item core, temperature 0, thinking off and a 15 or 30 minute budget after warm-up. These are December 4 results for currently enabled routes. See [measured builds and supplemental 75-item results](evidence/RANK-TIER-ALL-ROUTES-20261204.md). Statistical groups at 75 do not apply to 45.
+Flash-Next and the two Qwen3.8-27B routes were statistically indistinguishable at the 45-item checkpoint. The shared rank tier counts strict correct answers on the first 45 frozen items, including the 30-item core. Ties share rank. Temperature 0, thinking off, 15 or 30 minutes after warm-up. Coverage varies across the 144 items. Eight routes ran on December 12–13. Qwen3.8-27B SGLang and DeepSeek Strata retain their December 4 main scores and November 24 tool scores.
 
 ## Quality ranking (short tool-use test)
 
 | Rank | Model | Quant | Engine | Route | Score | 95% interval | Single turn | Parallel calls | No tool fits | Plain calls | Multi-turn episodes | Other engines/quants (with scores) | Tie note | Date | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S | Maya | deepseek-maya | 70.3 | 53.1–87.4 | 34/40 | 13/15 | 12/15 | 9/10 | 5/9 | Strata 67.8 (50.4–85.2) | interval does not overlap Inkling 2 Mini 26B or Qwen3.8-Flash-Next, but only just (Flash-Next by 0.1 point; Inkling because its own interval is too narrow); not separated from the rest | 2026-11-24 rerun (earlier: 63.5 (stored answers of 2026-11-12)) | docs/evidence/SHORT-TEST-RERUN-20261124.md |
-| 2 | Qwen3.8-27B | AutoRound INT4 | SGLang | qwen27b-sglang | 67.2 | 50.3–84.1 | 36/40 | 13/15 | 14/15 | 9/10 | 4/9 | HyperQwen-vLLM 66.0 (49.0–83.0) | not separated from any other model (all 95% intervals overlap) | 2026-11-24 rerun (earlier: 61.7 (stored answers of 2026-11-12)) | docs/evidence/SHORT-TEST-RERUN-20261124.md |
-| 3 | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | hy4-flash-strata | 58.5 | 40.8–76.1 | 29/40 | 9/15 | 13/15 | 7/10 | 4/9 | Maya (Maya-L weights) 48.1 (36.4–59.7) | not separated from any other model (all 95% intervals overlap) | 2026-11-24 rerun (earlier: 57.9 (2026-11-22)) | docs/evidence/SHORT-TEST-RERUN-20261124.md |
-| 4 | Qwen4-35B-A3B | UD-IQ4_XS | Strata (PR #7774 build) | qwen4-35b-strata | 56.2 | 38.6–73.8 | 29/40 | 7/15 | 13/15 | 9/10 | 4/9 | none | not separated from any other model (all 95% intervals overlap) | 2026-12-04 | docs/evidence/QWEN4-QUALITY-20261204.md |
-| 5 | GLM-5.3-Flash | Maya-S24 | Maya | glm-maya | 49.3 | 37.8–60.8 | 35/40 | 13/15 | 12/15 | 10/10 | 1/9 | none | not separated from any other model (all 95% intervals overlap) | 2026-11-24 rerun (earlier: 60.4 (stored answers of 2026-11-11)) | docs/evidence/SHORT-TEST-RERUN-20261124.md |
-| 6 | Inkling 2 Mini 26B | SQ-10 | Strata | inkling-strata | 47.5 | 44.1–50.9 | 38/40 | 15/15 | 14/15 | 9/10 | 0/9 | retired llama.cpp UD-Q4_K_M 40.0 (2026-11-22, cut, 1 of 9 episodes reached) | interval does not overlap DeepSeek-V4.1-Flash-1017; not separated from the rest. Its interval is too narrow: 0 of 9 episodes has no spread in the normal approximation | 2026-11-24 rerun (earlier: 59.3 (2026-11-24, cut with 7 of 9 episodes reached)) | docs/evidence/SHORT-TEST-RERUN-20261124.md |
-| 7 | Qwen3.8-Flash-Next | IQ3_XXS | Strata | flash-next-strata | 40.6 | 28.1–53.0 | 28/40 | 9/15 | 10/15 | 9/10 | 1/9 | retired UD-IQ4_XS-v31 47.4 (stored answers of 2026-11-10) | interval does not overlap DeepSeek-V4.1-Flash-1017, by 0.1 point; not separated from the rest | 2026-11-24 rerun (earlier: 40.6 (stored answers of 2026-11-10)) | docs/evidence/SHORT-TEST-RERUN-20261124.md |
+| 1 | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S | Strata | deepseek-unsloth-strata | 67.8 | 50.4–85.2 | 32/40 | 13/15 | 10/15 | 9/10 | 5/9 | Maya UD-IQ1_S 57.9 (41.4–74.4) | single run, intervals overlap | 2026-11-24 | stored November 24 run |
+| 2 | Qwen3.8-27B | AutoRound INT4 | SGLang | qwen27b-sglang | 67.2 | 50.3–84.1 | 36/40 | 13/15 | 14/15 | 9/10 | 4/9 | HyperQwen-vLLM AutoRound INT4 53.6 (38.9–68.3) | single run, intervals overlap | 2026-11-24 | stored November 24 run |
+| 3 | Inkling 2 Mini 26B | SQ-10 | Strata | inkling-strata | 66.0 | 49.0–83.0 | 35/40 | 14/15 | 13/15 | 8/10 | 4/9 | none | single run, intervals overlap | 2026-12-12 | December 12–13 refresh |
+| 4 | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | hy4-flash-strata | 54.2 | 37.4–71.0 | 30/40 | 10/15 | 13/15 | 7/10 | 3/9 | Maya (Maya-L IQ4_XS) 52.4 (37.6–67.2) | single run, intervals overlap | 2026-12-13 | December 12–13 refresh |
+| 5 | GLM-5.3-Flash | Maya-S24 | Maya | glm-maya | 49.3 | 37.8–60.8 | 35/40 | 13/15 | 12/15 | 10/10 | 1/9 | none | single run, intervals overlap | 2026-12-12 | December 12–13 refresh |
+| 6 | Qwen3.8-Flash-Next | IQ3_XXS | Strata | flash-next-strata | 48.6 | 33.5–63.8 | 30/40 | 10/15 | 11/15 | 9/10 | 2/9 | none | single run, intervals overlap | 2026-12-12 | December 12–13 refresh |
+| 7 | Qwen4-35B-A3B | UD-IQ4_XS | Strata 0.2.29 DFlash2 | qwen4-35b-strata | 46.1 | 30.8–61.4 | 28/40 | 8/15 | 13/15 | 7/10 | 2/9 | none | single run, intervals overlap | 2026-12-13 | December 12–13 refresh |
 
-Score = 50 × (single-turn accuracy on 40 items + pass rate on the 9 common multi-turn episodes), the same 49 items for every model. Every enabled route was rerun live through the router on 2026-11-24/25, one at a time, on the engines now serving (owner's request); qwen4-35b-strata ran on 2026-12-04 (owner's request); all 49 items were scored for every route, with no timeouts. Larger models also ran 6 extra episodes in their 1-hour limit; those are in the source file but not used for the ranking. The 95% interval is the normal approximation over both parts. Thinking as served (off, or hidden for Inkling). Single turn splits into 15 parallel-call items, 15 items where no tool fits and 10 plain calls (BFCL v4).
-
-One row per model, best route shown; the other route of the same model is in the other-engines column. One run is about ±17 points per model at 95%, so read the order as a rough guide. Between runs a route moved by up to 12 points, almost all of it in the 9 episodes. Both servers share the same 49-item tool-use list since 2026-11-26 (`benchmarks/shared/tooluse-short-manifest.json`; only pre-Nov-26 AMD scores used other items). The 390-item results below are archived and no longer rank models.
+Single-turn accuracy on 40 items and the pass rate on nine shared multi-turn episodes each contribute half the score. Six additional episodes for larger models are excluded from the ranking. The 95% intervals use the normal approximation over both groups. The small episode count makes the order sensitive to a few answers. One row per model shows its highest-scoring route. Eight routes ran on December 12–13. Qwen3.8-27B SGLang and DeepSeek Strata retain their December 4 main scores and November 24 tool scores.
 
 ## Mix quality test (not the ranking)
 

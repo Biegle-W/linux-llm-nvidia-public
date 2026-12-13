@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## NVIDIA quality refresh — December 13, 2026
+
+Eight routes ran on December 12–13. Qwen3.8-27B SGLang and DeepSeek Strata retain their December 4 main scores and November 24 tool scores. Flash-Next scored 38/45 on the main ranking. The tool ranking compares all ten routes on the same 49 items and lists the best route for each model.
+
 ## Tela split-mode validation — December 12, 2026
 
 Tela 0.5.20 passed the image and audio/video checks in separate guarded processes. The video process used the turbo LoRA at startup and kept the eight-step schedule in the request. The existing single-process desktop remains on 0.5.1.

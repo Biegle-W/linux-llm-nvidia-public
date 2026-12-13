@@ -29,19 +29,19 @@ Weights, drives and sizes per entry are in [docs/CURRENT-STATE.md](docs/CURRENT-
 
 ## Test results
 
-**Main quality ranking.** Both servers use strict correct answers on the first 45 items of the frozen 144-item rank tier. The first 30 are the core. Temperature 0, thinking off, 15 minutes for smaller models and 30 for larger ones. On December 4, Qwen3.8-27B vLLM scored 39/45, Flash-Next 38/45 and Qwen3.8-27B SGLang 37/45. These are raw counts. [Full ranking](docs/WEBSITE-SUMMARY.md) · [Original results and 75-item analysis](docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md)
+**Main quality ranking.** Flash-Next scored 38/45. Both Qwen3.8-27B routes scored 37/45. The differences among these three were inconclusive after adjusting for multiple comparisons. The shared rank tier counts strict correct answers on the first 45 frozen items, including the 30-item core. Ties share rank. Temperature 0, thinking off, 15 or 30 minutes after warm-up. Coverage varies across the 144 items. Eight routes ran on December 12–13. Qwen3.8-27B SGLang and DeepSeek Strata retain their December 4 main scores and November 24 tool scores. [Full results](docs/WEBSITE-SUMMARY.md)
 
-**Tool-calling ranking: short tool-use test** (the main quality ranking from November 24 to December 4; owner's choice, November 24; every enabled route rerun live November 24-25; `qwen4-35b-strata` added December 4 at the owner's request, [results](docs/evidence/QWEN4-QUALITY-20261204.md)). 49 tool-calling items for every model: 40 single-turn (parallel calls, cases where no tool fits, plain calls) and 9 multi-turn episodes; score = 50 × (single-turn accuracy + episode pass rate). One run is accurate to about ±17 points; read the order as a rough guide. [Rerun results](docs/evidence/SHORT-TEST-RERUN-20261124.md) · [How it works](docs/QUALITY-FAST-TEST-PLAN.md) · [table the website reads](docs/WEBSITE-SUMMARY.md)
+**Tool-calling ranking.** Single-turn accuracy on 40 items and the pass rate on nine shared multi-turn episodes each contribute half the score. Six additional episodes for larger models are excluded from the ranking. The 95% intervals use the normal approximation over both groups. The small episode count makes the order sensitive to a few answers.
 
 | Rank | Model | Best route | Score (95% interval) | Single turn | Episodes | Other engines |
 |---:|---|---|---:|---:|---:|---|
-| 1 | DeepSeek-V4.1-Flash-1017 UD-IQ1_S | `deepseek-maya` | 70.3 (53.1–87.4) | 34/40 | 5/9 | Strata 67.8 (50.4–85.2) |
-| 2 | Qwen3.8-27B AutoRound INT4 | `qwen27b-sglang` | 67.2 (50.3–84.1) | 36/40 | 4/9 | HyperQwen-vLLM 66.0 (49.0–83.0) |
-| 3 | Tencent Hy4-Flash 220B-A12B SQ-96 | `hy4-flash-strata` | 58.5 (40.8–76.1) | 29/40 | 4/9 | Maya (Maya-L weights) 48.1 (36.4–59.7) |
-| 4 | Qwen4-35B-A3B UD-IQ4_XS | `qwen4-35b-strata` | 56.2 (38.6–73.8) | 29/40 | 4/9 | none |
+| 1 | DeepSeek-V4.1-Flash-1017 UD-IQ1_S | `deepseek-unsloth-strata` | 67.8 (50.4–85.2) | 32/40 | 5/9 | Maya UD-IQ1_S 57.9 (41.4–74.4) |
+| 2 | Qwen3.8-27B AutoRound INT4 | `qwen27b-sglang` | 67.2 (50.3–84.1) | 36/40 | 4/9 | HyperQwen-vLLM AutoRound INT4 53.6 (38.9–68.3) |
+| 3 | Inkling 2 Mini 26B SQ-10 | `inkling-strata` | 66.0 (49.0–83.0) | 35/40 | 4/9 | none |
+| 4 | Tencent Hy4-Flash 220B-A12B SQ-96 | `hy4-flash-strata` | 54.2 (37.4–71.0) | 30/40 | 3/9 | Maya (Maya-L IQ4_XS) 52.4 (37.6–67.2) |
 | 5 | GLM-5.3-Flash Maya-S24 | `glm-maya` | 49.3 (37.8–60.8) | 35/40 | 1/9 | none |
-| 6 | Inkling 2 Mini 26B SQ-10 | `inkling-strata` | 47.5 (44.1–50.9) | 38/40 | 0/9 | retired llama.cpp UD-Q4_K_M 40.0 (2026-11-22, cut, 1 of 9 episodes reached) |
-| 7 | Qwen3.8-Flash-Next IQ3_XXS | `flash-next-strata` | 40.6 (28.1–53.0) | 28/40 | 1/9 | retired UD-IQ4_XS-v31 47.4 (stored answers of 2026-11-10) |
+| 6 | Qwen3.8-Flash-Next IQ3_XXS | `flash-next-strata` | 48.6 (33.5–63.8) | 30/40 | 2/9 | none |
+| 7 | Qwen4-35B-A3B UD-IQ4_XS | `qwen4-35b-strata` | 46.1 (30.8–61.4) | 28/40 | 2/9 | none |
 
 **Mix quality test, not the ranking** (November 26; all ten routes live). 36 items for every model across knowledge, maths, code, following instructions, reasoning and tool calls, in 15 minutes for smaller models and 30 for larger. Every route finished inside its limit and scored 85.6-97.2 (Flash-Next 97.2, Hy4 on Strata 94.8, DeepSeek on Strata and Hy4 on Maya 94.4, DeepSeek on Maya 91.7, Inkling 89.7, Qwen 27B on SGLang 88.3, Kolibri 86.1 (retired December 5), GLM 86.0, Qwen 27B on HyperQwen 85.6), but no pair is separated: 24 of the 36 items were right on every route, so the form is too easy to rank these models. [Results](docs/evidence/MIX-TEST-LIVE-20261126.md) · [How it works](docs/QUALITY-MIX-TEST-PLAN.md)
 
