@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-13
 
-The NVIDIA router now releases a pending model request when its client disconnects, including during local web search. Tela 0.5.20 passed separate image and video launches. The desktop still uses 0.5.1.
+The December 13 audit verified storage for all ten NVIDIA routes. The benchmark coordinator now checks worker release between runs. The published scores retain their measurement dates. Tela 0.5.20 passed separate image and video launches. The desktop still uses 0.5.1.
 
 This file supplies the NVIDIA tables on the biegle.ca test-results page. Since 2026-12-04 the main quality ranking on both servers is the shared **rank tier** (`benchmarks/shared/rank/`); the **short tool-use test** (shared item list since 2026-11-26) is the tool-calling ranking, and the 390-item test is archived. It is updated in the same commit as any change to the router or results.
 

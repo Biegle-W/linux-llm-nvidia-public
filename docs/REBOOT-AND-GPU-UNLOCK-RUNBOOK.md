@@ -5,10 +5,10 @@ Procedure for safe server reboots, Ubuntu kernel/NVIDIA driver updates, and post
 ## 1. Pre-Reboot Checklist
 
 ```bash
-K=$(cat data/local-api-key)
-curl -s --noproxy '*' -H "Authorization: Bearer $K" http://127.0.0.1:10100/health
-curl -s --noproxy '*' -H "Authorization: Bearer $K" -H 'Content-Type: application/json' \
-  -X POST http://127.0.0.1:10100/router/unload -d '{}'
+gpu-unlock-health status --brief  # require VERIFIED before GPU work
+python3 -B -c "from scripts.router_client import call; print(call('/health'))"
+# Only unload your own idle worker after confirming no reservation, pending requests or other GPU owner.
+python3 -B -c "from scripts.router_client import call; print(call('/router/unload', {}))"
 nvidia-smi --query-gpu=index,memory.used --format=csv,noheader   # expect 1 MiB each
 ls -la data/GPU-LOCK 2>/dev/null || echo "No GPU-LOCK"
 ```

@@ -29,6 +29,8 @@ Weights, drives and sizes per entry are in [docs/CURRENT-STATE.md](docs/CURRENT-
 
 ## Test results
 
+The rank coordinator requires idle GPUs and an idle router before each run. It checks the active route before requesting unload and stops if it cannot verify release or grading. Use a fresh output directory for each run.
+
 **Main quality ranking.** Flash-Next scored 38/45. Both Qwen3.8-27B routes scored 37/45. The differences among these three were inconclusive after adjusting for multiple comparisons. The shared rank tier counts strict correct answers on the first 45 frozen items, including the 30-item core. Ties share rank. Temperature 0, thinking off, 15 or 30 minutes after warm-up. Coverage varies across the 144 items. Eight routes ran on December 12–13. Qwen3.8-27B SGLang and DeepSeek Strata retain their December 4 main scores and November 24 tool scores. [Full results](docs/WEBSITE-SUMMARY.md)
 
 **Tool-calling ranking.** Single-turn accuracy on 40 items and the pass rate on nine shared multi-turn episodes each contribute half the score. Six additional episodes for larger models are excluded from the ranking. The 95% intervals use the normal approximation over both groups. The small episode count makes the order sensitive to a few answers.

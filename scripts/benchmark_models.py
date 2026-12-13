@@ -21,6 +21,66 @@ OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 VOCAB = 'river stone market lantern copper winter garden signal harbor needle orbit velvet canyon ember ledger quartz meadow anchor violet thunder'.split()
 
 
+def rank_idle(route=None, *, attempts=60, delay=5):
+    """Require idle admission, or finish the specified rank run and verify release."""
+    from engine_update import _require_idle_gpus_and_router, _router_health
+
+    lock = ROOT / 'data/GPU-LOCK'
+    if route is None:
+        if lock.exists():
+            raise RuntimeError('GPU reservation present')
+        _require_idle_gpus_and_router(ROOT)
+        return
+
+    port = json.loads((ROOT / 'router/server.json').read_text()).get('gateway', {}).get('port', 10100)
+    busy = ('busy', 'queued', 'inflight', 'loading_model', 'switching',
+            'admission_active', 'idle_unloading_model')
+    released = False
+    requests = 0
+    acknowledged = False
+    for attempt in range(attempts):
+        if attempt:
+            time.sleep(delay)
+        state = _router_health(ROOT)
+        if lock.exists() or state.get('gpu_reserved'):
+            raise RuntimeError('GPU reservation present')
+        active = state['active_model']
+        if active and (released or state.get('active_api_name') != route):
+            raise RuntimeError('Independent worker preserved')
+        if any(state[k] for k in busy):
+            continue
+        if not active:
+            released = True
+            try:
+                _require_idle_gpus_and_router(ROOT)
+            except RuntimeError:
+                if attempt + 1 == attempts:
+                    raise
+                continue
+            return
+        # A successful unload followed by another active worker must never
+        # issue a second POST, even if that worker uses the same API name.
+        if acknowledged:
+            continue
+        if requests >= 3:
+            raise RuntimeError('Rank unload retry limit reached')
+        requests += 1
+        key = (ROOT / 'data/local-api-key').read_text().strip()
+        request = urllib.request.Request(
+            f'http://127.0.0.1:{port}/router/unload', data=b'{}',
+            headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
+        try:
+            with OPENER.open(request, timeout=120) as response:
+                if json.load(response).get('status') != 'unloaded':
+                    raise RuntimeError('Unexpected unload response')
+                acknowledged = True
+        except urllib.error.HTTPError as error:
+            error.close()
+            if error.code != 409:
+                raise
+    raise RuntimeError('Rank worker did not return to idle before the deadline')
+
+
 def metric_rows(text, metric, stage=None):
     rows = []
     for line in text.splitlines():

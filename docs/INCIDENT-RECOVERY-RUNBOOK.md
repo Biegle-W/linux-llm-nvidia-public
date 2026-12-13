@@ -7,20 +7,20 @@ Quick-reference recovery procedures for production failures on the NVIDIA LLM se
 If the router reports an active model that is no longer running (e.g. after a service restart or external kill):
 
 ```bash
-K=$(cat data/local-api-key)
-curl -s --noproxy '*' -H "Authorization: Bearer $K" http://127.0.0.1:10100/health
-curl -s --noproxy '*' -H "Authorization: Bearer $K" -H 'Content-Type: application/json' \
-  -X POST http://127.0.0.1:10100/router/unload -d '{}'
+gpu-unlock-health status --brief  # require VERIFIED before GPU work
+python3 -B -c "from scripts.router_client import call; print(call('/health'))"
+# Only unload your own idle worker after confirming no reservation, pending requests or other GPU owner.
+python3 -B -c "from scripts.router_client import call; print(call('/router/unload', {}))"
 ```
 
-If `/router/unload` fails with `409` or the hub has old code loaded in memory:
+HTTP 409 means the router may still be handling a request. Check the queue and reservation, wait for active work to finish and retry only for an owned worker. If the hub is still stale after idle verification, check both workers before restarting the services.
 
 ```bash
 systemctl --user status llm-router-worker.service llm-test-qwen27b.service
 systemctl --user restart nvidia-model-hub.service nvidia-model-router.service
 ```
 
-Always restart **both** `nvidia-model-hub.service` and `nvidia-model-router.service` together so the hub reloads `network/worker_manager.py`.
+After confirming both worker units are inactive, restart **both** `nvidia-model-hub.service` and `nvidia-model-router.service` together so the hub reloads `network/worker_manager.py`.
 
 ## 2. Stuck Worker or Occupied Port 10000
 

@@ -1,6 +1,6 @@
 # Current state — December 13, 2026
 
-Seven underlying models and nine shared API names match AMD. The tenth NVIDIA route is a second Hy4 engine. Run `python3 benchmarks/shared/check_shared.py --server nvidia --peer` during maintenance to check both live catalogs and both shared trees. Replace facts here when they change; dated detail goes in evidence docs and [HISTORY.md](HISTORY.md).
+Seven underlying models and nine shared API names match AMD. The tenth NVIDIA route is a second Hy4 engine. Two AMD-only Qwen4 Radiance routes are absent from the NVIDIA registry, so the strict peer file comparison reports a registry difference. Run `python3 benchmarks/shared/check_shared.py --server nvidia --peer` during maintenance to check both live catalogs and both shared trees. Replace facts here when they change; dated detail goes in evidence docs and [HISTORY.md](HISTORY.md).
 
 ## Ten enabled text routes (`/v1/models`)
 

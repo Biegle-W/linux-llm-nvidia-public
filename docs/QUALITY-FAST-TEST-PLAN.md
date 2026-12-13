@@ -1,16 +1,8 @@
-# Fast quality test plan (tool use first) — November 22, 2026
+# Short tool-use test
 
-**Status: built, replayed on stored records, and run live once (Inkling 2 Mini, November 22).** Asked for by the owner: the 390-item quality test takes 2 to 10 hours per model; the new test must finish in 15 minutes for the smaller models and in 1 hour at most for the larger ones, and put tool use first. The scores and times below come from the stored records of the existing runs on the chosen items; nothing was run on the GPUs for them.
+The [current results](WEBSITE-SUMMARY.md#quality-ranking-short-tool-use-test) combine eight December 12–13 runs with the unchanged SGLang and DeepSeek Strata records from November 24. The [shared rank tier](../benchmarks/shared/rank/README.md) is the main quality ranking. This test ranks tool use separately.
 
-## The ranking (owner's decision, November 24)
-
-**Since December 4 this is the tool-calling ranking**, and the main quality ranking on both servers is the shared rank tier ([benchmarks/shared/rank](../benchmarks/shared/rank/README.md); owner: "they should be the same"). The text below is the November 24 decision.
-
-This test is now the quality ranking on the website and in the README; the 390-item test is archived and no longer ranks models. To keep one standard, every model is ranked on the same 49 items (40 single-turn, 9 common episodes) with score = 50 × (single-turn accuracy + episode pass rate). Larger models still run the 6 extra episodes, which are reported but not used for the ranking. Each score gets a 95% interval (normal approximation over both parts); with one run no model is separated from another. The table the website reads is [WEBSITE-SUMMARY.md](WEBSITE-SUMMARY.md).
-
-## Live rerun of every route (November 24-25)
-
-At the owner's request every enabled route was rerun live through the router; the ranking now uses these runs, and the replay table below is history. Results and the comparison with the earlier scores: [SHORT-TEST-RERUN-20261124.md](evidence/SHORT-TEST-RERUN-20261124.md). One change to how it was run: `hy4-flash-maya` needs about 6.5 minutes to load, so its run used `--load-cap 600` (load time is not scored).
+All routes use 40 single-turn items and nine common episodes. Each group contributes half of the score. Larger routes also run six extra episodes for diagnosis, outside the common score. Keep the 15-minute and one-hour outer limits for small and large routes respectively. The [November rerun](evidence/SHORT-TEST-RERUN-20261124.md) documents the longer Hy4 Maya readiness allowance.
 
 ## Shared with the AMD server (November 26)
 

@@ -40,7 +40,7 @@ Private operational repo for the NVIDIA LLM server. Read this file, then [docs/C
 
 ## Working in the repo
 
-- Tests: `python3 -m unittest discover -s tests -q` (pytest is not installed; over 500 tests).
+- Tests: `python3 -m unittest discover -s tests -q` (pytest is not installed; over 700 tests).
 - Ignored, never committed: `data/` (keys, logs, trial evidence, pre-images), `models/`, `runtimes/`, `logs/`.
 - When you change something that matters, update [docs/CURRENT-STATE.md](docs/CURRENT-STATE.md) (replace stale facts, do not append a dated log), [docs/WEBSITE-SUMMARY.md](docs/WEBSITE-SUMMARY.md), and [README.md](README.md) when live routes/versions/results change, add a dated evidence doc `docs/evidence/TOPIC-YYYYMMDD.md` (raw numbers in `docs/evidence/validation-results/` or `benchmark-results/`), list it in [docs/README.md](docs/README.md), and add a one-paragraph entry at the top of [docs/HISTORY.md](docs/HISTORY.md). If it should be public, add it to `FILES` in `scripts/sync_public.py`.
 - Adding or retiring a model: follow [docs/MODEL-LIFECYCLE-RUNBOOK.md](docs/MODEL-LIFECYCLE-RUNBOOK.md). Operational runbooks: [ENGINE-UPDATE-RUNBOOK.md](docs/ENGINE-UPDATE-RUNBOOK.md), [REBOOT-AND-GPU-UNLOCK-RUNBOOK.md](docs/REBOOT-AND-GPU-UNLOCK-RUNBOOK.md), [INCIDENT-RECOVERY-RUNBOOK.md](docs/INCIDENT-RECOVERY-RUNBOOK.md), [DISK-CLEANUP-RUNBOOK.md](docs/DISK-CLEANUP-RUNBOOK.md).
@@ -49,10 +49,10 @@ Private operational repo for the NVIDIA LLM server. Read this file, then [docs/C
 
 ```bash
 gpu-unlock-health status --brief                     # must say VERIFIED
-K=$(cat data/local-api-key)                          # never echo it
-curl -s --noproxy '*' -H "Authorization: Bearer $K" http://127.0.0.1:10100/v1/models
-curl -s --noproxy '*' -H "Authorization: Bearer $K" -H 'Content-Type: application/json' \
-  -X POST http://127.0.0.1:10100/router/unload -d '{}'
+python3 -B -c "from scripts.router_client import call; print([m['id'] for m in call('/v1/models')['data']])"
+python3 -B -c "from scripts.router_client import call; print(call('/health'))"
+# Only unload your own idle worker after confirming no reservation, pending requests or other GPU owner.
+python3 -B -c "from scripts.router_client import call; print(call('/router/unload', {}))"
 nvidia-smi --query-gpu=index,memory.used --format=csv,noheader   # idle = 1 MiB each
 systemctl --user is-enabled nvidia-daily-engine-update.timer   # expect: disabled (updates are hands-on)
 python3 scripts/weights_tracker.py                   # per-drive storage + unused weights; deletes nothing, writes its report under data/weights-tracker/ (--no-write to only print)

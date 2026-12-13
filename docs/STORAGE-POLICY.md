@@ -56,12 +56,12 @@ Per-drive usage and unused weights: run `python3 scripts/weights_tracker.py` (re
 | Model group | Access during inference | Required drive | Stable checkpoint path relative to repository |
 | --- | --- | --- | --- |
 | Qwen3.8-27B AutoRound, shared by HyperQwen/vLLM and SGLang | GPU-resident after loading | Samsung SSD 870 QVO SATA | `models/engine-tests/qwen38-27b-hyperqwen-fast` |
-| Qwen3.8-Flash-Next IQ3_XXS, Strata | SSD-streaming with GPU/RAM caches | CT1000P3PSSD8 NVMe | `models/strata/models/IQ3_XXS` |
+| Qwen3.8-Flash-Next IQ3_XXS, Strata | SSD-streaming with GPU/RAM caches | Sabrent Rocket 4.0 1 TB NVMe | `models/strata/models/IQ3_XXS` |
 | Inkling 2 Mini 26B SQ-10, Strata | GPU-resident across both cards | Samsung SSD 870 QVO SATA | `models/strata/models/inkling-2-mini` |
 | Qwen4-35B-A3B UD-IQ4_XS, Strata + DFlash2 | 8,308 experts in VRAM, remaining experts in host RAM | Samsung SSD 870 QVO SATA | `models/strata/models/qwen4-35b-a3b` |
-| Tencent Hy4-Flash 220B-A12B SQ-96, Strata | Experts in RAM, Engram table streamed from NVMe | CT1000P3PSSD8 NVMe | `models/strata/models/hy4-flash` |
+| Tencent Hy4-Flash 220B-A12B SQ-96, Strata | Experts in RAM, Engram table streamed from NVMe | Sabrent Rocket 4.0 1 TB NVMe | `models/strata/models/hy4-flash` |
 | Tencent Hy4-Flash 220B-A12B Maya-L, Maya | Mapped to RAM file cache, table rows read from SATA SSD | Samsung SSD 870 QVO SATA | `models/maya-hy4/hy4-flash-maya-l` |
-| GLM-5.3-Flash Maya-S24, Maya | SSD-streaming with GPU/RAM caches | CT1000P3PSSD8 NVMe | `models/maya/Maya-S24` |
+| GLM-5.3-Flash Maya-S24, Maya | SSD-streaming with GPU/RAM caches | Sabrent Rocket 4.0 1 TB NVMe | `models/maya/Maya-S24` |
 | DeepSeek-V4.1-Flash-1017 UD-IQ1_S, shared by Strata and Maya | SSD-streaming with GPU/RAM caches | All five shards on one NVMe device | `models/unsloth/deepseek-v41-1017-dynamic31-8a6ec9cf/UD-IQ1_S` |
 | ComfyUI images (Qwen Image 2.1 Turbo, FLUX3 Klein, MiniMax H3 Image) | GPU-resident after loading; the MiniMax H3 text encoder (27 GB) stays in system RAM | Samsung SSD 870 QVO SATA | `models/comfy-images` |
 | ComfyUI video (Wan 2.2 5B, LTX 2.3 Mesh) | GPU-resident after loading | Samsung SSD 870 QVO SATA | `models/comfy-video` |
