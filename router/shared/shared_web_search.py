@@ -10,8 +10,7 @@ import http.client
 import ipaddress
 import json
 import re
-import select
-import socket
+from shared_transport import ClientWatch
 import threading
 import time
 import urllib.error
@@ -552,32 +551,15 @@ def serve(handler, data, hub_port, hub_headers=None):
     run. Final model text is delivered in chunks after generation, with genuine
     source annotations. Requests without web tools retain the native fast path.
     """
+    streaming = data.get('stream', False)
+    if not isinstance(streaming, bool):
+        return handler.error_json(400, 'stream must be a boolean.', 'bad_request')
+    watch = ClientWatch(handler.connection)
     if not SLOTS.acquire(blocking=False):
         return handler.error_json(429, 'Local web search is busy; retry shortly.', 'web_search_busy')
-    done, cancelled = threading.Event(), threading.Event()
-    lock, active = threading.Lock(), [None]
-    raw_stream = data.get('stream', False)
-    if not isinstance(raw_stream, bool):
-        return handler.error_json(400, 'stream must be a boolean.', 'bad_request')
-    streaming = raw_stream
+    lock = threading.Lock()
+    done, check = watch.done, watch.check
     started = False
-    def check():
-        if cancelled.is_set():
-            raise ConnectionResetError('Client disconnected')
-    def watch():
-        while not done.wait(.25):
-            try:
-                readable, _, _ = select.select([handler.connection], [], [], 0)
-                if not readable or handler.connection.recv(1, socket.MSG_PEEK):
-                    continue
-            except OSError:
-                pass
-            cancelled.set()
-            connection = active[0]
-            if connection and connection.sock:
-                try: connection.sock.shutdown(socket.SHUT_RDWR)
-                except OSError: pass
-            return
     def emit(kind, value):
         if streaming:
             check()
@@ -593,30 +575,28 @@ def serve(handler, data, hub_port, hub_headers=None):
                 with lock:
                     handler.wfile.write(b': local web search activity\n\n'); handler.wfile.flush()
             except OSError:
-                cancelled.set(); return
+                watch.cancel(); return
     def backend(payload):
         check()
         connection = http.client.HTTPConnection('127.0.0.1', hub_port, timeout=86400)
-        active[0] = connection
         try:
-            connection.request('POST', '/v1/responses', json.dumps(payload), dict(hub_headers or {}, **{'Content-Type': 'application/json'}))
-            response = connection.getresponse()
-            if response.status >= 400:
-                # Never expose arbitrary model/provider error bodies or paths.
-                raise SearchError(response.status, 'The local model rejected the search request (HTTP '+str(response.status)+').', 'local_response_error')
-            raw = response.read(8*1024**2+1)
-            if len(raw) > 8*1024**2:
-                raise SearchError(502, 'Local search answer exceeded its response limit.', 'local_response_error')
-            return json.loads(raw)
+            with watch.connected(connection):
+                connection.request('POST', '/v1/responses', json.dumps(payload), dict(hub_headers or {}, **{'Content-Type': 'application/json'}))
+                with connection.getresponse() as response:
+                    if response.status >= 400:
+                        # Never expose arbitrary model/provider error bodies or paths.
+                        raise SearchError(response.status, 'The local model rejected the search request (HTTP '+str(response.status)+').', 'local_response_error')
+                    raw = response.read(8*1024**2+1)
+                    if len(raw) > 8*1024**2:
+                        raise SearchError(502, 'Local search answer exceeded its response limit.', 'local_response_error')
+                    return json.loads(raw)
         except (ValueError, OSError, http.client.HTTPException):
             check()
             raise SearchError(503, 'The guarded local model connection failed.', 'local_response_error') from None
-        finally:
-            connection.close(); active[0] = None
     session = None
     try:
         session = Session(data, backend, emit=emit, check=check)
-        threading.Thread(target=watch, daemon=True).start()
+        watch.start()
         if streaming:
             handler.send_response(200); handler.send_header('Content-Type', 'text/event-stream')
             handler.send_header('Cache-Control', 'no-store'); handler.send_header('Connection', 'close')

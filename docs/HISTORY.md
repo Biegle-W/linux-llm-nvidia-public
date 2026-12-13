@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Router disconnect handling — December 12, 2026
+
+The NVIDIA hub now closes pending model connections after a client disconnects, including streamed responses and local web search. Search checks the stream flag before reserving capacity. Loopback regression tests cover blocked model responses and queue release.
+
 ## DeepSeek placement and Tela review — December 12, 2026
 
 The DeepSeek short tool checks supported keeping automatic placement on Maya and Strata. Strata’s ordinary prompt reuse differed across trials, so the comparison used a second set of workers with saved slots disabled. Tela remains on 0.5.1 because the tagged 0.5.20 video handler still rejects the quantization and LoRA fields in the desktop request. No production settings changed.

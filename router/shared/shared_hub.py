@@ -39,7 +39,8 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit
 
-from shared_transport import clean_text, clean_error_body, error_payload, sse_error, relay_sse
+from contextlib import ExitStack
+from shared_transport import ClientWatch, clean_text, clean_error_body, error_payload, sse_error, relay_sse
 import shared_names
 
 MAX_BODY = 32 * 1024 * 1024
@@ -409,23 +410,22 @@ class Handler(BaseHTTPRequestHandler):
         if readable and not self.connection.recv(1, socket.MSG_PEEK):
             raise ConnectionResetError('Client disconnected')
 
-    def open_upstream(self, route, path, data):
+    def open_upstream(self, stack, route, path, data):
         port, body, headers, timeout = self.driver.upstream(route, data)
+        watch = ClientWatch(self.connection)
+        stack.callback(watch.done.set)
+        watch.start()
         connection = http.client.HTTPConnection('127.0.0.1', port, timeout=timeout)
-        try:
-            connection.request('POST', path, json.dumps(body).encode(),
-                               dict(headers, **{'Content-Type': 'application/json'}))
-        except BaseException:
-            connection.close()
-            raise
-        return connection
+        stack.enter_context(watch.connected(connection))
+        connection.request('POST', path, json.dumps(body).encode(),
+                           dict(headers, **{'Content-Type': 'application/json'}))
+        return stack.enter_context(connection.getresponse())
 
     def forward(self, route, requested, path, data):
-        connection = None
+        stack = ExitStack()
         started = False
         try:
-            connection = self.open_upstream(route, path, data)
-            response = connection.getresponse()
+            response = self.open_upstream(stack, route, path, data)
             self.hub.response_started()
             payload = response.read()
             if response.status >= 400:
@@ -451,8 +451,7 @@ class Handler(BaseHTTPRequestHandler):
             if not started:
                 self.error_json(503, 'Backend connection failed; see its launcher log.', 'backend_unavailable')
         finally:
-            if connection is not None:
-                connection.close()
+            stack.close()
 
     def stream(self, route, requested, path, data, size):
         # Loading keep-alives need early HTTP headers; later failures travel as SSE errors.
@@ -480,7 +479,7 @@ class Handler(BaseHTTPRequestHandler):
 
         acquired = False
         first = threading.Event()
-        connection = None
+        stack = ExitStack()
         try:
             self.hub.acquire(route, progress, body_bytes=size)
             acquired = True
@@ -492,8 +491,7 @@ class Handler(BaseHTTPRequestHandler):
                     except OSError:
                         return
             threading.Thread(target=keepalive, daemon=True).start()
-            connection = self.open_upstream(route, path, data)
-            response = connection.getresponse()
+            response = self.open_upstream(stack, route, path, data)
             self.hub.response_started()
             if response.status >= 400 or 'text/event-stream' not in response.getheader('Content-Type', ''):
                 first.set()
@@ -521,10 +519,11 @@ class Handler(BaseHTTPRequestHandler):
                 pass
         finally:
             first.set()
-            if connection is not None:
-                connection.close()
-            if acquired:
-                self.hub.release()
+            try:
+                stack.close()
+            finally:
+                if acquired:
+                    self.hub.release()
 
 
 def make_hub(driver, config):

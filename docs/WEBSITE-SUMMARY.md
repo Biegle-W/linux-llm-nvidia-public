@@ -2,6 +2,8 @@
 
 Last updated: 2026-12-12
 
+The NVIDIA router now releases a pending model request when its client disconnects, including during local web search. Existing scores retain their original test dates.
+
 This file supplies the NVIDIA tables on the biegle.ca test-results page. Since 2026-12-04 the main quality ranking on both servers is the shared **rank tier** (`benchmarks/shared/rank/`); the **short tool-use test** (shared item list since 2026-11-26) is the tool-calling ranking, and the 390-item test is archived. It is updated in the same commit as any change to the router or results.
 
 ## Enabled routes

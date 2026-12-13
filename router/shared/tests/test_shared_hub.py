@@ -1,4 +1,5 @@
 """Shared router contracts: admission, lifecycle controls, catalog, health and HTTP transport."""
+from contextlib import closing
 import http.client
 import json
 import socket
@@ -439,6 +440,36 @@ class HttpTests(HttpFixture, unittest.TestCase):
         finally:
             self.hub.release()
             c.close()
+
+    def test_external_disconnect_interrupts_active_worker(self):
+        from http.server import BaseHTTPRequestHandler
+        for stream, headers in ((False, False), (False, True), (True, True)):
+            with self.subTest(stream=stream, headers=headers):
+                entered, closed = threading.Event(), threading.Event()
+
+                class Blocked(BaseHTTPRequestHandler):
+                    def log_message(*_):
+                        pass
+
+                    def do_POST(inner):
+                        inner.rfile.read(int(inner.headers['Content-Length']))
+                        if headers:
+                            inner.send_response(200)
+                            inner.send_header('Content-Type', 'text/event-stream' if stream else 'application/json')
+                            inner.end_headers()
+                        entered.set()
+                        inner.connection.settimeout(5)
+                        if not inner.connection.recv(1):
+                            closed.set()
+
+                self.backend.RequestHandlerClass = Blocked
+                c = http.client.HTTPConnection('127.0.0.1', self.gateway.server_port, timeout=5)
+                with closing(c):
+                    c.request('POST', '/v1/chat/completions', json.dumps({'model': 'shared-chat', 'stream': stream}),
+                              {'Authorization': 'Bearer ' + KEY})
+                    self.assertTrue(entered.wait(3))
+                self.assertTrue(closed.wait(3))
+                until(lambda: self.hub.snapshot()['inflight'] == 0)
 
     def test_framing_rules(self):
         for headers in ({'Content-Length': '2', 'Transfer-Encoding': 'chunked'}, {}):

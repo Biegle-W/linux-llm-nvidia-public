@@ -2,6 +2,10 @@
 import http.client
 import json
 import re
+import select
+import socket
+import threading
+from contextlib import contextmanager
 
 
 def clean_text(value, secrets=()):
@@ -106,3 +110,55 @@ def relay_sse(response, write, secrets=(), *, responses=False):
         if len(pending) > 1024 * 1024:
             raise http.client.HTTPException('Oversized SSE event')
     raise http.client.HTTPException('Incomplete SSE response')
+
+
+class ClientWatch:
+    """Interrupt a blocked loopback read even when HTTPConnection detached its socket."""
+
+    def __init__(self, client):
+        self.client = client
+        self.done = threading.Event()
+        self.lock = threading.Lock()
+        self.cancelled = False
+        self.active = None
+
+    def start(self):
+        threading.Thread(target=self.watch, daemon=True).start()
+
+    def watch(self):
+        while not self.done.wait(.25):
+            try:
+                ready, _, _ = select.select([self.client], [], [], 0)
+                if not ready or self.client.recv(1, socket.MSG_PEEK):
+                    continue
+            except (OSError, ValueError):
+                pass
+            self.cancel()
+            return
+
+    def cancel(self):
+        with self.lock:
+            self.cancelled = True
+            if self.active is not None:
+                try:
+                    self.active.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+
+    def check(self):
+        if self.cancelled:
+            raise ConnectionResetError('Client disconnected')
+
+    @contextmanager
+    def connected(self, connection):
+        try:
+            self.check()
+            connection.connect()
+            with self.lock:
+                self.check()
+                self.active = connection.sock
+            yield connection
+        finally:
+            with self.lock:
+                self.active = None
+            connection.close()

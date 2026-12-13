@@ -255,6 +255,34 @@ class News(unittest.TestCase):
   self.assertEqual(len(news.response(Mock(content=('<rss><channel>'+row*60+'</channel></rss>').encode()))),50)
 
 class HTTP(fixture.HttpFixture,unittest.TestCase):
+ def test_search_disconnect_closes_pending_model_turn(self):
+  import http.client
+  import threading
+  entered,closed=threading.Event(),threading.Event()
+  class Blocked(BaseHTTPRequestHandler):
+   def log_message(*_):pass
+   def do_POST(inner):
+    inner.rfile.read(int(inner.headers['Content-Length']))
+    inner.send_response(200)
+    inner.end_headers()
+    entered.set()
+    inner.connection.settimeout(5)
+    if not inner.connection.recv(1):closed.set()
+  self.backend.RequestHandlerClass=Blocked
+  c=http.client.HTTPConnection('127.0.0.1',self.gateway.server_port,timeout=5)
+  try:
+   c.request('POST','/v1/responses',json.dumps(request()),{'Authorization':'Bearer '+fixture.KEY})
+   self.assertTrue(entered.wait(3))
+  finally:
+   c.close()
+  self.assertTrue(closed.wait(3))
+  fixture.until(lambda:self.hub.snapshot()['inflight']==0)
+ def test_invalid_stream_does_not_take_search_slot(self):
+  handler=Mock()
+  with patch.object(w,'SLOTS') as slots:
+   w.serve(handler,{'stream':'false'},1)
+   slots.acquire.assert_not_called()
+   self.assertEqual(handler.error_json.call_args[0][0],400)
  def prepare(self):
   owner=self;self.calls=[]
   class Backend(BaseHTTPRequestHandler):

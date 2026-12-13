@@ -71,7 +71,7 @@ See [the change log](HISTORY.md) for releases, investigations and validation res
 - **ComfyUI 0.48.0 and Raylight 1.12.0** (promoted Dec 9) have only the short 1024² image and 512x288 video checks; the earlier image models' 2048² and the 720p and 1080p video sizes were not re-run on 0.45.0–0.48.0 (MiniMax H3 Image was measured on 0.45.0 at 2048² and 4096²). Raylight 1.12.0 disabled USP for Wan 2.2 5B TI2V, so the isolated Raylight trial stage now runs CFG=2 + FSDP (`28.50 s` repeat, 12.4% faster than `1.11.0`'s `32.53 s`). [ENGINE-UPDATES-20261209-DIFFUSION.md](evidence/ENGINE-UPDATES-20261209-DIFFUSION.md)
 - **Current engines (Strata 0.2.30, Qwen4 pinned on 0.2.29, Maya 1.2.14, HyperQwen vLLM 0.34.0 `055c7de`)** have short-check validation figures only; no long-context or sustained run has been repeated since November 7.
 - **Quality benchmark gaps:** none of the ranked entries was run with thinking on (only the Inkling 2 Mini trial, which cannot turn it off); samples are screening-size.
-- **Cross-server sync items (`router/shared/` & `benchmarks/shared/`):** coordinate with `linux-llm-amd` to add upstream client-disconnect cancellation in `shared_hub.py`, and fix the lockless `connection.sock` race in `shared_web_search.py`.
+- **Router parity** requires the AMD agent to adopt the NVIDIA disconnect and web-search fixes. The NVIDIA hub now interrupts pending worker reads on disconnect. API names and benchmark inputs remain unchanged.
 - **DeepSeek GPU placement** remains automatic. The December 12 short DSH checks favored Maya’s automatic 22/18 split. Strata’s 21/19 automatic split finished within 1.1% of the manual alternatives with saved prompt reuse disabled. The two engines order the GPUs differently.
 
 
