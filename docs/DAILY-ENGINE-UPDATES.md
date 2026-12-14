@@ -1,5 +1,9 @@
 # NVIDIA daily engine updates
 
+## Tela 0.5.20 — December 14, 2026
+
+The NVIDIA desktop now starts H3 Image and FL2VA video separately. Each process sets quantization and LoRA before serving requests. Both short generation checks passed with owned shutdown. The existing SATA weights, single-card memory budget and host RAM exception are unchanged. Version 0.5.1 remains available for rollback.
+
 ## December 13, 2026 — Maya 1.2.16
 
 Build 58ad9406 passed the paired DSH tool, follow-up, resource and owned unload checks for GLM, DeepSeek and Hy4. The NVIDIA builder selects the MMA host reference for the GLM test on sm_86. That test and the two DeepSeek checks passed on both cards. The CUDA serving kernels were unchanged by the test fix.

@@ -5,14 +5,14 @@
   "status": "maintained-desktop-entry",
   "approved": "Owner, 2026-12-07 (\"add the Tela entry\"), after the trial in docs/evidence/TELA-H3-TRIAL-20261207.md",
   "source": "https://github.com/sfumato-ai/tela",
-  "version": "v0.5.1",
-  "tag_commit": "63118a0963d7bd734fa6f07fce010bf032485e5b",
-  "release_asset": "tela-linux-x86_64.tar.gz",
-  "release_asset_sha256": "7bc1b9b867c69da75e1ee7537f43bc279816f87f3cc8e76def5c0985e9bd0b7b",
-  "runtime": "runtimes/tela/v0.5.1",
+  "version": "v0.5.20",
+  "tag_commit": "181e218e45b15e0d383b516f39f5855f22948f0a",
+  "release_asset": "tela-linux-x86_64-cu134.tar.gz",
+  "release_asset_sha256": "6373b491c480e939c54376e5869a8ffdaf061dbabad8d6c7c039af7defee96ee",
+  "runtime": "runtimes/tela/v0.5.20",
   "binary_sha256": {
-    "bin/tela": "2068b5d2245802529492db056183e73737b17822086294345fed8179a4846f8d",
-    "lib/libtela.so": "f4a9559c63ebe00671d55afed7341cd79eea5a643b34d76b39ac538e179d470c"
+    "bin/tela": "35932e774c515490882049641848499ee63e9f39b9216e854477cd310fc2f35f",
+    "lib/libtela.so": "d401a9febd31d4b3f735aa6db8b5fba90f5fa69edb3ae2fa4d8d845618b47d50"
   },
   "ffmpeg": {
     "directory": "runtimes/tela/ffmpeg-9.0.1/bin",
@@ -22,7 +22,7 @@
       "ffprobe": "59e81a320a5da37e8f12b61035bb88479cc54d7331f2f5a6f0a9db9b798e56c0"
     }
   },
-  "cache_directory": "runtimes/tela/cache",
+  "cache_directory": "runtimes/tela/cache-v0.5.20",
   "checkpoint_directory": "models/tela-h3",
   "required_transport": "sata",
   "files": [
@@ -76,15 +76,6 @@
   },
   "vram_budget": "10gb",
   "listen": "127.0.0.1:8765",
-  "serve_checkpoint": "minimax-h3-image-int4.safetensors",
-  "serve_args": [
-    "--quant",
-    "dit=w4a8",
-    "--lora",
-    "none",
-    "--image-vae",
-    "auto"
-  ],
   "host_ram_streaming_exception": {
     "scope": "This entry only (tela serve under unit llm-tela-h3.service). Every other model keeps cpu_weight_offload false and the all-on-GPU checks.",
     "what": "Tela keeps part of the DiT (refiner=pinned host heap, about 10 GB) and the 13.95 GB W4A8 Qwen3-VL text encoder (memory-mapped) in host RAM and streams them to the 3080 Ti.",
@@ -98,7 +89,15 @@
         "size": "1024x1024",
         "response_format": "b64_json"
       },
-      "notes": "6-step PDD schedule (checkpoint default), euler, cfg 1, Ostris image VAE"
+      "notes": "6-step PDD schedule (checkpoint default), euler, cfg 1, Ostris image VAE",
+      "serve_args": [
+        "--quant",
+        "dit=w4a8",
+        "--lora",
+        "none",
+        "--image-vae",
+        "auto"
+      ]
     },
     "video": {
       "endpoint": "/v1/videos",
@@ -109,22 +108,25 @@
         "audio": "generate",
         "cfg": 1.0,
         "sampler": "euler",
-        "quant": [
-          "dit=w4a8",
-          "vae-video-dec=int8"
-        ],
         "options": [
-          "lora=minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors:1.0:branch",
           "shift=6/3",
           "knots=1.0,0.976744,0.947368,0.909091,0.857143,0.782609,0.666667,0.461538,0.0"
         ]
       },
-      "notes": "FL2VA text-to-video with generated stereo audio, lightx2v 8-step turbo LoRA as a runtime branch on the INT4 checkpoint; frames must be 17k+5"
+      "notes": "FL2VA text-to-video with generated stereo audio, lightx2v 8-step turbo LoRA as a runtime branch on the INT4 checkpoint; frames must be 17k+5",
+      "serve_args": [
+        "--quant",
+        "dit=w4a8",
+        "--quant",
+        "vae-video-dec=int8",
+        "--lora",
+        "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors:1.0:branch"
+      ]
     }
   },
   "guard_policy": "config/comfy-runtime.json guard_policy (shared: worker RAM 87.77/89.77 GiB, 2 GiB host reserve, 256 MiB per-card VRAM floor, 3 bad 2 s samples, swap/PSI limits, 100 C stop, 600 s idle stop, one GPU owner via data/GPU-LOCK)",
   "unit": "llm-tela-h3.service",
   "desktop_launcher": "Tela MiniMax H3.desktop",
   "validation": "short: one 1024 image and one 512x288x39 video through the served API, owned stop, both cards back to 1 MiB",
-  "licence": "Tela: Sfumato Source-Available Community License 1.0 (runtimes/tela/v0.5.1/LICENSE; commercial use needs a separate licence). MiniMax H3 weights: MiniMax community licence (territory and commercial limits, see docs/evidence/MINIMAX-H3-IMAGE-20261115.md)"
+  "licence": "Tela: Sfumato Source-Available Community License 1.0 (runtimes/tela/v0.5.20/LICENSE; commercial use needs a separate licence). MiniMax H3 weights: MiniMax community licence (territory and commercial limits, see docs/evidence/MINIMAX-H3-IMAGE-20261115.md)"
 }

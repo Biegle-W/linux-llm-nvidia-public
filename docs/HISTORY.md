@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Tela 0.5.20 — December 14, 2026
+
+The NVIDIA desktop now starts H3 Image and FL2VA video separately. Each process sets quantization and LoRA before serving requests. Both short generation checks passed with owned shutdown. The existing SATA weights, single-card memory budget and host RAM exception are unchanged. Version 0.5.1 remains available for rollback.
+
 ## NVIDIA engine validation — December 13, 2026
 
 Promoted Maya 1.2.16 on all three routes after paired DSH checks and kernel tests on both cards. Saved calibration kept the Hy4 cold repeat comparable with 1.2.14. Qwen4 remains pinned to Strata 0.2.29. [Update details](DAILY-ENGINE-UPDATES.md)

@@ -26,6 +26,10 @@ WORK = Path(sys.argv[1]).resolve()
 comfy = json.loads((ROOT / 'config/comfy-runtime.json').read_text())
 policy = comfy['guard_policy']
 tela = json.loads((ROOT / 'config/tela-runtime.json').read_text())
+mode = sys.argv[2]
+profile = tela['modes'][mode]
+cache = ROOT / tela['cache_directory'] / mode
+cache.mkdir(parents=True, exist_ok=True)
 budget = comfy_worker_budget(comfy)
 require_host_capacity(dict(id='tela', minimum_usable_ram_gib=comfy['minimum_usable_ram_gib']))
 group = Path('/sys/fs/cgroup') / next(x.split(':', 2)[2].lstrip('/') for x in Path('/proc/self/cgroup').read_text().splitlines() if x.startswith('0:'))
@@ -38,11 +42,11 @@ runtime = ROOT / tela['runtime']
 env = {'CUDA_VISIBLE_DEVICES': tela['device']['cuda_visible_devices'], 'CUDA_DEVICE_ORDER': 'PCI_BUS_ID',
        'PATH': str(ROOT / tela['ffmpeg']['directory']) + ':' + str(runtime / 'bin') + ':/usr/bin:/bin',
        'HOME': os.environ.get('HOME', str(Path.home())), 'TELA_MODELS': str(ROOT / tela['checkpoint_directory']),
-       'COMFYUI_MODELS': 'off', 'TELA_CACHE': str(ROOT / tela['cache_directory']),
+       'COMFYUI_MODELS': 'off', 'TELA_CACHE': str(cache),
        'TELA_OUTPUT_DIR': str(WORK / 'outputs'), 'NO_COLOR': '1', 'HF_HUB_OFFLINE': '1', 'DO_NOT_TRACK': '1'}
 (WORK / 'outputs').mkdir(exist_ok=True)
-command = [str(runtime / 'bin/tela'), 'serve', '--listen', tela['listen'], '--checkpoint', tela['serve_checkpoint'],
-           *tela['serve_args'], '--vram-budget', tela['vram_budget'], '--preview', 'off']
+command = [str(runtime / 'bin/tela'), 'serve', '--listen', tela['listen'], '--checkpoint', profile['request']['model'],
+           *profile['serve_args'], '--vram-budget', tela['vram_budget'], '--preview', 'off']
 child = subprocess.Popen(command, env=env, start_new_session=True, cwd=WORK)
 stopping = False
 

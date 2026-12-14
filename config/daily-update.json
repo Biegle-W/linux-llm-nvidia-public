@@ -107,7 +107,7 @@
       "id": "tela",
       "upstream": "https://github.com/sfumato-ai/tela.git",
       "channel": "latest",
-      "installed_release": "v0.5.1",
+      "installed_release": "v0.5.20",
       "reason": "Tela MiniMax H3 desktop entry (config/tela-runtime.json); install the prebuilt Linux release by hand, pin its SHA-256 and run the short validation (scripts/tela_run.py --validate)."
     }
   ],

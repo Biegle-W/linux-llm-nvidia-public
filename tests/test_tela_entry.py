@@ -3,7 +3,9 @@ import ast
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / 'config/tela-runtime.json').read_text())
@@ -18,7 +20,7 @@ def load(name, path):
 
 class TelaEntryTests(unittest.TestCase):
     def test_engine_and_ffmpeg_are_pinned_inside_runtimes(self):
-        self.assertEqual(CONFIG['version'], 'v0.5.1')
+        self.assertEqual(CONFIG['version'], 'v0.5.20')
         self.assertRegex(CONFIG['release_asset_sha256'], '^[0-9a-f]{64}$')
         self.assertEqual(set(CONFIG['binary_sha256']), {'bin/tela', 'lib/libtela.so'})
         self.assertTrue(CONFIG['runtime'].startswith('runtimes/tela/'))
@@ -31,10 +33,18 @@ class TelaEntryTests(unittest.TestCase):
         self.assertEqual(CONFIG['checkpoint_directory'], 'models/tela-h3')
         self.assertEqual(CONFIG['required_transport'], 'sata')
         files = {row['file'] for row in CONFIG['files']}
-        self.assertIn('diffusion_models/' + CONFIG['serve_checkpoint'], files)
+        self.assertIn('diffusion_models/' + CONFIG['modes']['image']['request']['model'], files)
         self.assertIn('diffusion_models/' + CONFIG['modes']['video']['request']['model'], files)
-        lora = next(o for o in CONFIG['modes']['video']['request']['options'] if o.startswith('lora='))
-        self.assertIn('loras/' + lora.split('=', 1)[1].split(':')[0], files)
+        image, video = (CONFIG['modes'][key] for key in ('image', 'video'))
+        for mode in (image, video):
+            self.assertNotIn('quant', mode['request'])
+            self.assertFalse(any(x.startswith('lora=') for x in mode['request'].get('options', [])))
+            self.assertIn('dit=w4a8', mode['serve_args'])
+        self.assertEqual(image['serve_args'][image['serve_args'].index('--lora') + 1], 'none')
+        self.assertIn('vae-video-dec=int8', video['serve_args'])
+        lora = video['serve_args'][video['serve_args'].index('--lora') + 1]
+        self.assertIn('loras/' + lora.split(':')[0], files)
+        self.assertTrue(lora.endswith(':1.0:branch'))
         for row in CONFIG['files']:
             self.assertRegex(row['sha256'], '^[0-9a-f]{64}$')
             self.assertGreater(row['bytes'], 0)
@@ -75,12 +85,32 @@ class TelaEntryTests(unittest.TestCase):
                        "'llm-comfy-images.service'", "MemoryMax=", "systemctl', '--user', 'stop', UNIT"):
             self.assertIn(needle, source)
 
+    def test_validation_runs_sequential_modes_and_stops_on_failure(self):
+        with mock.patch('sys.path', [str(ROOT / 'scripts'), *sys.path]):
+            launcher = load('tela_validation_test', 'scripts/tela_run.py')
+        with mock.patch('sys.argv', ['tela_run.py', '--validate', '--foreground-backend']):
+            with mock.patch.object(launcher.subprocess, 'run') as run:
+                launcher.main()
+                self.assertEqual([c.args[0][-2:] for c in run.call_args_list],
+                                 [['--mode', 'image'], ['--mode', 'video']])
+                for call in run.call_args_list:
+                    self.assertTrue(call.kwargs['check'])
+                    self.assertIn('--foreground-backend', call.args[0])
+            with mock.patch.object(launcher.subprocess, 'run', side_effect=RuntimeError) as run:
+                with self.assertRaises(RuntimeError):
+                    launcher.main()
+                self.assertEqual(run.call_count, 1)
+
     def test_desktop_launcher_runs_the_guarded_coordinator(self):
         installer = load('install_shortcut_test', 'scripts/install_comfy_shortcut.py')
         text = installer.tela_content()
         self.assertIn('Name=Tela MiniMax H3', text)
         self.assertIn('scripts/visible_terminal.py" foreground', text)
         self.assertIn('scripts/tela_run.py" --serve --foreground-backend', text)
+        self.assertIn('Actions=Image;Video;', text)
+        for mode in ('Image', 'Video'):
+            action = text.split(f'[Desktop Action {mode}]')[1].split('[Desktop Action')[0]
+            self.assertIn(f'--serve --foreground-backend --mode {mode.lower()}', action)
         self.assertEqual(CONFIG['desktop_launcher'], 'Tela MiniMax H3.desktop')
 
     def test_engine_update_tracking(self):

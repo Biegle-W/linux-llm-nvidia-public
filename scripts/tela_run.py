@@ -6,7 +6,7 @@ publisher SHA-256 of every weight file and of the pinned engine and ffmpeg binar
 SATA placement. The worker (scripts/tela_worker.py) runs in llm-tela-h3.service with
 the shared ComfyUI cgroup limits and guards and stops after 600 s idle.
 
---serve keeps the API on http://127.0.0.1:8765 until idle stop or Ctrl+C.
+--serve --mode image or --mode video keeps the API on http://127.0.0.1:8765 until idle stop or Ctrl+C.
 --validate sends one 1024x1024 image and one 512x288x39 video request, checks them and stops.
 """
 from pathlib import Path
@@ -73,7 +73,19 @@ def main():
     mode.add_argument('--serve', action='store_true')
     mode.add_argument('--validate', action='store_true')
     parser.add_argument('--foreground-backend', action='store_true', help='Show tela serve logs in this terminal')
+    parser.add_argument('--mode', choices=('image', 'video'), help='Choose a single checkpoint at startup')
     args = parser.parse_args()
+    if args.mode is None:
+        if args.validate:
+            for name in ('image', 'video'):
+                subprocess.run([sys.executable, '-B', __file__, *sys.argv[1:], '--mode', name], check=True)
+            return
+        if not sys.stdin.isatty():
+            parser.error('Specify --mode image or --mode video')
+        choice = input('Select Tela mode [1 image / 2 video] ').strip().lower()
+        args.mode = {'1': 'image', '2': 'video'}.get(choice, choice)
+        if args.mode not in ('image', 'video'):
+            parser.error('Select image or video')
 
     def interrupted(*_):
         raise KeyboardInterrupt('Owned Tela coordinator interrupted')
@@ -87,7 +99,7 @@ def main():
     require_host_capacity(dict(id='tela', minimum_usable_ram_gib=comfy['minimum_usable_ram_gib']))
     work = ROOT / 'data/tela-h3' / time.strftime('%Y%m%d-%H%M%S-' + ('validate' if args.validate else 'serve'))
     work.mkdir(parents=True, exist_ok=False)
-    state = dict(phase='preflight', entry=config['id'], version=config['version'], started=time.time(), pid=os.getpid(), work=str(work))
+    state = dict(phase='preflight', mode=args.mode, entry=config['id'], version=config['version'], started=time.time(), pid=os.getpid(), work=str(work))
 
     def save():
         temp = work / 'state.tmp'
@@ -145,7 +157,7 @@ def main():
                         '--property=NoNewPrivileges=yes', '--property=UMask=0077',
                         '--property=StandardOutput=append:' + str(work / 'engine.log'),
                         '--property=StandardError=append:' + str(work / 'engine.log'),
-                        '/usr/bin/python3', str(ROOT / 'scripts/tela_worker.py'), str(work)], check=True)
+                        '/usr/bin/python3', str(ROOT / 'scripts/tela_worker.py'), str(work), args.mode], check=True)
         owned = property_of(UNIT, 'InvocationID')
         assert owned
         state.update(phase='starting', invocation=owned)
@@ -166,43 +178,54 @@ def main():
             raise TimeoutError('Tela did not become ready')
         state.update(phase='ready', ready_s=round(time.monotonic() - t0, 1))
         save()
-        print(f'Tela MiniMax H3 ready at {base} (OpenAI-style /v1/images/generations and /v1/videos); '
-              'request templates in config/tela-runtime.json "modes". Idle stop after 600 s; Ctrl+C stops it now.', flush=True)
+        endpoint = config['modes'][args.mode]['endpoint']
+        print(f'Tela MiniMax H3 {args.mode} ready at {base}{endpoint}. '
+              'Idle stop after 600 s. Ctrl+C stops it now.', flush=True)
         if args.serve:
-            while property_of(UNIT, 'InvocationID') == owned and property_of(UNIT, 'ActiveState') == 'active':
-                time.sleep(2)
+            try:
+                while property_of(UNIT, 'InvocationID') == owned and property_of(UNIT, 'ActiveState') == 'active':
+                    time.sleep(2)
+            except KeyboardInterrupt:
+                state['stop_requested'] = True
+            assert not (work / 'guard-stop.json').exists(), 'Tela guard stopped the worker'
         else:
             modes = config['modes']
-            t = time.monotonic()
-            status, body = call('POST', modes['image']['endpoint'], dict(modes['image']['request'], prompt=IMAGE_PROMPT, seed=27001))
-            assert status == 200
-            image = base64.b64decode(json.loads(body)['data'][0]['b64_json'])
-            assert image[:8] == b'\x89PNG\r\n\x1a\n' and image[16:24] == (1024).to_bytes(4, 'big') * 2
-            (work / 'image-1024-seed27001.png').write_bytes(image)
-            state['image'] = dict(wall_s=round(time.monotonic() - t, 2), sha256=hashlib.sha256(image).hexdigest())
-            save()
-            print('Image PASS: ' + json.dumps(state['image']), flush=True)
-            t = time.monotonic()
-            status, body = call('POST', modes['video']['endpoint'], dict(modes['video']['request'], prompt=VIDEO_PROMPT, seed=27001))
-            assert status == 202
-            job = json.loads(body)
-            while time.monotonic() - t < 1200:
-                assert property_of(UNIT, 'InvocationID') == owned and property_of(UNIT, 'ActiveState') == 'active', 'Owned Tela worker stopped'
-                job = json.loads(call('GET', '/v1/videos/' + job['id'])[1])
-                if job['status'] in ('completed', 'failed', 'cancelled'):
-                    break
-                time.sleep(1)
-            assert job['status'] == 'completed', str(job)[:1000]
-            clip = work / 'video-512x288-39f-seed27001.mp4'
-            clip.write_bytes(call('GET', '/v1/videos/' + job['id'] + '/content')[1])
-            probe = subprocess.check_output([str(ROOT / config['ffmpeg']['directory'] / 'ffprobe'), '-v', 'error', '-show_entries',
-                                             'stream=codec_type,codec_name,width,height,nb_frames', '-of', 'json', str(clip)], text=True)
-            streams = json.loads(probe)['streams']
-            assert {s['codec_type'] for s in streams} == {'video', 'audio'}, 'Video must carry an audio track'
-            state['video'] = dict(wall_s=round(time.monotonic() - t, 2), tela=job.get('tela'), streams=streams,
-                                  sha256=hashlib.sha256(clip.read_bytes()).hexdigest())
-            save()
-            print('Video PASS: ' + json.dumps(state['video']), flush=True)
+            if args.mode == 'image':
+                t = time.monotonic()
+                status, body = call('POST', modes['image']['endpoint'], dict(modes['image']['request'], prompt=IMAGE_PROMPT, seed=27001))
+                assert status == 200
+                image = base64.b64decode(json.loads(body)['data'][0]['b64_json'])
+                assert image[:8] == b'\x89PNG\r\n\x1a\n' and image[16:24] == (1024).to_bytes(4, 'big') * 2
+                (work / 'image-1024-seed27001.png').write_bytes(image)
+                state['image'] = dict(wall_s=round(time.monotonic() - t, 2), sha256=hashlib.sha256(image).hexdigest())
+                save()
+                print('Image PASS: ' + json.dumps(state['image']), flush=True)
+            else:
+                t = time.monotonic()
+                status, body = call('POST', modes['video']['endpoint'], dict(modes['video']['request'], prompt=VIDEO_PROMPT, seed=27001))
+                assert status == 202
+                job = json.loads(body)
+                while time.monotonic() - t < 1200:
+                    assert property_of(UNIT, 'InvocationID') == owned and property_of(UNIT, 'ActiveState') == 'active', 'Owned Tela worker stopped'
+                    job = json.loads(call('GET', '/v1/videos/' + job['id'])[1])
+                    if job['status'] in ('completed', 'failed', 'cancelled'):
+                        break
+                    time.sleep(1)
+                assert job['status'] == 'completed', str(job)[:1000]
+                clip = work / 'video-512x288-39f-seed27001.mp4'
+                clip.write_bytes(call('GET', '/v1/videos/' + job['id'] + '/content')[1])
+                probe = subprocess.check_output([str(ROOT / config['ffmpeg']['directory'] / 'ffprobe'), '-v', 'error', '-show_entries',
+                                                 'stream=codec_type,codec_name,width,height,nb_frames,channels', '-of', 'json', str(clip)], text=True)
+                streams = json.loads(probe)['streams']
+                assert {s['codec_type'] for s in streams} == {'video', 'audio'}, 'Video must carry an audio track'
+                video = next(s for s in streams if s['codec_type'] == 'video')
+                audio = next(s for s in streams if s['codec_type'] == 'audio')
+                assert (video['codec_name'], video['width'], video['height'], int(video['nb_frames'])) == ('h264', 512, 288, 39)
+                assert (audio['codec_name'], audio['channels']) == ('aac', 2)
+                state['video'] = dict(wall_s=round(time.monotonic() - t, 2), tela=job.get('tela'), streams=streams,
+                                      sha256=hashlib.sha256(clip.read_bytes()).hexdigest())
+                save()
+                print('Video PASS: ' + json.dumps(state['video']), flush=True)
             assert not (work / 'guard-stop.json').exists()
         state['phase'] = 'pass'
         save()
@@ -240,6 +263,9 @@ def main():
             except subprocess.TimeoutExpired:
                 tail.kill()
         print('Final state: ' + str(work / 'state.json'), flush=True)
+    assert released and state.get('reservation_released') and not state['guard_stop']
+    if args.validate:
+        assert state['after_used_MiB'] == ['1', '1'], 'GPU memory still occupied after validation'
 
 
 if __name__ == '__main__':
