@@ -267,7 +267,7 @@ def strata_qwen_actions(root,component,directory,terminal,version,qwen,release,r
         c=directory/(profile+'-launch-private.json');write_json(c,cfg);file_action(receipt,cfg_path,c)
 
 
-def strata_shape_package(feed, shape, engine_directory):
+def strata_shape_package(feed, shape, engine_directory=None):
     packages = feed['shape_engines']['packages']
     matches = [p for p in packages if
                (p['shape'], p['platform'], p['backend'], p['variant']) ==
@@ -275,10 +275,64 @@ def strata_shape_package(feed, shape, engine_directory):
     if len(matches) != 1:
         raise RuntimeError(f'Ambiguous/missing Strata feed entry for shape {shape}')
     package = matches[0]
+    if engine_directory is None:
+        return package
     manifest = engine_directory / 'engine-component.json'
     if manifest.is_file() and sha(manifest) == package['manifest_sha256']:
         return None
     return package
+
+
+def strata_release_asset(assets, package):
+    """A signed feed can reuse a CUDA archive published under an earlier tag."""
+    url = package['url']
+    name = Path(url).name
+    matches = [a for a in assets if a['name'] == name]
+    if not matches:
+        match = re.fullmatch(r'https://github[.]com/Niko1221/Strata/releases/download/(v[0-9][a-zA-Z0-9._-]*)/[a-zA-Z0-9._-]+', url)
+        if not match:
+            raise RuntimeError('Unexpected Strata package location')
+        api = 'https://api.github.com/repos/Niko1221/Strata/releases/tags/' + match[1]
+        with urllib.request.urlopen(api, timeout=30) as response:
+            matches = [a for a in json.load(response)['assets'] if a['browser_download_url'] == url]
+    if len(matches) != 1 or matches[0]['digest'] != 'sha256:' + package['sha256']:
+        raise RuntimeError('Strata package differs from the signed feed')
+    return matches[0]
+
+
+def stage_qwen4(root, directory, candidate, receipt, feed, release, revision):
+    from qwen4_strata_runtime import ENGINE_FILES, LIBRARY_FILES, MANIFEST, MANAGED_DIR
+    path = root / MANIFEST
+    pins = json.loads(path.read_text())
+    pkg = strata_shape_package(feed, 'q4_lite')
+    version = feed['control']['version']
+    if (candidate/'current/COMMIT').read_text().strip() != revision or (candidate/'current/VERSION').read_text().strip() != version:
+        raise RuntimeError('Qwen4 signed control identity mismatch')
+    engine = candidate / 'qwen4'
+    lib = engine / 'packages/q4lite'
+    lib.parent.mkdir(parents=True, exist_ok=True)
+    link = engine / 'terminal'
+    if not link.is_symlink():
+        link.symlink_to('../current')
+    if os.readlink(link) != '../current':
+        raise RuntimeError('Unexpected Qwen4 control selector')
+    incoming = directory / 'packages/q4_lite'
+    if incoming.exists():
+        if lib.exists():
+            lib.rename(directory / 'previous-q4-lite')
+        incoming.rename(lib)
+    if sha(lib/'engine-component.json') != pkg['manifest_sha256']:
+        raise RuntimeError('Qwen4 installed package manifest mismatch')
+    pins.update(engine_directory=MANAGED_DIR, library_directory=MANAGED_DIR+'/packages/q4lite',
+                engine_version=pkg['version'], engine_commit=revision, control_version=version,
+                release=release, feed_sequence=feed['sequence'],
+                engine_source=f"Signed Strata {release} feed {feed['sequence']}, Linux x86_64 CUDA 13",
+                engine_build=pkg['build_id'], control_note='Shared signed control with managed idle adapter.',
+                engine_files_sha256={name:sha(engine/name) for name in sorted(ENGINE_FILES)},
+                library_files_sha256={name:sha(lib/name) for name in sorted(LIBRARY_FILES)})
+    staged = directory / path.name
+    write_json(staged, pins)
+    file_action(receipt, path, staged)
 
 
 def signed_strata(root,component,revision,directory,source,log,receipt):
@@ -298,7 +352,18 @@ def signed_strata(root,component,revision,directory,source,log,receipt):
     control_version=feed_raw['control']['version']
     ctl_name=f'strata-control-{control_version}-linux-x86_64.tar.gz'
     selected['control']=str(download(next(a for a in assets if a['name']==ctl_name),dl))
-    # Check whether inkling2 or hy4 Linux CUDA13 shape engines changed vs installed manifests.
+    q4 = 'qwen4-35b-strata' in component['profiles']
+    if q4:
+        from qwen4_strata_runtime import MANIFEST
+        old = json.loads((root/MANIFEST).read_text())
+        pkg = strata_shape_package(feed_raw, 'q4_lite')
+        if 'sm_86' not in pkg['archs'] or feed_raw['sequence'] <= old.get('feed_sequence', 154):
+            raise RuntimeError('Unsupported Qwen4 GPU or stale Strata feed')
+        installed = root/old['library_directory']
+        if strata_shape_package(feed_raw, 'q4_lite', installed):
+            selected['q4_lite'] = str(download(strata_release_asset(assets, pkg), dl))
+        else:
+            selected['reuse_q4'] = str(installed)
     shape_specs=[
         ('inkling2','inkling-strata','config/inkling-strata-runtime.json','runtimes/strata-inkling'),
         ('hy4','hy4-flash-strata','config/hy4-flash-strata-runtime.json','runtimes/strata-hy4'),
@@ -311,8 +376,7 @@ def signed_strata(root,component,revision,directory,source,log,receipt):
         cur=json.loads(mpath.read_text())
         pkg=strata_shape_package(feed_raw,shape,root/cur['engine_directory'])
         if pkg is not None:
-            aname=Path(pkg['url']).name
-            selected[shape]=str(download(next(a for a in assets if a['name']==aname),dl))
+            selected[shape]=str(download(strata_release_asset(assets, pkg),dl))
             shape_downloads[shape]=(profile_id,manifest_rel,target_base,pkg)
     verify_code='''import sys,json,os,hashlib
 from pathlib import Path
@@ -328,7 +392,12 @@ ctl_entries=[p for p in feed['control']['packages'] if Path(p['url']).name==ctl_
 if len(ctl_entries)!=1 or ctl_entries[0]['sha256']!=hashlib.file_digest(ctl_pkg.open('rb'),'sha256').hexdigest():
     raise RuntimeError('Signed feed control digest mismatch')
 updater.extract(ctl_pkg,dest/'control','tar.gz',6*1024**3,allow_links=True)
-for shape in ('inkling2','hy4'):
+if 'reuse_q4' in paths:
+    folder=Path(paths['reuse_q4'])
+    manifest=ec.read_manifest(folder,shape_engine.component_id('q4_lite'))
+    ec.verify_signature(manifest,{**os.environ,ec.ENV_REQUIRE_SIGNED:'1'})
+    ec.verify(manifest,full=True)
+for shape in ('inkling2','hy4','q4_lite'):
     if shape not in paths: continue
     pkg=Path(paths[shape])
     entries=[p for p in feed['shape_engines']['packages'] if p['shape']==shape and Path(p['url']).name==pkg.name]
@@ -355,8 +424,12 @@ for shape in ('inkling2','hy4'):
     if not link.is_symlink():raise RuntimeError('Strata current selector is not a symlink')
     link.unlink();link.symlink_to(control_version)
     receipt['directories'].append({'target':str(terminal),'candidate':str(candidate)})
+    if q4:
+        stage_qwen4(root, directory, candidate, receipt, feed_raw, release['tag_name'], revision)
     # Only Flash-Next runs from the control directory. Shape engines run from the repo.
     for profile_id in component['profiles']:
+        if profile_id == 'qwen4-35b-strata':
+            continue  # Generated from the verified descriptor, no private preset.
         cfg_path=canonical(root,profile_id)
         if not cfg_path.is_file():
             raise RuntimeError('Missing Strata launch preset for '+profile_id)
@@ -386,7 +459,7 @@ for shape in ('inkling2','hy4'):
         c=directory/(profile_id+'-launch-private.json');write_json(c,cfg)
         file_action(receipt,cfg_path,c)
     receipt['strata_feed']={'release':release['tag_name'],'control_version':control_version,
-                            'updated_shape_engines':sorted(shape_downloads)}
+                            'updated_shape_engines':sorted(set(shape_downloads) | ({'q4_lite'} if 'q4_lite' in selected else set()))}
 
 
 def prepare(root,component,revision,directory,source,log,receipt):

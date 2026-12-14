@@ -40,7 +40,8 @@
       "profiles": [
         "flash-next-strata",
         "hy4-flash-strata",
-        "inkling-strata"
+        "inkling-strata",
+        "qwen4-35b-strata"
       ],
       "upstream": "https://github.com/Niko1221/Strata.git",
       "builder": "strata-signed",
@@ -51,10 +52,6 @@
     {
       "profile": "deepseek-unsloth-strata",
       "reason": "Frozen on Strata v0.2.13 (engine dsv41 0.1.59, commit d2f0964) under runtimes/strata-unsloth-029; upstream dropped DeepSeek support in Strata 0.2.14 (config/deepseek-unsloth-runtime.json)."
-    },
-    {
-      "profile": "qwen4-35b-strata",
-      "reason": "Signed Strata v0.2.29 release (feed sequence 154: strata-q4-lite 0.1.77 CUDA 13 + control 0.1.78) with the DFlash2 drafter in runtimes/strata-manual/0.2.29-qwen4-20261210, moved from the f60fcb3 + PR #7797 source build on the owner's word on 2026-12-10. Move it by hand, only on the owner's word (config/qwen4-35b-strata-runtime.json)"
     }
   ],
   "validation": "paired-short-actual-DSH-v1",
@@ -71,7 +68,8 @@
       "config/hy4-flash-strata-runtime.json",
       "scripts/hy4_flash_strata_runtime.py",
       "config/inkling-strata-runtime.json",
-      "scripts/inkling_strata_runtime.py"
+      "scripts/inkling_strata_runtime.py",
+      "config/qwen4-35b-strata-runtime.json"
     ]
   },
   "monitored_engines": [

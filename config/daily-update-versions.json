@@ -19,10 +19,10 @@
     "evidence": "docs/DAILY-ENGINE-UPDATES.md"
   },
   "strata": {
-    "source_commit": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
-    "qualified_on": "2026-12-12T18:03:02",
+    "source_commit": "53f58154dc32c889d34be7ccd2a0985fc4fa97c7",
+    "qualified_on": "2026-12-14T10:26:37",
     "method": "hands-on short DSH check (validation test only, owner December 4)",
-    "note": "Strata v0.2.30, signed Control 0.1.79 for Flash-Next, Inkling and Hy4. Unchanged engines 0.1.65, 0.1.73 and 0.1.67 respectively. Qwen4 stays on 0.2.29 and DeepSeek stays on 0.2.13.",
+    "note": "Signed Strata 0.2.31, control 0.1.80 for Qwen4 (q4-lite 0.1.79 with DFlash2), Flash-Next (Qwen 0.1.65), Inkling (0.1.73) and Hy4 (0.1.67). DeepSeek stays on 0.2.13.",
     "evidence": "docs/DAILY-ENGINE-UPDATES.md"
   }
 }

@@ -1,4 +1,4 @@
-"""Exercise the Qwen4-35B-A3B Strata source-build (DFlash2) launch with small fixture files and no GPU."""
+"""Exercise the Qwen4-35B-A3B signed Strata (DFlash2) launch with small fixture files and no GPU."""
 from contextlib import ExitStack
 from copy import deepcopy
 import hashlib
@@ -39,10 +39,61 @@ class Qwen4StrataRuntime(unittest.TestCase):
                 (folder / name).parent.mkdir(parents=True, exist_ok=True)
                 (folder / name).write_bytes(name.encode())
                 hashes[name] = hashlib.sha256(name.encode()).hexdigest()
+        control = self.root / self.pins['engine_directory'] / 'terminal'
+        (control / 'COMMIT').write_text(self.pins['engine_commit'])
+        (control / 'VERSION').write_text(self.pins['control_version'])
         self.save()
 
     def save(self, pins=None):
         self.manifest.write_text(json.dumps(self.pins if pins is None else pins))
+
+    def test_daily_coverage(self):
+        policy = json.loads((ROOT / 'config/daily-update.json').read_text())
+        strata = next(c for c in policy['components'] if c['id'] == 'strata')
+        self.assertEqual(strata['profiles'].count(PROFILE), 1)
+        self.assertIn(MANIFEST, policy['publication_files']['strata'])
+        self.assertEqual([p['profile'] for p in policy['pinned_profiles']], ['deepseek-unsloth-strata'])
+
+    def test_prior_release_package_requires_matching_digest_and_origin(self):
+        from update_native_builders import strata_release_asset
+        url = 'https://github.com/Niko1221/Strata/releases/download/v0.2.30/strata-q4-lite.tar.gz'
+        pkg = dict(url=url, sha256='a' * 64)
+        asset = dict(browser_download_url=url, name='strata-q4-lite.tar.gz', digest='sha256:' + pkg['sha256'])
+        with patch('urllib.request.urlopen') as fetch:
+            fetch.return_value.__enter__.return_value.read.return_value = json.dumps({'assets': [asset]})
+            self.assertEqual(strata_release_asset([], pkg), asset)
+            self.assertTrue(fetch.call_args.args[0].endswith('/releases/tags/v0.2.30'))
+            with self.assertRaises(RuntimeError):
+                strata_release_asset([], dict(pkg, sha256='b' * 64))
+            with self.assertRaises(RuntimeError):
+                strata_release_asset([], dict(pkg, url=url.replace('github.com', 'example.org')))
+            self.assertEqual(fetch.call_count, 2)
+
+    def test_control_only_update_preserves_qwen4_and_checks_identity(self):
+        from update_native_builders import stage_qwen4
+        engine = self.root / self.pins['engine_directory']
+        candidate = engine.parent
+        control = candidate / 'test-control'
+        (engine / 'terminal').rename(control)
+        (candidate / 'current').symlink_to(control.name)
+        (engine / 'terminal').symlink_to('../current')
+        lib = self.root / self.pins['library_directory']
+        (lib / 'engine-component.json').write_bytes(b'manifest')
+        pkg = dict(shape='q4_lite', platform='linux-x86_64', backend='cuda', variant='cuda13',
+                   version='1.2.3', build_id='build', manifest_sha256=hashlib.sha256(b'manifest').hexdigest())
+        feed = dict(control=dict(version=self.pins['control_version']), sequence=200, shape_engines=dict(packages=[pkg]))
+        receipt = {'files': []}
+        args = (self.root, self.root, candidate, receipt, feed, 'v1.2.3')
+        with self.assertRaises(RuntimeError):
+            stage_qwen4(*args, 'bad')
+        stage_qwen4(*args, self.pins['engine_commit'])
+        result = json.loads(Path(receipt['files'][0]['candidate']).read_text())
+        self.assertEqual(result['engine_files_sha256'], self.pins['engine_files_sha256'])
+        self.assertEqual(result['files'], self.pins['files'])
+        self.assertEqual(result['feed_sequence'], 200)
+        (lib / 'engine-component.json').write_bytes(b'changed')
+        with self.assertRaises(RuntimeError):
+            stage_qwen4(*args, self.pins['engine_commit'])
 
     def test_registry_matches_the_trial_arm(self):
         self.assertEqual(self.profile['selected_settings'], SETTINGS)

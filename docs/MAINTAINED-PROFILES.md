@@ -12,7 +12,7 @@ Inkling 2 Mini is Thinking Machines Lab's Apache 2.0 26B looped MoE. `inkling-st
 
 Kolibri 1.1 (`kolibri-llamacpp`, Q5_K_M on a pinned llama.cpp pull-request build, added November 24, 2026) was retired on December 5, 2026 at the owner's request; no entry runs on llama.cpp since then. Its GGUF and PR build were deleted the same day at the owner's request.
 
-Qwen4-35B-A3B (`qwen4-35b-strata`, Unsloth UD-IQ4_XS, added December 4, 2026) runs on signed Strata 0.2.29 pinned to the SATA-backed checkpoint with the DFlash2 drafter (`config/qwen4-35b-strata-runtime.json`), 131,072 context, 8,308 experts in VRAM across both cards and the remainder in host RAM, thinking off by default.
+Qwen4-35B-A3B (`qwen4-35b-strata`, Unsloth UD-IQ4_XS, added December 4, 2026) follows signed Strata daily updates and uses the SATA-backed checkpoint with the DFlash2 drafter (`config/qwen4-35b-strata-runtime.json`), 131,072 context, 8,261 experts in VRAM in the December 14 check across both cards and the remainder in host RAM, thinking off by default.
 
 Tencent Hy4-Flash 220B-A12B uses SQ-96 on the 12 GB card with the experts in RAM and Engram on NVMe. `hy4-flash-strata` serves text and small pictures with 131,072 tokens (context memory reserved at start; pictures of 1024 pixels and larger are refused). The trial passed a tool call and follow-up. Router load, the short check and an owned unload passed on November 22.
 

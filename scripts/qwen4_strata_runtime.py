@@ -1,4 +1,4 @@
-"""Build and check the Qwen4-35B-A3B launch on the Strata source build (main f60fcb3 with v0.2.28 merged + PR #7797, q4_lite CUDA 13 sm_86, DFlash2 drafter) before the router starts it.
+"""Verify the signed Qwen4 runtime and build the two-card DFlash2 launch.
 
 The configuration is generated from the registry and config/qwen4-35b-strata-runtime.json (no private preset).
 It matches arm C of the December 7 side test (docs/evidence/QWEN4-STRATA-DFLASH2-20261207.md) except for the
@@ -14,7 +14,7 @@ PROFILE = 'qwen4-35b-strata'
 MANIFEST = 'config/qwen4-35b-strata-runtime.json'
 MODEL = 'qwen4-35b-a3b-ud-iq4_xs'
 SELECTOR = {'kind': 'strata-generated-config', 'name': MODEL}
-COMMIT = '3c18849d1ec6a9d737c05a691b0f339f502da6e5'
+MANAGED_DIR = 'runtimes/strata-terminal/terminal/qwen4'
 EXE = 'packages/q4lite/strata'
 PYTHON = 'terminal/python/bin/python3'
 DRAFT_VOCAB = 'terminal/data/draft_vocab.bin'
@@ -28,7 +28,6 @@ ENVIRONMENT = {'CUDA_DEVICE_ORDER': 'PCI_BUS_ID', 'STRATA_NO_ARENA_THP': '1', 'S
 SETTINGS = {'context': 131072, 'gpu': [0, 1], 'layer_split': 'auto', 'parallel': 1, 'drafting': 'dflash2',
             'draft_tap': 'block-input', 'kv': 'int8', 'expert_cache': 'auto', 'prefill': 4096, 'vram_reserve_mib': 512,
             'thinking': 'hidden', 'environment': ENVIRONMENT}
-NATIVE_SOURCE = 'runtimes/strata-manual/0.2.29-qwen4-20261210/terminal/serve/server.py'
 
 
 def verify_hashes(folder, hashes, required):
@@ -46,7 +45,7 @@ def prepare_config(profile, root=ROOT):
             or profile['runtime_manifest'] != MANIFEST or profile['runtime_selector'] != SELECTOR):
         raise ValueError('Unexpected Qwen4 profile, context or runtime selector')
     pins = json.loads((root / MANIFEST).read_text())
-    if (pins['schema'] != 1 or pins['profile'] != PROFILE or pins['engine_commit'] != COMMIT
+    if (pins['schema'] != 1 or pins['profile'] != PROFILE or pins['engine_directory'] != MANAGED_DIR
             or pins['checkpoint_directory'] != profile['storage']['checkpoint_directory']):
         raise ValueError('Qwen4 runtime manifest differs from the registry')
     weights = root / pins['checkpoint_directory']
@@ -57,7 +56,11 @@ def prepare_config(profile, root=ROOT):
     if not all(row['publisher_sha256_matched'] for row in pins['files'] if row['file'].startswith(('UD-IQ4_XS/', 'MTP/'))):
         raise ValueError('Qwen4 source files need publisher-matched hashes')
     engine = root / pins['engine_directory']
-    libraries = root / pins['library_directory']
+    libraries = engine / 'packages/q4lite'
+    if (root / pins['library_directory'] != libraries
+            or (engine / 'terminal/COMMIT').read_text().strip() != pins['engine_commit']
+            or (engine / 'terminal/VERSION').read_text().strip() != pins['control_version']):
+        raise ValueError('Qwen4 runtime identity differs from signed control')
     tokenizer = root / pins['tokenizer_directory']
     verify_hashes(engine, pins['engine_files_sha256'], ENGINE_FILES)
     verify_hashes(libraries, pins['library_files_sha256'], LIBRARY_FILES)
@@ -80,7 +83,7 @@ def prepare_config(profile, root=ROOT):
 
 
 def launch_command(profile, target, root=ROOT):
-    """The source build's own control, run with the folder's .venv: (command, working directory, extra environment)."""
+    """Signed control and bundled Python: (command, working directory, extra environment)."""
     root = Path(root).resolve()
     pins = json.loads((root / MANIFEST).read_text())
     engine = root / pins['engine_directory']

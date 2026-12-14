@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Strata 0.2.31 and Qwen4 — December 14, 2026
+
+Qwen4 now follows daily signed Strata updates. Control 0.1.80 and q4-lite 0.1.79 passed the short DSH tool and unload check on the existing SATA weights with DFlash2 active. Flash-Next, Hy4 and Inkling passed on the shared control with unchanged engines. DeepSeek stays frozen on 0.2.13.
+
 ## Tela 0.5.20 — December 14, 2026
 
 The NVIDIA desktop now starts H3 Image and FL2VA video separately. Each process sets quantization and LoRA before serving requests. Both short generation checks passed with owned shutdown. The existing SATA weights, single-card memory budget and host RAM exception are unchanged. Version 0.5.1 remains available for rollback.

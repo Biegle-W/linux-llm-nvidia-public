@@ -1,5 +1,9 @@
 # NVIDIA daily engine updates
 
+## Strata 0.2.31 and Qwen4 — December 14, 2026
+
+Qwen4 now follows daily signed Strata updates. Control 0.1.80 and q4-lite 0.1.79 passed the short DSH tool and unload check on the existing SATA weights with DFlash2 active. Flash-Next, Hy4 and Inkling passed on the shared control with unchanged engines. DeepSeek stays frozen on 0.2.13. Hy4 decode fell 5.5% in one pair, from 23.7 to 22.4 tok/s. The update policy treats this as a warning.
+
 ## Tela 0.5.20 — December 14, 2026
 
 The NVIDIA desktop now starts H3 Image and FL2VA video separately. Each process sets quantization and LoRA before serving requests. Both short generation checks passed with owned shutdown. The existing SATA weights, single-card memory budget and host RAM exception are unchanged. Version 0.5.1 remains available for rollback.
