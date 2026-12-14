@@ -1,0 +1,69 @@
+# Small pre-merge check (owner, December 14, 2026): every change lands through a pull request,
+# and this must pass before merge. It only confirms that the repository's own JSON, YAML, TOML,
+# Python and shell files parse. It never contacts the servers and downloads nothing; the real
+# router tool-call validation still runs on the servers.
+name: CI
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  parse-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that tracked files parse
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, py_compile, subprocess, sys
+          try:
+              import tomllib
+          except ImportError:
+              tomllib = None
+          try:
+              import yaml
+          except ImportError:
+              yaml = None
+
+          files = subprocess.run(['git', 'ls-files', '-z'], check=True, capture_output=True).stdout.decode().split('\0')
+          bad = []
+          counts = {}
+          for name in filter(None, files):
+              p = pathlib.Path(name)
+              if not p.is_file() or p.is_symlink():
+                  continue
+              ext = p.suffix.lower()
+              try:
+                  if ext == '.json':
+                      json.loads(p.read_text(encoding='utf-8-sig'))
+                  elif ext in ('.yml', '.yaml'):
+                      if yaml:
+                          list(yaml.safe_load_all(p.read_text(encoding='utf-8')))
+                      else:
+                          subprocess.run(['ruby', '-ryaml', '-e', 'YAML.load_stream(File.read(ARGV[0]))', name],
+                                         check=True, capture_output=True, text=True)
+                  elif ext == '.toml' and tomllib:
+                      tomllib.loads(p.read_text(encoding='utf-8'))
+                  elif ext == '.py':
+                      compile(p.read_bytes(), name, 'exec', dont_inherit=True)
+                  elif ext == '.sh':
+                      subprocess.run(['bash', '-n', name], check=True, capture_output=True, text=True)
+                  else:
+                      continue
+                  counts[ext] = counts.get(ext, 0) + 1
+              except Exception as e:
+                  detail = getattr(e, 'stderr', None) or str(e)
+                  bad.append(f'{name}: {type(e).__name__}: {detail.strip().splitlines()[-1] if detail.strip() else ""}')
+          print('Checked:', ', '.join(f'{n} {e}' for e, n in sorted(counts.items())))
+          if bad:
+              print(f'{len(bad)} file(s) failed to parse:')
+              for b in bad:
+                  print('::error::' + b)
+              sys.exit(1)
+          print('All files parse.')
+          PY
