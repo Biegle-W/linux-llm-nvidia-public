@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## NVIDIA NVMe cleanup — December 14, 2026
+
+The approved NVIDIA cleanup recovered 22.13 GB of NVMe space from obsolete runtime copies, a Maya build and package caches. The latest rollbacks and all active model weights remain in place. The weight inventory passed and the test suite finished with 718 tests, two skipped and no failures.
+
 ## HyperQwen and DeepSeek Harness — December 14, 2026
 
 HyperQwen 5db33c8 passed on vLLM 0.34.0 with the previous harness. DeepSeek Harness 0.3.0-rc.2 then passed separately on unchanged Qwen4 with isolated Node 24.24.0. Both tool round trips and owned unloads passed. The DSH pair showed a longer prompt (5,726 to 6,053 tokens) and 27.6% lower first-call decode (164.1 to 118.8 tok/s). These single-run warnings are within policy. Both previous runtimes were retained.
