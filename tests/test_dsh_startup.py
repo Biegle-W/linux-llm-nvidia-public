@@ -16,12 +16,15 @@ class DSHStartup(unittest.TestCase):
             root = Path(folder)
             for name in ('dsh', 'scripts', 'data', 'runtimes/deepseek-harness/node_modules/@deepseek-ai/dsh/lib'):
                 (root / name).mkdir(parents=True, exist_ok=True)
+            node_bin = root / 'runtimes/deepseek-harness/node/bin'
+            node_bin.mkdir(parents=True)
+            (node_bin / 'node').symlink_to(shutil.which('node'))
             shutil.copy2(ROOT / 'dsh/run', root / 'dsh/run')
             (root / 'scripts/visible_terminal.py').write_text('raise SystemExit(37)\n')
             (root / 'data/local-api-key').write_text('fixture-only')
             (root / 'data/local-api-key').chmod(0o600)
             (root / 'runtimes/deepseek-harness/node_modules/@deepseek-ai/dsh/lib/bin.js').write_text(
-                'console.log(JSON.stringify({args:process.argv.slice(2),home:process.env.DSH_HOME,key:process.env.LOCAL_LLM_API_KEY}));')
+                'console.log(JSON.stringify({args:process.argv.slice(2),first:process.env.PATH.split(":")[0],home:process.env.DSH_HOME,key:process.env.LOCAL_LLM_API_KEY}));')
             env = dict(os.environ)
             for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NVIDIA_DSH_HEADLESS'):
                 env.pop(key, None)
@@ -35,6 +38,7 @@ class DSHStartup(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         payload = json.loads(result.stdout)
         self.assertEqual(payload['args'], ['web', '--host', '127.0.0.1', '--port', '3080', '--no-open'])
+        self.assertTrue(payload['first'].endswith('/runtimes/deepseek-harness/node/bin'))
         self.assertTrue(payload['home'].endswith('/data/dsh'))
         self.assertEqual(payload['key'], 'fixture-only')
 

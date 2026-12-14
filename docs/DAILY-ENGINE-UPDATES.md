@@ -1,5 +1,9 @@
 # NVIDIA daily engine updates
 
+## HyperQwen and DeepSeek Harness — December 14, 2026
+
+HyperQwen 5db33c8 passed on vLLM 0.34.0 with the previous harness. DeepSeek Harness 0.3.0-rc.2 then passed separately on unchanged Qwen4 with isolated Node 24.24.0. Both tool round trips and owned unloads passed. The DSH pair showed a longer prompt (5,726 to 6,053 tokens) and 27.6% lower first-call decode (164.1 to 118.8 tok/s). These single-run warnings are within policy. Both previous runtimes were retained.
+
 ## Flash-Next Qwen 0.1.73 — December 14, 2026
 
 Flash-Next now follows daily signed Strata updates. Qwen 0.1.73 passed the paired DSH tool call and owned unload on control 0.1.80. Prefill fell 8.7% and decode fell 10.5% in this single pair. Both are warnings under the promotion policy. The previous 0.1.65 engine remains available for rollback.

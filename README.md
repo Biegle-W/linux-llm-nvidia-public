@@ -8,15 +8,17 @@ This repository is the curated public export of the private operational reposito
 
 ## Models on the router
 
+DeepSeek Harness 0.3.0-rc.2 runs on its own Node.js 24.24.0. The system Node installation is unchanged.
+
 Speeds are from the latest short check through the router: one real tool call from the web client, a 5.6-7K-token prompt, load time excluded. Generation is tokens per second while writing; prompt reading is tokens per second while reading the prompt.
 
 | API id | Model and weights | Engine | Context | Prompt reading (tok/s) | First token (s) | Generation (tok/s) |
 |---|---|---|---:|---:|---:|---:|
-| `qwen27b-hyperqwen` | Qwen3.8 27B, AutoRound INT4 | HyperQwen (vLLM 0.34.0, `055c7de`) | 86,016 | 2,197 | 2.7 | 63.5 |
+| `qwen27b-hyperqwen` | Qwen3.8 27B, AutoRound INT4 | HyperQwen (vLLM 0.34.0, `5db33c8`) | 86,016 | 2,201.0 | 2.66 | 63.7 |
 | `qwen27b-sglang` | same weights | SGLang | 57,344 | 2,219 | 2.8 | 60.1 |
 | `flash-next-strata` | Qwen3.8 Flash Next 125B-A6B, IQ3_XXS (default Flash-Next) | Strata 0.2.31 (control 0.1.80, Qwen engine 0.1.73) + MTP | 131,072 | 1,153.3 | 5.02 | 58.2 |
 | `inkling-strata` | Inkling 2 Mini 26B, Strata SQ-10, both cards | Strata 0.2.31 (control 0.1.80, `strata-inkling` 0.1.73) | 131,072 | 2,136.7 | 3.32 | 65.5 |
-| `qwen4-35b-strata` | Qwen4-35B-A3B, Unsloth UD-IQ4_XS, both cards | Strata 0.2.31 (`strata-q4-lite` 0.1.79 + control 0.1.80) + DFlash2 | 131,072 | 3,781.1 | 1.58 | 157.2 |
+| `qwen4-35b-strata` | Qwen4-35B-A3B, Unsloth UD-IQ4_XS, both cards | Strata 0.2.31 (`strata-q4-lite` 0.1.79 + control 0.1.80) + DFlash2 | 131,072 | 3,848.6 | 1.67 | 118.8 |
 | `glm-maya` | GLM-5.3 Flash 320B-A18B, Maya-S24 | Maya 1.2.16 | 65,536 | 504.7 | 10.98 | 13.7 |
 | `deepseek-maya` | DeepSeek V4.1 Flash, Unsloth UD-IQ1_S | Maya 1.2.16 | 32,768 | 209.5 | 28.40 | 8.7 |
 | `deepseek-unsloth-strata` | same weights | Strata 0.2.13 (frozen: later Strata dropped DeepSeek) | 32,768 | 28.2 (5,539 cached) | 5.98 | 12.3 |

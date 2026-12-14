@@ -1,10 +1,10 @@
 {
   "hyperqwen": {
-    "source_commit": "055c7de4de54e0b7d8e280418fd2f41b078d1908",
-    "qualified_on": "2026-12-12T06:05:00",
+    "source_commit": "5db33c8ecd7c6ff2efb3dda5b63a89371582ce49",
+    "qualified_on": "2026-12-14T10:57:00",
     "method": "hands-on: environment rebuilt and swapped with scripts/engine_update.py, short DSH check",
-    "note": "vLLM 0.34.0, patch stack unchanged (Qwen4-only upstream changes); 63.5 tok/s (63.3 before). Previous environment: runtimes/env-hyperqwen.before-tx",
-    "evidence": "docs/evidence/ENGINE-UPDATES-20261212-DAILY.md"
+    "note": "vLLM 0.34.0 with 64 standard patches and four KVarN patches. Previous environment retained as runtimes/env-hyperqwen.before-tx-hq-5db33c8.",
+    "evidence": "docs/DAILY-ENGINE-UPDATES.md"
   },
   "sglang": {
     "source_commit": "d61ded5b9e2dc46453d924a3d4db06ec2c373f54",

@@ -11,4 +11,6 @@ if [[ ! -f "$key_file" ]] || [[ "$(stat -c '%a' "$key_file")" != "600" ]]; then
   exit 1
 fi
 export LOCAL_LLM_API_KEY="$(cat "$key_file")"
-exec /usr/bin/node "$root/runtimes/deepseek-harness/node_modules/@deepseek-ai/dsh/lib/bin.js" "$@"
+runtime="$root/runtimes/deepseek-harness"
+export PATH="$runtime/node/bin:$PATH"
+exec "$runtime/node/bin/node" "$runtime/node_modules/@deepseek-ai/dsh/lib/bin.js" "$@"

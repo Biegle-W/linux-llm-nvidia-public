@@ -10,7 +10,7 @@ This file supplies the NVIDIA tables on the biegle.ca test-results page. Since 2
 
 | Route | Model | Quant | Engine | Engine version | Context (tokens) | Weight size (GB) | Disk | Placement |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen27b-hyperqwen | Qwen3.8-27B | AutoRound-INT4-fast-heads-INT8-embedding | HyperQwen-vLLM | vLLM 0.34.0 (HyperQwen b5f89fbe1ab5) | 86016 | 15.792 | SATA | VRAM only |
+| qwen27b-hyperqwen | Qwen3.8-27B | AutoRound-INT4-fast-heads-INT8-embedding | HyperQwen-vLLM | vLLM 0.34.0 (HyperQwen 5db33c8ecd7c) | 86016 | 15.792 | SATA | VRAM only |
 | qwen27b-sglang | Qwen3.8-27B | AutoRound-INT4-fast-heads-INT8-embedding | SGLang | d61ded5b9e2d | 57344 | 15.792 | SATA | VRAM only |
 | flash-next-strata | Qwen3.8-Flash-Next | IQ3_XXS | Strata | 0.2.31 (control 0.1.80, Qwen 0.1.73) | 131072 | 75.840 | NVMe | streamed from SSD |
 | glm-maya | GLM-5.3-Flash | Maya-S24 | Maya | 1.2.16 | 65536 | 94.702 | NVMe | streamed from SSD |
@@ -23,7 +23,7 @@ This file supplies the NVIDIA tables on the biegle.ca test-results page. Since 2
 
 Weight sizes are decimal GB of served checkpoint files. The two dense Qwen routes share one checkpoint, as do the two DeepSeek routes (all five shards on one NVMe device). Hy4 on Strata uses the 3080 Ti with all experts in RAM and reads its Engram table from NVMe. Hy4 on Maya maps experts into the file cache, caches a fraction on both cards and reads table rows from SATA. In the December 14 check, Qwen4-35B-A3B loaded from SATA and held 8,261 experts across both GPUs and the rest in RAM.
 
-Strata 0.2.31 (Control 0.1.80) serves Qwen4, Flash-Next, Hy4 and Inkling. Flash-Next follows the signed Qwen engine in the daily update. Qwen4 follows daily signed updates with DFlash2. DeepSeek stays on 0.2.13. Maya remains at 1.2.16.
+Strata 0.2.31 (Control 0.1.80) serves Qwen4, Flash-Next, Hy4 and Inkling. Flash-Next follows the signed Qwen engine in the daily update. Qwen4 follows daily signed updates with DFlash2. DeepSeek stays on 0.2.13. Maya remains at 1.2.16. DeepSeek Harness 0.3.0-rc.2 runs on its own Node.js 24.24.0. The system Node installation is unchanged.
 
 Sources include config/maintained-profiles.json, config/daily-update-versions.json, config/sglang-runtime.json, docs/CURRENT-STATE.md, docs/DAILY-ENGINE-UPDATES.md, docs/evidence/QUALITY-BENCHMARK-20261111.md and the Hy4 trial records below.
 
@@ -33,8 +33,8 @@ Sources include config/maintained-profiles.json, config/daily-update-versions.js
 
 | API ID | Prompt / answer | Prompt / TTFT (tok/s) | First token (s) | Client decode (tok/s) | Cached tokens | Date |
 |---|---:|---:|---:|---:|---|---|
-| qwen3.8-27b-vllm | 5,825 / 39 | 2,102.8 | 2.77 | 83.4 | Unknown | 2026-12-12 |
-| qwen4-35b-strata | 5,723 / 38 | 3,627.6 | 1.58 | 194.1 | 0 | 2026-12-14 |
+| qwen3.8-27b-vllm | 5,822 / 38 | 2,112.6 | 2.76 | 84.3 | Unknown | 2026-12-14 |
+| qwen4-35b-strata | 6,053 / 39 | 3,615.9 | 1.67 | 158.3 | 0 | 2026-12-14 |
 | qwen3.8-flash-next-strata | 5,596 / 40 | 1,115.1 | 5.02 | 72.7 | 0 | 2026-12-14 |
 | hy4-flash-strata | 5,529 / 28 | 208.4 | 26.53 | 37.5 | 0 | 2026-12-14 |
 | inkling-2-mini-strata | 6,965 / 64 | 2,094.8 | 3.32 | 67.7 | 0 | 2026-12-14 |
@@ -51,14 +51,14 @@ One short DSH web-client tool call on a roughly 5.6K–7K-token prompt, followed
 
 | Route | Prefill (tok/s) | Time to first token (s) | Decode (tok/s) | Prompt tokens | Date | Engine version measured | Source | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen27b-hyperqwen | 2086.8 | 2.81 | 63.4 | not recorded | 2026-12-05 | vLLM 0.34.0 (ecec722) | docs/evidence/HYPERQWEN-ECEC722-HUMMING-20261205.md (ecec7220618a) | First load on vLLM 0.34 with int8 MLP activations through Humming; 62.7 on vLLM 0.33 the same morning. |
+| qwen27b-hyperqwen | 2201.0 | 2.66 | 63.7 | 5822 | 2026-12-14 | vLLM 0.34.0 (5db33c8) | docs/DAILY-ENGINE-UPDATES.md | Single run, 0 cached tokens. |
 | qwen27b-sglang | 2219.46 | 2.785 | 60.135 | 6095 | 2026-11-05 | d61ded5b9e2d | docs/evidence/ALL-ENTRY-BENCHMARKS-20261105.md (d61ded5b9e2d) | Zero native cached tokens. |
 | flash-next-strata | 1153.3 | 5.02 | 58.2 | 5596 | 2026-12-14 | 0.2.31 (control 0.1.80, Qwen 0.1.73) | docs/DAILY-ENGINE-UPDATES.md (53f58154dc32) | Single run, 0 cached tokens. |
 | glm-maya | 504.7 | 10.98 | 13.7 | 5442 | 2026-12-13 | 1.2.16 | docs/DAILY-ENGINE-UPDATES.md (58ad9406b093) | Single run. Zero cached tokens. |
 | deepseek-maya | 209.5 | 28.40 | 8.7 | 5703 | 2026-12-13 | 1.2.16 | docs/DAILY-ENGINE-UPDATES.md (58ad9406b093) | Single run. Zero cached tokens. |
 | deepseek-unsloth-strata | 28.6 | 6.02 | 12.3 | not recorded | 2026-12-05 | 0.2.13 (DSV4.1 0.1.59, control 0.1.75.0) | docs/evidence/ENGINE-UPDATES-20261205-DAILY.md (e654c31512de) | Prompt reuse. |
 | inkling-strata | 2136.7 | 3.32 | 65.5 | 6965 | 2026-12-14 | 0.2.31 (control 0.1.80, Inkling 0.1.73) | docs/DAILY-ENGINE-UPDATES.md (53f58154dc32) | Single run, 0 cached tokens. |
-| qwen4-35b-strata | 3781.1 | 1.58 | 157.2 | 5723 | 2026-12-14 | 0.2.31 (control 0.1.80, q4-lite 0.1.79 + DFlash2) | docs/DAILY-ENGINE-UPDATES.md (53f58154dc32) | Single run, 0 cached tokens. |
+| qwen4-35b-strata | 3848.6 | 1.67 | 118.8 | 6053 | 2026-12-14 | 0.2.31 (control 0.1.80, q4-lite 0.1.79 + DFlash2) | docs/DAILY-ENGINE-UPDATES.md | Single run, 0 cached tokens. |
 | hy4-flash-strata | 212.8 | 26.53 | 22.4 | 5529 | 2026-12-14 | 0.2.31 (control 0.1.80, Hy4 0.1.67) | docs/DAILY-ENGINE-UPDATES.md (53f58154dc32) | Single run, 0 cached tokens. |
 | hy4-flash-maya | 29.1 | 190.25 | 20.4 | 5523 | 2026-12-13 | 1.2.16 | docs/DAILY-ENGINE-UPDATES.md (58ad9406b093) | Cold repeat after calibration. Zero cached tokens. |
 
