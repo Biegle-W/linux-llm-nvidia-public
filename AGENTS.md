@@ -37,6 +37,7 @@ Private operational repo for the NVIDIA LLM server. Read this file, then [docs/C
 - **Same models and benchmarks as the AMD server** (owner, November 26, 2026): `benchmarks/shared/` is byte-identical in both private repos. When a model is added here, list it in `benchmarks/shared/models.json` (under `models` if AMD runs it too, otherwise under `extra`); `python3 benchmarks/shared/check_shared.py --server nvidia` must pass.
 - **After adding or changing an entry's router code, restart both `nvidia-model-router.service` and `nvidia-model-hub.service`.** The hub holds the worker manager in memory; on Nov 22 a hub left on old code loaded the new entry but refused to unload it.
 - **Public mirror** `~/Desktop/linux-llm-nvidia-public`: export with `scripts/sync_public.py` (allowlist `FILES`, `RETIRED_FILES`, privacy scan; text between `<!-- private-codex-context:start/end -->` markers is stripped). Add new public docs to `FILES`.
+- **Website trigger (owner, December 14, 2026).** `.github/workflows/notify-website.yml` is exported to the public mirror and runs only there: every push to the mirror's `main` posts a comment on its draft "Website watch" pull request (#8). The biegle.ca website session is subscribed to that pull request and updates the benchmark pages when the comment arrives. Keep the file in `FILES` in `scripts/sync_public.py`; do not retire it, and never merge or close the pull request.
 
 ## Working in the repo
 
