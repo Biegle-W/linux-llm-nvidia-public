@@ -1,5 +1,9 @@
 # NVIDIA daily engine updates
 
+## Flash-Next Qwen 0.1.73 — December 14, 2026
+
+Flash-Next now follows daily signed Strata updates. Qwen 0.1.73 passed the paired DSH tool call and owned unload on control 0.1.80. Prefill fell 8.7% and decode fell 10.5% in this single pair. Both are warnings under the promotion policy. The previous 0.1.65 engine remains available for rollback.
+
 ## Strata 0.2.31 and Qwen4 — December 14, 2026
 
 Qwen4 now follows daily signed Strata updates. Control 0.1.80 and q4-lite 0.1.79 passed the short DSH tool and unload check on the existing SATA weights with DFlash2 active. Flash-Next, Hy4 and Inkling passed on the shared control with unchanged engines. DeepSeek stays frozen on 0.2.13. Hy4 decode fell 5.5% in one pair, from 23.7 to 22.4 tok/s. The update policy treats this as a warning.

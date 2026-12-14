@@ -259,12 +259,74 @@ def download(asset,directory):
     return path
 
 
-def strata_qwen_actions(root,component,directory,terminal,version,qwen,release,receipt):
-    from update_builders import canonical
-    for profile in component['profiles']:
-        if profile != 'flash-next-strata':continue
-        cfg_path=canonical(root,profile);cfg=json.loads(cfg_path.read_text());cfg.update(exe=str(qwen/'strata'),lib_dirs=[str(qwen),str(qwen/'lib')],cwd=str(terminal/version))
-        c=directory/(profile+'-launch-private.json');write_json(c,cfg);file_action(receipt,cfg_path,c)
+FLASH_RUNTIME = 'config/flash-next-strata-runtime.json'
+
+
+def flash_package(feed):
+    package, = [p for p in feed['engine']['packages']
+                if p['platform'] == 'linux-x86_64' and p['backend'] == 'cuda' and p['variant'] == 'cuda13']
+    if 'sm_86' not in package['archs'] or package['format'] != 'tar.gz':
+        raise RuntimeError('Unsupported Flash-Next package')
+    return package
+
+
+def prepare_flash(root, feed, assets, downloads, selected):
+    current = json.loads((root / FLASH_RUNTIME).read_text())
+    if feed['sequence'] <= current.get('feed_sequence', 131):
+        raise RuntimeError('Stale Flash-Next feed')
+    package = flash_package(feed)
+    installed = root / current['engine_directory']
+    if sha(installed / 'engine-component.json') == package['manifest_sha256']:
+        selected['reuse_flash'] = str(installed)
+    else:
+        selected['flash'] = str(download(strata_release_asset(assets, package), downloads))
+
+
+def verify_flash(feed, paths, dest, ec, updater):
+    package = flash_package(feed)
+    if 'flash' in paths:
+        archive = Path(paths['flash'])
+        if sha(archive) != package['sha256']:
+            raise RuntimeError('Flash-Next archive digest mismatch')
+        folder = dest / 'flash'
+        updater.extract(archive, folder, 'tar.gz', 6*1024**3)
+    else:
+        folder = Path(paths['reuse_flash'])
+    if sha(folder / ec.MANIFEST) != package['manifest_sha256']:
+        raise RuntimeError('Flash-Next manifest digest mismatch')
+    manifest = ec.read_manifest(folder)
+    ec.verify_signature(manifest, {**os.environ, ec.ENV_REQUIRE_SIGNED: '1'})
+    ec.verify(manifest, full=True)
+
+
+def stage_flash(root, directory, receipt, feed, cfg):
+    target = root / FLASH_RUNTIME
+    current = json.loads(target.read_text())
+    if sha(root / current['expert_profile']) != current['expert_profile_sha256']:
+        raise RuntimeError('Flash-Next expert profile mismatch')
+    package = flash_package(feed)
+    incoming = directory / 'packages/flash'
+    relative = 'runtimes/strata-qwen/current'
+    installed = root / relative
+    if incoming.exists():
+        receipt['directories'].append(dict(target=str(installed), candidate=str(incoming)))
+    else:
+        relative = current['engine_directory']
+        installed = incoming = root / relative
+    if sha(incoming / 'engine-component.json') != package['manifest_sha256']:
+        raise RuntimeError('Unverified Flash-Next package')
+    current.pop('pinned', None)
+    current.pop('evidence', None)
+    current.pop('engine_manifest', None)
+    current.update(engine_version=package['version'], engine_build_id=package['build_id'],
+                   engine_directory=relative, engine_binary_sha256=sha(incoming / 'strata'),
+                   engine_files=sum(p.is_file() for p in incoming.rglob('*')),
+                   manifest_sha256=package['manifest_sha256'], feed_sequence=feed['sequence'],
+                   source=package['url'])
+    staged = directory / target.name
+    write_json(staged, current)
+    file_action(receipt, target, staged)
+    cfg.update(exe=str(installed / 'strata'), lib_dirs=[str(installed), str(installed / 'lib')])
 
 
 def strata_shape_package(feed, shape, engine_directory=None):
@@ -338,8 +400,7 @@ def stage_qwen4(root, directory, candidate, receipt, feed, release, revision):
 def signed_strata(root,component,revision,directory,source,log,receipt):
     """Feed-driven signed Strata staging: updates control and only changed shape engines.
 
-    Frozen deepseek-unsloth-strata is untouched, and flash-next-strata keeps its pinned
-    Qwen 0.1.65 engine (config/flash-next-strata-runtime.json) while moving its control cwd.
+    Flash-Next follows the signed Qwen package. DeepSeek remains frozen.
     """
     from update_builders import run,latest_release,canonical,upstream
     if upstream(component)!=revision:raise RuntimeError('Strata release changed during staging')
@@ -352,6 +413,8 @@ def signed_strata(root,component,revision,directory,source,log,receipt):
     control_version=feed_raw['control']['version']
     ctl_name=f'strata-control-{control_version}-linux-x86_64.tar.gz'
     selected['control']=str(download(next(a for a in assets if a['name']==ctl_name),dl))
+    if 'flash-next-strata' in component['profiles']:
+        prepare_flash(root, feed_raw, assets, dl, selected)
     q4 = 'qwen4-35b-strata' in component['profiles']
     if q4:
         from qwen4_strata_runtime import MANIFEST
@@ -392,6 +455,10 @@ ctl_entries=[p for p in feed['control']['packages'] if Path(p['url']).name==ctl_
 if len(ctl_entries)!=1 or ctl_entries[0]['sha256']!=hashlib.file_digest(ctl_pkg.open('rb'),'sha256').hexdigest():
     raise RuntimeError('Signed feed control digest mismatch')
 updater.extract(ctl_pkg,dest/'control','tar.gz',6*1024**3,allow_links=True)
+if 'flash' in paths or 'reuse_flash' in paths:
+    sys.path.insert(0,sys.argv[4])
+    from update_native_builders import verify_flash
+    verify_flash(feed,paths,dest,ec,updater)
 if 'reuse_q4' in paths:
     folder=Path(paths['reuse_q4'])
     manifest=ec.read_manifest(folder,shape_engine.component_id('q4_lite'))
@@ -410,7 +477,7 @@ for shape in ('inkling2','hy4','q4_lite'):
     manifest=ec.read_manifest(folder,shape_engine.component_id(shape));ec.verify_signature(manifest,{**os.environ,ec.ENV_REQUIRE_SIGNED:'1'});ec.verify(manifest,full=True)
 '''
     packages=directory/'packages';packages.mkdir(parents=True,exist_ok=True)
-    run([sys.executable,'-I','-c',verify_code,source,json.dumps(selected),packages],log)
+    run([sys.executable,'-I','-c',verify_code,source,json.dumps(selected),packages,Path(__file__).resolve().parent],log)
     terminal=root/'runtimes/strata-terminal/terminal';candidate=directory/'terminal'
     run(['cp','-a','--reflink=auto',terminal,candidate],log,timeout=1800)
     control=candidate/control_version
@@ -435,6 +502,7 @@ for shape in ('inkling2','hy4','q4_lite'):
             raise RuntimeError('Missing Strata launch preset for '+profile_id)
         cfg=json.loads(cfg_path.read_text())
         if profile_id=='flash-next-strata':
+            stage_flash(root, directory, receipt, feed_raw, cfg)
             cfg['cwd']=str(terminal/control_version)
         elif not any(row[0]==profile_id for row in shape_downloads.values()):
             continue

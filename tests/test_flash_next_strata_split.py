@@ -87,5 +87,52 @@ class FlashNextSplitTest(unittest.TestCase):
                 verify_flash_next_runtime(cfg, root)
 
 
+class FlashNextDailyTests(unittest.TestCase):
+    def setUp(self):
+        self.package = dict(platform='linux-x86_64', backend='cuda', variant='cuda13',
+                            archs=['sm_86'], format='tar.gz')
+        self.feed = dict(engine=dict(packages=[self.package]), sequence=160)
+
+    def test_daily_coverage(self):
+        daily = json.loads((ROOT / 'config/daily-update.json').read_text())
+        component = next(c for c in daily['components'] if c['id'] == 'strata')
+        self.assertIn('flash-next-strata', component['profiles'])
+        self.assertIn('config/flash-next-strata-runtime.json', daily['publication_files']['strata'])
+
+    def test_signed_target(self):
+        from update_native_builders import flash_package
+        self.feed['engine']['packages'].append(dict(self.package, variant='cuda12'))
+        self.assertEqual(flash_package(self.feed), self.package)
+        self.package['archs'] = ['sm_120']
+        with self.assertRaises(RuntimeError):
+            flash_package(self.feed)
+
+    def test_reuse_and_replacement(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from update_native_builders import FLASH_RUNTIME, prepare_flash, sha
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'config').mkdir()
+            (root / FLASH_RUNTIME).write_text(json.dumps(dict(engine_directory='engine', feed_sequence=159)))
+            engine = root / 'engine'
+            engine.mkdir()
+            path = engine / 'engine-component.json'
+            path.write_bytes(b'package')
+            self.package['manifest_sha256'] = sha(path)
+            selected = {}
+            prepare_flash(root, self.feed, [], root, selected)
+            self.assertEqual(selected, {'reuse_flash': str(engine)})
+            self.package['manifest_sha256'] = 'changed'
+            with patch('update_native_builders.strata_release_asset', return_value={}), \
+                    patch('update_native_builders.download', return_value='archive'):
+                selected = {}
+                prepare_flash(root, self.feed, [], root, selected)
+                self.assertEqual(selected, {'flash': 'archive'})
+            self.feed['sequence'] = 159
+            with self.assertRaises(RuntimeError):
+                prepare_flash(root, self.feed, [], root, {})
+
+
 if __name__ == '__main__':
     unittest.main()
