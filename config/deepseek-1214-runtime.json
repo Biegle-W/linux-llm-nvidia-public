@@ -1,5 +1,6 @@
 {
   "revision": "22535644a6d95bb92375ec23bee81d73c23f25ee",
+  "expert_profile_sha256": "44fb8ea94ba449b1eb2218e867453ff432613ac7fa285ba7087bd683296c97e2",
   "weights": {
     "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00001-of-00007.gguf": {
       "sha256": "30c77997638e5dcff515f7653ea112e469901ee284594a60ca10a05bc6335e5c",

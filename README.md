@@ -21,10 +21,10 @@ Speeds are from the latest short check through the router: one real tool call fr
 | `qwen4-35b-strata` | Qwen4-35B-A3B, Unsloth UD-IQ4_XS, both cards | Strata 0.2.31 (`strata-q4-lite` 0.1.79 + control 0.1.80) + DFlash2 | 131,072 | 3,848.6 | 1.67 | 118.8 |
 | `glm-maya` | GLM-5.3 Flash 320B-A18B, Maya-S24 | Maya 1.2.16 | 65,536 | 504.7 | 10.98 | 13.7 |
 | `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B, SQ-96 | Strata 0.2.31 (control 0.1.80, Hy4 engine 0.1.67) | 131,072 | 212.8 | 26.53 | 22.4 |
-| `deepseek-v4.1-flash-maya` | DeepSeek V4.1 Flash 1214, IQ1_M | Maya 1.2.16 | 32,768 | 266.9 | 26.43 | 6.6 |
-| `deepseek-v4.1-flash-strata` | Same checkpoint | Strata 0.2.13 | 32,768 | 213.6 | 30.72 | 6.8 |
+| `deepseek-v4.1-flash-maya` | DeepSeek V4.1 Flash 1214, IQ1_M | Maya 1.2.16 | 32,768 | 317.5 | 20.98 | 10.3 |
+| `deepseek-v4.1-flash-strata` | Same checkpoint | Strata 0.2.13 | 32,768 | 393.9 | 16.24 | 13.8 |
 
-DeepSeek figures are single successful DSH checks with zero prompt-cache hits. Maya passed on retry after a loading pressure stop.
+DeepSeek figures are single successful DSH checks with zero prompt-cache hits. DeepSeek Flash 1214 uses a read-only DS4 expert profile and a 32 GB expert store on Maya or 64 GB on Strata. The quality ranking predates this tuning.
 
 Weights, drives and sizes per entry are in [docs/CURRENT-STATE.md](docs/CURRENT-STATE.md); the registry itself is [config/maintained-profiles.json](config/maintained-profiles.json).
 

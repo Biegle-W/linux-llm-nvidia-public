@@ -36,8 +36,8 @@ Sources include config/maintained-profiles.json, config/daily-update-versions.js
 | qwen4-35b-strata | 6,053 / 39 | 3,615.9 | 1.67 | 158.3 | 0 | 2026-12-14 |
 | qwen3.8-flash-next-strata | 5,596 / 40 | 1,115.1 | 5.02 | 72.7 | 0 | 2026-12-14 |
 | hy4-flash-strata | 5,529 / 28 | 208.4 | 26.53 | 37.5 | 0 | 2026-12-14 |
-| deepseek-v4.1-flash-maya | 6,048 / 54 | 228.8 | 26.43 | 13.4 | 0 | 2026-12-14 |
-| deepseek-v4.1-flash-strata | 6,045 / 53 | 196.8 | 30.72 | 9.6 | 0 | 2026-12-14 |
+| deepseek-v4.1-flash-maya | 6,048 / 54 | 288.2 | 20.98 | 21.7 | 0 | 2026-12-14 |
+| deepseek-v4.1-flash-strata | 6,051 / 55 | 372.6 | 16.24 | 17.3 | 0 | 2026-12-14 |
 | inkling-2-mini-strata | 6,965 / 64 | 2,094.8 | 3.32 | 67.7 | 0 | 2026-12-14 |
 | glm-5.3-flash-maya | 5,442 / 26 | 495.6 | 10.98 | 15.2 | 0 | 2026-12-13 |
 
@@ -56,8 +56,8 @@ One short DSH web-client tool call on a roughly 5.6K–7K-token prompt, followed
 | inkling-strata | 2136.7 | 3.32 | 65.5 | 6965 | 2026-12-14 | 0.2.31 (control 0.1.80, Inkling 0.1.73) | docs/DAILY-ENGINE-UPDATES.md (53f58154dc32) | Single run, 0 cached tokens. |
 | qwen4-35b-strata | 3848.6 | 1.67 | 118.8 | 6053 | 2026-12-14 | 0.2.31 (control 0.1.80, q4-lite 0.1.79 + DFlash2) | docs/DAILY-ENGINE-UPDATES.md | Single run, 0 cached tokens. |
 | hy4-flash-strata | 212.8 | 26.53 | 22.4 | 5529 | 2026-12-14 | 0.2.31 (control 0.1.80, Hy4 0.1.67) | docs/DAILY-ENGINE-UPDATES.md (53f58154dc32) | Single run, 0 cached tokens. |
-| deepseek-v4.1-flash-maya | 266.9 | 26.43 | 6.6 | 6048 | 2026-12-14 | 1.2.16 | NVIDIA DSH | Flash 1214, no prompt cache hits. Passed on retry after loading pressure stop. |
-| deepseek-v4.1-flash-strata | 213.6 | 30.72 | 6.8 | 6045 | 2026-12-14 | 0.2.13 | NVIDIA DSH | Flash 1214, no prompt cache hits. |
+| deepseek-v4.1-flash-maya | 317.5 | 20.98 | 10.3 | 6048 | 2026-12-14 | 1.2.16 | NVIDIA DSH | Flash 1214, 32 GB expert store, no prompt cache hits. |
+| deepseek-v4.1-flash-strata | 393.9 | 16.24 | 13.8 | 6051 | 2026-12-14 | 0.2.13 | NVIDIA DSH | Flash 1214, 64 GB expert store, no prompt cache hits. |
 
 The SGLang token count comes from docs/evidence/validation-results/20261105-engine-refresh.json.
 
@@ -99,7 +99,7 @@ Scores for retired models below are historical.
 | 8 | `inkling-2-mini-strata` | 16 | 11 | 134 |
 | — | `deepseek-v4.1-flash-strata` | — | 25 | 35 |
 
-The two DeepSeek rows use 1214 IQ1_M measured on December 14, 2026. Coverage counts attempted items, including the last request interrupted by the deadline. The retired 1017 runs each scored 36/45 and 25/30 over 75 attempts. Retired Hy4 Maya-L scored 31/45 and 20/30 over 117 attempts.
+DeepSeek Flash 1214 uses a read-only DS4 expert profile and a 32 GB expert store on Maya or 64 GB on Strata. The quality ranking predates this tuning. The two DeepSeek rows use 1214 IQ1_M measured on December 14, 2026. Coverage counts attempted items, including the last request interrupted by the deadline. The retired 1017 runs each scored 36/45 and 25/30 over 75 attempts. Retired Hy4 Maya-L scored 31/45 and 20/30 over 117 attempts.
 
 Flash-Next and the two Qwen3.8-27B routes were statistically indistinguishable at the 45-item checkpoint. DeepSeek Flash 1214 on Maya ranked fourth at 33/45, with 24/30 on the core. Strata scored 25/30 on the core and reached item 35 in 30 minutes, short of the 45 required for a rank. The shared rank tier counts strict correct answers on the first 45 frozen items, including the 30-item core. Ties share rank. Temperature 0, thinking off, 15 or 30 minutes after warm-up. Coverage varies across the 144 items. The other routes retain their December 4 and December 12–13 measurements. The tool-use scores for DeepSeek are from the retired 1017 checkpoint.
 

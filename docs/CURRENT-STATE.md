@@ -4,6 +4,8 @@ NVIDIA serves seven underlying models through nine API names. Seven names are sh
 
 DeepSeek Harness 0.3.0-rc.2 runs on its own Node.js 24.24.0. The system Node installation is unchanged.
 
+DeepSeek Flash 1214 uses a read-only DS4 expert profile and a 32 GB expert store on Maya or 64 GB on Strata. The quality ranking predates this tuning.
+
 ## Nine enabled text routes (`/v1/models`)
 
 | API id | Model / quant | Engine | Context | Weights (location, size) |
