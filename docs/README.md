@@ -1,6 +1,6 @@
 # Documentation index
 
-The router catalog has ten text entries (plus ComfyUI image/video and Tela MiniMax H3 desktop entries); see [CURRENT-STATE.md](CURRENT-STATE.md) and [HISTORY.md](HISTORY.md).
+The router catalog has eight text entries (plus ComfyUI image/video and Tela MiniMax H3 desktop entries); see [CURRENT-STATE.md](CURRENT-STATE.md) and [HISTORY.md](HISTORY.md).
 
 Start with [CURRENT-STATE.md](CURRENT-STATE.md) and the root [AGENTS.md](../AGENTS.md).
 

@@ -14,7 +14,7 @@ Hardware-specific parts stay in each repo: engines and their launch settings, qu
 
 ## Models
 
-Seven models run on both servers: Qwen3.8-27B (vLLM and SGLang), Qwen3.8-Flash-Next (Strata), DeepSeek-V4.1-Flash-1017 (Maya and Strata DeepSeek), GLM-5.3-Flash (Maya), Inkling 2 Mini (Strata), Hy4-Flash (Strata) and Qwen4-35B-A3B (Strata). Each server picks the quant that fits it, so Inkling, Hy4-Flash and GLM use different weights on each side.
+Six models remain in the NVIDIA shared catalog: Qwen3.8-27B (vLLM and SGLang), Qwen3.8-Flash-Next (Strata), GLM-5.3-Flash (Maya), Inkling 2 Mini (Strata), Hy4-Flash (Strata) and Qwen4-35B-A3B (Strata). Each server picks the quant that fits it, so Inkling, Hy4-Flash and GLM use different weights on each side.
 
 NVIDIA also serves Hy4-Flash through Maya. This extra route does not add another model. Match underlying models across servers even when the engine, weights, quantization or context differ.
 
@@ -29,8 +29,6 @@ The model names clients see through each server's OpenAI-compatible API are the 
 | `qwen3.8-27b-vllm` | `qwen3.8-27b-vllm` | `qwen27b-hyperqwen` |
 | `qwen3.8-27b-sglang` | `qwen3.8-27b-sglang-dflash2` | `qwen27b-sglang` |
 | `qwen3.8-flash-next-strata` | `qwen3.8-flash-next-iq3_xxs` | `flash-next-strata` |
-| `deepseek-v4.1-flash-maya` | `deepseek-v4.1-flash-1017-maya-unsloth-q1` | `deepseek-maya` |
-| `deepseek-v4.1-flash-strata` | `deepseek-v4.1-flash-1017-strata-unsloth-q1` | `deepseek-unsloth-strata` |
 | `glm-5.3-flash-maya` | `glm-5.3-flash-maya` | `glm-maya` |
 | `inkling-2-mini-strata` | `inkling-2-mini-sq-20-strata-2gpu` | `inkling-strata` |
 | `hy4-flash-strata` | `hy4-flash-sq-64-strata` | `hy4-flash-strata` |

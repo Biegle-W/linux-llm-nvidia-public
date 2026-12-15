@@ -2,7 +2,7 @@
 
 ## Placement by inference access — December 12, 2026
 
-Choose a drive **before** downloading. GPU- or RAM-resident weights load from SATA, including Inkling SQ-10 and Qwen4 Strata. Weights streamed during generation default to NVMe. All five DeepSeek shards must use the same NVMe device. See [current placement](#current-placement) and [download checks](#enforcement-and-future-downloads) for exact paths and exceptions.
+Choose a drive **before** downloading. GPU- or RAM-resident weights load from SATA, including Inkling SQ-10 and Qwen4 Strata. Weights streamed during generation default to NVMe. All DeepSeek shards must use the same NVMe device. See [current placement](#current-placement) and [download checks](#enforcement-and-future-downloads) for exact paths and exceptions.
 
 After SHA-256 readback, short DSH validation and owned unload on both routes, the verified NVMe duplicates below were removed with owner approval. The original checkpoint paths now point to SATA under `llm-models/linux-nvidia/strata-models/`.
 
@@ -11,9 +11,23 @@ After SHA-256 readback, short DSH validation and owned unload on both routes, th
 
 These migrations freed about 67.83 GB on NVMe. The measured generation requests read zero bytes from SATA after loading. Cold starts took longer, about 90 seconds for Qwen4 and 31 seconds for Inkling. No engine or context changes were made.
 
+## DeepSeek 1017 retired — December 14, 2026
+
+After both routes were removed and all four names returned HTTP 404, the tracker confirmed no owners. The inventory scan included the small first shard. Deleted from NVMe under `models/unsloth/deepseek-v41-1017-dynamic31-8a6ec9cf/UD-IQ1_S/` (232,979,608,420 bytes total).
+
+| File | Bytes |
+|---|---:|
+| `DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf` | 5,780,868 |
+| `DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00002-of-00005.gguf` | 49,120,285,248 |
+| `DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00003-of-00005.gguf` | 48,899,707,008 |
+| `DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00004-of-00005.gguf` | 24,358,544,704 |
+| `DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00005-of-00005.gguf` | 110,595,290,592 |
+
+Also removed the unused NVMe vision tower at `models/maya/DeepSeek-V4.1-Flash-1017-GGUF/vision/vision.bin` (970,536,960 bytes).
+
 ## DeepSeek Engram consolidation — December 12, 2026
 
-The October 31 split placement has ended. Both engines use the same five regular files in `models/unsloth/deepseek-v41-1017-dynamic31-8a6ec9cf/UD-IQ1_S` on NVMe. The fifth file replaced a symlink. The original SATA file at `llm-models/linux-nvidia/unsloth/deepseek-v41-1017-dynamic31-8a6ec9cf/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00005-of-00005.gguf` was removed with owner approval after hash verification and both DSH validations, freeing 110,595,290,592 bytes on SATA. Keep all five shards together for future replacements.
+The October 31 split placement has ended. Both engines used the same five regular files in `models/unsloth/deepseek-v41-1017-dynamic31-8a6ec9cf/UD-IQ1_S` on NVMe. The fifth file replaced a symlink. The original SATA file at `llm-models/linux-nvidia/unsloth/deepseek-v41-1017-dynamic31-8a6ec9cf/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00005-of-00005.gguf` was removed with owner approval after hash verification and both DSH validations, freeing 110,595,290,592 bytes on SATA.
 
 ## Tela MiniMax H3 weights — December 7, 2026
 
@@ -62,7 +76,6 @@ Per-drive usage and unused weights: run `python3 scripts/weights_tracker.py` (re
 | Tencent Hy4-Flash 220B-A12B SQ-96, Strata | Experts in RAM, Engram table streamed from NVMe | Sabrent Rocket 4.0 1 TB NVMe | `models/strata/models/hy4-flash` |
 | Tencent Hy4-Flash 220B-A12B Maya-L, Maya | Mapped to RAM file cache, table rows read from SATA SSD | Samsung SSD 870 QVO SATA | `models/maya-hy4/hy4-flash-maya-l` |
 | GLM-5.3-Flash Maya-S24, Maya | SSD-streaming with GPU/RAM caches | Sabrent Rocket 4.0 1 TB NVMe | `models/maya/Maya-S24` |
-| DeepSeek-V4.1-Flash-1017 UD-IQ1_S, shared by Strata and Maya | SSD-streaming with GPU/RAM caches | All five shards on one NVMe device | `models/unsloth/deepseek-v41-1017-dynamic31-8a6ec9cf/UD-IQ1_S` |
 | ComfyUI images (Qwen Image 2.1 Turbo, FLUX3 Klein, MiniMax H3 Image) | GPU-resident after loading; the MiniMax H3 text encoder (27 GB) stays in system RAM | Samsung SSD 870 QVO SATA | `models/comfy-images` |
 | ComfyUI video (Wan 2.2 5B, LTX 2.3 Mesh) | GPU-resident after loading | Samsung SSD 870 QVO SATA | `models/comfy-video` |
 | Tela MiniMax H3 (Image and FL2VA INT4, text encoder, VAEs, turbo LoRA) | DiT partly resident on the 3080 Ti, partly streamed from pinned host RAM; text encoder memory-mapped in RAM (owner-approved exception) | Samsung SSD 870 QVO SATA | `models/tela-h3` |

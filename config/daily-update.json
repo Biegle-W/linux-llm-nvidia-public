@@ -28,7 +28,6 @@
       "id": "maya",
       "profiles": [
         "glm-maya",
-        "deepseek-maya",
         "hy4-flash-maya"
       ],
       "upstream": "https://github.com/mw00/project-maya.git",
@@ -48,12 +47,7 @@
       "channel": "latest"
     }
   ],
-  "pinned_profiles": [
-    {
-      "profile": "deepseek-unsloth-strata",
-      "reason": "Frozen on Strata v0.2.13 (engine dsv41 0.1.59, commit d2f0964) under runtimes/strata-unsloth-029; upstream dropped DeepSeek support in Strata 0.2.14 (config/deepseek-unsloth-runtime.json)."
-    }
-  ],
+  "pinned_profiles": [],
   "validation": "paired-short-actual-DSH-v1",
   "publication_files": {
     "sglang": [
@@ -61,7 +55,6 @@
     ],
     "maya": [
       "config/maya-glm-runtime.json",
-      "config/maya-unsloth-runtime.json",
       "config/maya-hy4-runtime.json"
     ],
     "strata": [

@@ -19,8 +19,7 @@ The current [registry](MAINTAINED-PROFILES.md) selects one setting per model, we
 
 The October 26 setup queue completed all four initial API checks and left Qwen
 as the default. DeepSeek then used one shared Maya-S weight set with separate
-engine indexes; both DeepSeek entries now share the Unsloth UD-IQ1_S set
-(233 GB). Read the actual stage and individual API-check results:
+engine indexes. The later 233 GB Unsloth UD-IQ1_S checkpoint retired on December 14. Read the actual stage and individual API-check results:
 
 ```bash
 python3 data/show-setup-status.py
@@ -39,16 +38,14 @@ after Strata passed streaming, authentication, arithmetic, JSON and conversation
 checks on Maya-S. Its verified hashes and retired settings are retained privately
 in `data/retired-strata-ista-20261026/`.
 
-Both DeepSeek configurations stream experts from SSD because the full expert
+Both former DeepSeek configurations streamed experts from SSD because the full expert
 banks exceed this machine's RAM.
 The distribution driver remains installed. Compute unlock is now verified on
 both cards; P2P is not enabled. See the
 [unlock setup](evidence/UNLOCK-SETUP-20261026.md).
 
 On October 27 Strata DeepSeek allocated 64K and passed 58,969-token retrieval; see the
-[context expansion](evidence/DEEPSEEK-STRATA-CONTEXT-20261027.md). Current allocations are
-131,072 for Flash-Next/Strata, 65,536 for GLM/Maya and 32,768 for both DeepSeek
-entries. Short API smoke checks do not
+[context expansion](evidence/DEEPSEEK-STRATA-CONTEXT-20261027.md). See [current allocations](CURRENT-STATE.md). Short API smoke checks do not
 validate those full input lengths or
 establish sustained performance, output quality, image handling or tool use.
 The shared Strata DeepSeek profile currently disables drafting and vision;

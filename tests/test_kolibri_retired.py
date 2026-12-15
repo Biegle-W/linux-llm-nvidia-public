@@ -51,5 +51,30 @@ class KolibriRetired(unittest.TestCase):
             self.assertFalse((ROOT / path).exists(), path)
 
 
+class DeepSeek1017Retired(unittest.TestCase):
+    def test_retired_names_are_unroutable_and_saved_selections_migrate(self):
+        driver = router_driver.Driver('k' * 40, workers=SimpleNamespace(active=None))
+        routes, names = driver.catalog(), shared_names.api_names(ROOT, 'nvidia')
+        profiles = load_catalog()['profiles']
+        for model in ('deepseek-maya', 'deepseek-unsloth-strata',
+                      'deepseek-v4.1-flash-maya', 'deepseek-v4.1-flash-strata'):
+            with self.subTest(model=model):
+                self.assertIsNone(shared_names.resolve(model, routes, names, driver.aliases()))
+                stored = {configure.ROUTER_ID: {'baseURL': configure.ROUTER_URL,
+                                                'models': [{'id': model}]}}
+                selection = {'provider': configure.ROUTER_ID, 'model': model}
+                updated = configure.migrate_selection(
+                    selection, routes=configure.selection_routes(stored, profiles))
+                self.assertEqual(updated['model'], configure.PLAIN)
+                updated = configure.router_providers(stored, profiles)
+                self.assertNotIn(model, [m['id'] for m in updated[configure.ROUTER_ID]['models']])
+
+    def test_retired_shortcuts_are_rejected(self):
+        for shortcut in ('strata-deepseek', 'maya-deepseek', 'strata-unsloth'):
+            result = subprocess.run(['bash', ROOT / 'scripts/start_model.sh', shortcut],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+
+
 if __name__ == '__main__':
     unittest.main()

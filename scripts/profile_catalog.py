@@ -71,7 +71,6 @@ def validate_catalog(catalog):
     if catalog.get('schema') != 1:
         raise ValueError('Unsupported maintained-profile catalog schema.')
     groups, identifiers, launches = set(), set(), set()
-    deepseek_checkpoint = None
     for profile in catalog['profiles']:
         identifier = profile['id']
         group = tuple(profile[k] for k in ('model', 'weight_quant', 'engine'))
@@ -98,14 +97,6 @@ def validate_catalog(catalog):
                 Path(name).name != name or value not in ('nvme', 'sata')
                 for name, value in per_file.items())):
             raise ValueError(f'Invalid per-file storage policy: {identifier}')
-        if identifier in ('deepseek-maya', 'deepseek-unsloth-strata'):
-            if (storage['required_transport'] != 'nvme' or len(per_file or {}) != 5
-                    or set(per_file.values()) != {'nvme'}):
-                raise ValueError('DeepSeek requires five NVMe shards')
-            checkpoint = (location, per_file)
-            if deepseek_checkpoint is not None and checkpoint != deepseek_checkpoint:
-                raise ValueError('DeepSeek engines must share one checkpoint')
-            deepseek_checkpoint = checkpoint
         worker_budget(profile)
         host_ram_reserve_gib(profile)
         args = profile.get('cli_args', [])

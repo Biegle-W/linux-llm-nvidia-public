@@ -64,7 +64,6 @@ class WorkerBudget(unittest.TestCase):
             shell.write_text((root / 'scripts/start_model.sh').read_text())
             (temp / 'scripts/router_client.py').write_text('import sys; print(" ".join(sys.argv[1:]))')
             for command, model in [('qwen', 'flash-next-strata'), ('glm', 'glm-maya'),
-                                   ('strata-deepseek', 'deepseek-unsloth-strata'), ('maya-deepseek', 'deepseek-maya'),
                                    ('inkling', 'inkling-strata'), ('inkling-strata', 'inkling-strata'), ('hy4', 'hy4-flash-strata'),
                                    ('hy4-maya', 'hy4-flash-maya')]:
                 with self.subTest(command=command):
@@ -89,13 +88,13 @@ class WorkerBudget(unittest.TestCase):
         self.assertEqual(worker_budget(p)['max'],48)
 
     def test_moe_accepts_the_bounded_larger_cache_budget(self):
-        p = deepcopy(get_profile('deepseek-unsloth-strata'))
+        p = deepcopy(get_profile('flash-next-strata'))
         p['worker_memory_gib'] = {'high': 56, 'max': 58, 'swap': None}
         self.assertEqual(worker_budget(p)['max'], 58)
 
     def test_fixed_swap_caps_or_unbounded_moe_ram_are_refused(self):
         for b in [{'high': 44, 'max': 48, 'swap': 1}, {'high': 44, 'max': 48, 'swap': 2}, {'high': 88, 'max': 92, 'swap': None}, {'high': 48, 'max': 48, 'swap': None}]:
-            p = deepcopy(get_profile('deepseek-maya'))
+            p = deepcopy(get_profile('glm-maya'))
             p['worker_memory_gib'] = b
             with self.assertRaises(ValueError):
                 worker_budget(p)
@@ -124,7 +123,7 @@ class DenseNativeGuard(unittest.TestCase):
                     self.assertEqual(verify.call_count,1 if accepted else 0)
     def test_unbounded_or_half_unbounded_moe_budgets_are_rejected(self):
         for b in [{'high':None,'max':None,'swap':None},{'high':30,'max':None,'swap':None},{'high':None,'max':36,'swap':None}]:
-            for name in ['glm-maya','deepseek-unsloth-strata','deepseek-maya','flash-next-strata','hy4-flash-strata','hy4-flash-maya','inkling-strata']:
+            for name in ['glm-maya','flash-next-strata','hy4-flash-strata','hy4-flash-maya','inkling-strata']:
                 p=deepcopy(get_profile(name));p['worker_memory_gib']=b
                 with self.subTest(profile=name,budget=b),self.assertRaises(ValueError):worker_budget(p)
 

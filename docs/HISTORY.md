@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## DeepSeek Flash 1017 retirement — December 14, 2026
+
+Removed both NVIDIA routes, their public names, launcher shortcuts and updater entries. Saved local selections fall back to Qwen27B HyperQwen. The live router and both DSH profiles list eight entries. All four retired names returned HTTP 404. After the unused-weight check, the five shared shards and unused vision weights were removed. See [storage records](STORAGE-POLICY.md). The original ranking scores are historical.
+
 ## NVIDIA NVMe cleanup — December 14, 2026
 
 The approved NVIDIA cleanup recovered 22.13 GB of NVMe space from obsolete runtime copies, a Maya build and package caches. The latest rollbacks and all active model weights remain in place. The weight inventory passed and the test suite finished with 718 tests, two skipped and no failures.

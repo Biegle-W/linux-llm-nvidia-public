@@ -50,7 +50,7 @@ MAYA_QUALIFICATION_PATCH='maya-qualification-v1178.patch'
 def stage_maya_pin(root,profile,revision,candidate,directory,receipt):
     from update_builders import canonical
     from maya_cachebound_runtime import verify
-    names={'glm-maya':'maya-glm-runtime.json','deepseek-maya':'maya-unsloth-runtime.json'}
+    names={'glm-maya':'maya-glm-runtime.json'}
     path=root/'config'/names[profile]
     cfg=json.loads(canonical(root,profile).read_text())
     selected=cfg.get('pinned_runtime',cfg.get('cache_bound_runtime'))
@@ -210,11 +210,10 @@ def native(root,component,revision,directory,source,log,receipt):
     receipt['additional_test_targets'] = build_registered_test_executables(build,log,env,jobs)
     receipt['build']['seconds']=round(time.monotonic()-started)
     receipt['ctest']=str(build)
-    for profile,binary in [('glm-maya','maya'),('deepseek-maya','maya-ds4')]:
-        candidate=build/binary
-        linkage=subprocess.check_output(['ldd',str(candidate)],text=True)
-        if 'not found'in linkage or 'libcudart.so.13'not in linkage or 'libcublas.so.13'not in linkage:raise RuntimeError('Maya CUDA library mismatch')
-        stage_maya_pin(root,profile,revision,candidate,directory,receipt)
+    candidate=build/'maya'
+    linkage=subprocess.check_output(['ldd',str(candidate)],text=True)
+    if 'not found'in linkage or 'libcudart.so.13'not in linkage or 'libcublas.so.13'not in linkage:raise RuntimeError('Maya CUDA library mismatch')
+    stage_maya_pin(root,'glm-maya',revision,candidate,directory,receipt)
     if 'hy4-flash-maya' in component['profiles']:
         candidate=build/'maya-hy4'
         linkage=subprocess.check_output(['ldd',str(candidate)],text=True)
@@ -235,7 +234,7 @@ def native(root,component,revision,directory,source,log,receipt):
     compile(transformed,str(p),'exec')
     p.write_text(transformed)
     receipt['directories'].append({'target':str(old),'candidate':str(source)})
-    binaries = [build/'maya', build/'maya-ds4']
+    binaries = [build/'maya']
     if 'hy4-flash-maya' in component['profiles']:
         binaries.append(build/'maya-hy4')
     receipt['artifacts'] = [{'path':str(p),'sha256':sha(p)} for p in binaries]
@@ -400,7 +399,7 @@ def stage_qwen4(root, directory, candidate, receipt, feed, release, revision):
 def signed_strata(root,component,revision,directory,source,log,receipt):
     """Feed-driven signed Strata staging: updates control and only changed shape engines.
 
-    Flash-Next follows the signed Qwen package. DeepSeek remains frozen.
+    Flash-Next follows the signed Qwen package.
     """
     from update_builders import run,latest_release,canonical,upstream
     if upstream(component)!=revision:raise RuntimeError('Strata release changed during staging')

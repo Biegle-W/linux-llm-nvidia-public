@@ -9,6 +9,10 @@ import re
 import subprocess
 
 RETIRED_FILES = (
+    'tests/test_strata_unsloth_runtime.py',
+    'scripts/strata_unsloth_runtime.py',
+    'config/deepseek-unsloth-runtime.json',
+    'config/maya-unsloth-runtime.json',
     # Project audit cleanup, 2026-12-09 (dead nightly/legacy code and superseded patches).
     'scripts/update_qualification.py', 'scripts/update_reviewed.py', 'scripts/stage_engine_candidate.py',
     'tests/test_engine_staging.py', 'scripts/build_native_llama.sh', 'network/hub_transport.py',
@@ -455,7 +459,6 @@ FILES = (
     'docs/evidence/NEMOTRON-SUPER-REMOVAL-20261101.md',
     'docs/evidence/SHORT-TOOL-BENCHMARKS-20261101.md',
     'docs/evidence/benchmark-results/20261101-short-tool.json',
-    'config/maya-unsloth-runtime.json',
     'docs/evidence/API-SWITCH-CHECKS-20261101.md',
     'docs/evidence/API-SWITCH-VRAM-20261101.md',
     'docs/evidence/MAYA-UNSLOTH-20261101.md',
@@ -493,9 +496,6 @@ FILES = (
     'docs/evidence/BOLT-TWO-GPU-LOADING-20261031.md',
     'docs/evidence/validation-results/20261031-bolt-two-gpu-loading.json',
     'docs/evidence/WORKER-RAM-64GB-20261031.md', 'docs/evidence/validation-results/20261031-worker-ram-64gb.json',
-    'config/deepseek-unsloth-runtime.json',
-    'scripts/strata_unsloth_runtime.py',
-    'tests/test_strata_unsloth_runtime.py',
     'docs/evidence/FLASH-NEXT-IQ4XS-TRIAL-20261117.md', 'docs/evidence/FLASH-NEXT-IQ4XS-PROFILE-20261118.md',
     'docs/evidence/ENGINE-UPDATES-20261121B-MAYA-1172-STRATA-0218-LLAMACPP-MAIN.md', 'docs/evidence/ENGINE-UPDATES-20261122-MAYA-1173.md', 'docs/evidence/ENGINE-UPDATES-20261122B-MAYA-1174-STRATA-0219-LLAMACPP-B12631.md', 'docs/evidence/ENGINE-UPDATES-20261123-STRATA-0220.md', 'docs/evidence/ENGINE-UPDATES-20261124-STRATA-0221.md', 'docs/evidence/ENGINE-UPDATES-20261124-MAYA-1178.md', 'docs/evidence/ENGINE-UPDATES-20261126-STRATA-0222.md', 'docs/evidence/ENGINE-UPDATES-20261126-MAYA-1181.md', 'docs/evidence/ENGINE-UPDATES-20261130-STRATA-0223.md', 'docs/evidence/ENGINE-UPDATES-20261130-MAYA-1186.md', 'docs/evidence/ENGINE-UPDATES-20261201-MAYA-1189.md', 'docs/evidence/ENGINE-UPDATES-20261202-STRATA-0224.md', 'docs/evidence/ENGINE-UPDATES-20261204-DAILY.md', 'docs/evidence/ENGINE-UPDATES-20261205-DAILY.md', 'docs/evidence/ENGINE-UPDATES-20261206-MAYA-121.md', 'docs/evidence/validation-results/20261206-maya-121.json', 'docs/evidence/ENGINE-UPDATES-20261207-MAYA-125.md', 'docs/evidence/validation-results/20261207-maya-125.json', 'docs/evidence/ENGINE-UPDATES-20261209-DAILY.md', 'docs/evidence/validation-results/20261209-maya-129.json', 'docs/evidence/HYPERQWEN-ECEC722-HUMMING-20261205.md', 'docs/evidence/ENGINE-UPDATES-20261126-COMFYUI-046.md', 'docs/evidence/GBENCH-TEMPLATE-CHECK-20261123.md', 'docs/evidence/INKLING2-MINI-STRATA-ENTRY-20261124.md', 'docs/evidence/QWEN4-35B-A3B-STRATA-ENTRY-20261204.md', 'docs/evidence/QWEN4-STRATA-0227-20261204.md', 'docs/evidence/validation-results/20261204-qwen4-35b-strata-0227.json', 'docs/evidence/QWEN4-STRATA-DFLASH2-20261207.md', 'docs/evidence/validation-results/20261207-qwen4-35b-strata-dflash2.json', 'docs/evidence/validation-results/20261204-qwen4-35b-strata.json', 'docs/evidence/QWEN4-QUALITY-20261204.md', 'docs/evidence/RANK-TIER-ALL-ROUTES-20261204.md', 'docs/evidence/benchmark-results/20261204-rank-tier-all-routes.json', 'docs/evidence/FLASH-NEXT-IQ4XS-RETIRED-20261124.md', 'docs/evidence/KOLIBRI-RETIRED-20261205.md', 'docs/evidence/KOLIBRI-1.1-TRIAL-20261124.md', 'docs/evidence/KOLIBRI-1.1-ROUTER-ENTRY-20261124.md', 'docs/evidence/SHORT-TEST-RERUN-20261124.md', 'docs/evidence/INKLING2-MINI-TRIAL-20261121.md', 'docs/evidence/INKLING2-MINI-STRATA-TRIAL-20261122.md', 'docs/evidence/HY4-FLASH-SQ96-TRIAL-20261122.md', 'docs/evidence/HY4-FLASH-MAYA-L-TRIAL-20261122.md', 'docs/evidence/FLASH-NEXT-0219-TUNING-20261122.md', 'docs/QUALITY-FAST-TEST-PLAN.md', 'docs/QUALITY-MIX-TEST-PLAN.md', 'docs/evidence/MIX-TEST-LIVE-20261126.md',
     'docs/evidence/DEEPSEEK-UNSLOTH-CONTEXT-20261031.md',

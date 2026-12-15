@@ -67,11 +67,6 @@
       "why": "Strata pack (dense.bin, tokenizer); launch preset --pack"
     },
     {
-      "path": "runtimes/strata-unsloth-029/pack",
-      "owner": "router:deepseek-maya",
-      "why": "DeepSeek pack; runtimes/project-maya/maya-ds4.json --pack"
-    },
-    {
       "path": "models/strata/models/IQ3_XXS/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
       "owner": "updater:scripts/update_native_builders.py#IQ3_XXS-00002-of-00002.gguf",
       "why": "PLE table for the Maya qualification build"

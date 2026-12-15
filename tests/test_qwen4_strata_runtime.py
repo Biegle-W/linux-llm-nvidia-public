@@ -52,7 +52,7 @@ class Qwen4StrataRuntime(unittest.TestCase):
         strata = next(c for c in policy['components'] if c['id'] == 'strata')
         self.assertEqual(strata['profiles'].count(PROFILE), 1)
         self.assertIn(MANIFEST, policy['publication_files']['strata'])
-        self.assertEqual([p['profile'] for p in policy['pinned_profiles']], ['deepseek-unsloth-strata'])
+        self.assertEqual([p['profile'] for p in policy['pinned_profiles']], [])
 
     def test_prior_release_package_requires_matching_digest_and_origin(self):
         from update_native_builders import strata_release_asset
