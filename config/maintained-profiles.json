@@ -2321,13 +2321,13 @@
       "host_ram_reserve_gib": 2,
       "selected_settings": {
         "environment": {
-          "DS4_STORE_GB": "16",
+          "DS4_STORE_GB": "32",
           "DS4_STORE_POLICY": "1",
           "DS4_ENGRAM_RAM": "0",
           "DS4_NO_VIEW": "1"
         },
         "prefill_chunk": 8192,
-        "expert_profile": "none",
+        "expert_profile": "runtimes/deepseek-1214/expert-profile-ds4.bin",
         "gpu": [
           0,
           1
@@ -2372,13 +2372,13 @@
       "host_ram_reserve_gib": 2,
       "selected_settings": {
         "environment": {
-          "DS4_STORE_GB": "16",
+          "DS4_STORE_GB": "64",
           "DS4_STORE_POLICY": "1",
           "DS4_ENGRAM_RAM": "0",
           "DS4_NO_VIEW": "1"
         },
         "prefill_chunk": 8192,
-        "expert_profile": "none",
+        "expert_profile": "runtimes/deepseek-1214/expert-profile-ds4.bin",
         "gpu": [
           0,
           1

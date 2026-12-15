@@ -44,3 +44,25 @@ class Release(unittest.TestCase):
             with patch('storage_policy.subprocess.check_output', side_effect=output):
                 with self.assertRaisesRegex(RuntimeError, 'one NVMe'):
                     verify_storage(p, Path(tmp))
+
+    def test_readonly_expert_profile_and_store_limits(self):
+        import hashlib
+        import tempfile
+        from deepseek_1214 import expert_settings
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            for route, size in zip(ROUTES, ('32', '64')):
+                p = json.loads(json.dumps(get_profile(route)))
+                settings = p['selected_settings']
+                path = root / settings['expert_profile']
+                path.parent.mkdir(parents=True, exist_ok=True)
+                blob = bytes(40 * 384 * 4)
+                path.write_bytes(blob)
+                pins = {'expert_profile_sha256': hashlib.sha256(blob).hexdigest()}
+                self.assertEqual(expert_settings(p, root, pins), (size, path))
+                path.write_bytes(b'x' * len(blob))
+                with self.assertRaisesRegex(ValueError, 'identity'):
+                    expert_settings(p, root, pins)
+                settings['environment']['DS4_STORE_GB'] = '96'
+                with self.assertRaisesRegex(ValueError, 'store size'):
+                    expert_settings(p, root, pins)

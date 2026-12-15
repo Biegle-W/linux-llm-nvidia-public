@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## DeepSeek expert cache tuning — December 14, 2026
+
+DeepSeek Flash 1214 uses a read-only DS4 expert profile and a 32 GB expert store on Maya or 64 GB on Strata. The quality ranking predates this tuning. Both routes passed production DSH validation and owned unload at 32,768 context with unchanged pressure limits.
+
 ## DeepSeek Flash 1214 in production — December 14, 2026
 
 At the owner's request NVIDIA now serves 1214 IQ1_M through both former DeepSeek API names. The two 32,768-token routes share seven NVMe shards. Strata and Maya passed short DSH tool calls and owned unloads. Maya passed after a loading pressure stop and recovery with unchanged limits. DeepSeek Flash 1214 on Maya ranked fourth at 33/45, with 24/30 on the core. Strata scored 25/30 on the core and reached item 35 in 30 minutes, short of the 45 required for a rank. Older DeepSeek rankings refer to 1017.
