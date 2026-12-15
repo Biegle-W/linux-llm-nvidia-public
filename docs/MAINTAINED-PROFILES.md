@@ -1,6 +1,6 @@
 # Maintained profiles (model registry)
 
-`config/maintained-profiles.json` is the single source of truth for the eight enabled text entries. The router re-reads it on each call; `scripts/profile_catalog.py` loads and validates it (`python3 scripts/profile_catalog.py` prints the catalog). The current entries and their numbers are summarized in [CURRENT-STATE.md](CURRENT-STATE.md). The dated log this file used to carry is archived in [MAINTAINED-PROFILES-LOG-THROUGH-20261108.md](evidence/MAINTAINED-PROFILES-LOG-THROUGH-20261108.md).
+`config/maintained-profiles.json` is the single source of truth for the seven enabled text entries. The router re-reads it on each call; `scripts/profile_catalog.py` loads and validates it (`python3 scripts/profile_catalog.py` prints the catalog). The current entries and their numbers are summarized in [CURRENT-STATE.md](CURRENT-STATE.md). The dated log this file used to carry is archived in [MAINTAINED-PROFILES-LOG-THROUGH-20261108.md](evidence/MAINTAINED-PROFILES-LOG-THROUGH-20261108.md).
 
 ## What an entry records
 
@@ -16,7 +16,7 @@ Qwen4-35B-A3B (`qwen4-35b-strata`, Unsloth UD-IQ4_XS, added December 4, 2026) fo
 
 Tencent Hy4-Flash 220B-A12B uses SQ-96 on the 12 GB card with the experts in RAM and Engram on NVMe. `hy4-flash-strata` serves text and small pictures with 131,072 tokens (context memory reserved at start; pictures of 1024 pixels and larger are refused). The trial passed a tool call and follow-up. Router load, the short check and an owned unload passed on November 22.
 
-The text entry `hy4-flash-maya` splits Maya-L across both cards at 131,072 tokens and reads the n-gram table from the SATA SSD. It is the only entry whose soft memory cap equals its hard limit (89.77 GiB), approved by the owner on November 23 because the shared soft cap throttled its memory-mapped model into the pressure guard. On the Nov 24-25 49-item short tool-use rerun it scored 48.1 (`hy4-flash-strata` 58.5), and on the Dec 4 rank tier both Hy4 routes scored 54/75.
+The Maya-L route retired on December 14, 2026. Saved DSH selections use `hy4-flash-strata`.
 
 ## Selection rule
 

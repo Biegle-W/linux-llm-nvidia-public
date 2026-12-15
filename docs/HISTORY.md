@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Hy4 Maya-L retirement — December 14, 2026
+
+Removed the NVIDIA Maya-L route, launcher, updater pin and special RAM and SATA settings. DSH migrates saved selections to Hy4 Strata SQ-96. The live API and both DSH profiles list seven routes. The two retired names returned HTTP 404. The unused SATA checkpoint and auxiliary weights were removed as recorded in [storage policy](STORAGE-POLICY.md). Historical rankings retain the original model names.
+
 ## DeepSeek Flash 1017 retirement — December 14, 2026
 
 Removed both NVIDIA routes, their public names, launcher shortcuts and updater entries. Saved local selections fall back to Qwen27B HyperQwen. The live router and both DSH profiles list eight entries. All four retired names returned HTTP 404. After the unused-weight check, the five shared shards and unused vision weights were removed. See [storage records](STORAGE-POLICY.md). The original ranking scores are historical.

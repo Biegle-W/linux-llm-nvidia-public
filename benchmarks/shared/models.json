@@ -145,15 +145,5 @@
       }
     }
   ],
-  "extra": [
-    {
-      "model": "Hy4-Flash (Maya engine)",
-      "server": "nvidia",
-      "routes": [
-        "hy4-flash-maya"
-      ],
-      "note": "Second engine for Hy4-Flash, which both servers serve on Strata. Runs only on NVIDIA; kept as it is.",
-      "api_name": "hy4-flash-maya"
-    }
-  ]
+  "extra": []
 }

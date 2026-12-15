@@ -9,6 +9,7 @@ import re
 import subprocess
 
 RETIRED_FILES = (
+    'config/maya-hy4-runtime.json', 'scripts/hy4_flash_maya_runtime.py', 'tests/test_hy4_flash_maya_runtime.py',
     'tests/test_strata_unsloth_runtime.py',
     'scripts/strata_unsloth_runtime.py',
     'config/deepseek-unsloth-runtime.json',
@@ -399,7 +400,6 @@ FILES = (
     'docs/evidence/COMFY-DUAL-GPU-20261105.md', 'docs/evidence/benchmark-results/20261105-comfy-dual-gpu.json',
     'docs/evidence/UNUSED-QWEN-GGUF-REMOVAL-20261104.md', 'docs/evidence/validation-results/20261104-unused-qwen-gguf-removal.json',
     'docs/evidence/BOLT-AWQ-REMOVAL-20261104.md', 'docs/evidence/validation-results/20261104-bolt-awq-removal.json',
-    'config/maya-hy4-runtime.json', 'scripts/hy4_flash_maya_runtime.py', 'tests/test_hy4_flash_maya_runtime.py',
     'docs/evidence/MAYA-1214-20261212.md', 'docs/evidence/validation-results/20261212-maya-1214.json',
     'config/flash-next-strata-runtime.json', 'docs/evidence/validation-results/20261209-strata-0229.json', 'docs/evidence/validation-results/20261210-hyperqwen-pin.json', 'docs/evidence/validation-results/20261212-maya-1213-hyperqwen-055c7de.json', 'docs/evidence/ENGINE-UPDATES-20261212-DAILY.md', 'docs/evidence/ENGINE-UPDATES-20261211-DAILY.md', 'docs/evidence/validation-results/20261211-maya-1211-driver-620.json', 'docs/evidence/validation-results/20261211-hyperqwen-f7230da.json',
     'config/hy4-flash-strata-runtime.json', 'scripts/hy4_flash_strata_runtime.py', 'tests/test_hy4_flash_strata_runtime.py',

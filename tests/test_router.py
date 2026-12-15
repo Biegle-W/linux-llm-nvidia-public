@@ -118,9 +118,7 @@ class RouterTest(unittest.TestCase):
         models=[dict(m,id=m['route']) for m in models]
         hy4 = next(m for m in models if m['id'] == 'hy4-flash-strata')
         self.assertEqual((hy4['engine'], hy4['context_window'], hy4['input']), ('Strata', 131072, ['text', 'image']))
-        for identifier, engine, context in [('hy4-flash-maya', 'Maya', 131072)]:
-            model = next(m for m in models if m['id'] == identifier)
-            self.assertEqual((model['engine'], model['context_window'], model['input']), (engine, context, ['text']))
+        self.assertNotIn('hy4-flash-maya', expected)
         self.assertNotIn('hy4-maya', expected)
         self.assertNotIn('hy4', expected)
         inkling = next(m for m in models if m['id'] == 'inkling-strata')
@@ -302,7 +300,7 @@ class DriverTests(unittest.TestCase):
         self.assertEqual((e.exception.status,e.exception.code),(503,'gpu_reserved'))
     def test_latch_files_and_reservation(self):
         with tempfile.TemporaryDirectory() as tmp,patch.object(router_driver,'LATCHES',Path(tmp)/'stops'),patch.object(router_driver,'RESERVATION',Path(tmp)/'GPU-LOCK'):
-            (Path(tmp)/'stops').mkdir();(Path(tmp)/'stops/glm-maya.json').write_text('{}');(Path(tmp)/'stops/hy4-flash-maya.json').write_text('{}')
+            (Path(tmp)/'stops').mkdir();(Path(tmp)/'stops/glm-maya.json').write_text('{}');(Path(tmp)/'stops/hy4-flash-strata.json').write_text('{}')
             self.assertTrue(self.driver.latched('glm-maya'))
             (Path(tmp)/'GPU-LOCK').write_text('{"owner":"daily-update"}')
             self.assertEqual(self.driver.reserved(),'daily-update')
@@ -310,7 +308,7 @@ class DriverTests(unittest.TestCase):
             self.assertTrue(self.driver.latched('glm-maya'))
             (Path(tmp)/'GPU-LOCK').unlink()
             self.driver.clear_latch('glm-maya')
-            self.assertFalse(self.driver.latched('glm-maya'));self.assertTrue(self.driver.latched('hy4-flash-maya'))
+            self.assertFalse(self.driver.latched('glm-maya'));self.assertTrue(self.driver.latched('hy4-flash-strata'))
     def test_idle_loop_runs_only_inside_the_exclusive_section(self):
         hub=shared_hub.Hub(self.driver);loop=router_driver.IdleLoop(hub,self.workers)
         hub.acquire('qwen27b-sglang')

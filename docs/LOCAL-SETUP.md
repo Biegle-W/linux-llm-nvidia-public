@@ -79,4 +79,4 @@ HyperQwen/patched vLLM TP2 with MTP3, INT4 KV and BF16 recurrent state. It was
 first deployed with a 32K allocation (now 86,016). It passed 29,496-token retrieval and measured 155 code / 108 prose tok/s.
 The SGLang profile uses the same checkpoint. See [its original deployment](evidence/SGLANG-DEPLOYMENT-20261028.md) and the [current runtime pins](../config/sglang-runtime.json).
 
-The [router deployment](evidence/ROUTER-DEPLOYMENT-20261027.md) and [October 27 optimization](evidence/MOE-OPTIMIZATION-20261027.md) document the original worker limits and cache budgets. Current limits, including the Hy4 Maya exception, are in [CURRENT-STATE.md](CURRENT-STATE.md).
+The [router deployment](evidence/ROUTER-DEPLOYMENT-20261027.md) and [October 27 optimization](evidence/MOE-OPTIMIZATION-20261027.md) document the original worker limits and cache budgets. Current limits are in [CURRENT-STATE.md](CURRENT-STATE.md).

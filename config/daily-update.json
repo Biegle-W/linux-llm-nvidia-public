@@ -27,8 +27,7 @@
     {
       "id": "maya",
       "profiles": [
-        "glm-maya",
-        "hy4-flash-maya"
+        "glm-maya"
       ],
       "upstream": "https://github.com/mw00/project-maya.git",
       "builder": "maya-pair",
@@ -54,8 +53,7 @@
       "config/sglang-runtime.json"
     ],
     "maya": [
-      "config/maya-glm-runtime.json",
-      "config/maya-hy4-runtime.json"
+      "config/maya-glm-runtime.json"
     ],
     "strata": [
       "config/flash-next-strata-runtime.json",

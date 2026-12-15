@@ -18,12 +18,14 @@ class Registration(unittest.TestCase):
   self.assertEqual((model['id'],model['name'],model['input'],model['contextWindow']),
                    (profile['id'],profile['display_name'],['text','image'],131072))
 
- def test_text_only_trial_entries(self):
+ def test_retired_maya_selection_uses_hy4_strata(self):
   profiles=registration.load_catalog()['profiles']
   models={m['id']:m for m in registration.router_providers({},profiles)[registration.ROUTER_ID]['models']}
-  for identifier, context in [('hy4-flash-maya',131072)]:
-   self.assertEqual((models[identifier]['input'],models[identifier]['contextWindow']),(['text'],context))
-   self.assertEqual(models[identifier]['maxTokens'],4096)
+  self.assertNotIn('hy4-flash-maya',models)
+  for old in ('hy4-flash-maya','hy4-maya'):
+   selected=registration.migrate_selection({'provider':registration.ROUTER_ID,'model':old})
+   self.assertEqual(selected['model'],'hy4-flash-strata')
+   self.assertIn(selected['model'],models)
   self.assertNotIn('hy4-maya',models)
   self.assertNotIn('inkling-llamacpp',models)
 

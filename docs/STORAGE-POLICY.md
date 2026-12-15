@@ -11,6 +11,18 @@ After SHA-256 readback, short DSH validation and owned unload on both routes, th
 
 These migrations freed about 67.83 GB on NVMe. The measured generation requests read zero bytes from SATA after loading. Cold starts took longer, about 90 seconds for Qwen4 and 31 seconds for Inkling. No engine or context changes were made.
 
+## Hy4 Maya-L retired — December 14, 2026
+
+The NVIDIA tracker confirmed these five files were unused after removing the route. Deleted 162,042,325,600 bytes from `models/maya-hy4/hy4-flash-maya-l/` on SATA (`llm-models/linux-nvidia/maya-hy4/hy4-flash-maya-l/`). The Strata SQ-96 checkpoint and pack remain on NVMe.
+
+| File | Bytes |
+|---|---:|
+| `Hy4-Flash-Maya-L-IQ4_XS-00001-of-00002.gguf` | 89,512,229,920 |
+| `Hy4-Flash-Maya-L-IQ4_XS-00002-of-00002.gguf` | 63,360,616,160 |
+| `Hy4-Flash-mtp-BF16.gguf` | 7,486,183,072 |
+| `Hy4-Flash-Maya-L-drafter.dfly2` | 898,772,352 |
+| `mmproj-Hy4-Flash-Maya-XS.gguf` | 784,524,096 |
+
 ## DeepSeek 1017 retired — December 14, 2026
 
 After both routes were removed and all four names returned HTTP 404, the tracker confirmed no owners. The inventory scan included the small first shard. Deleted from NVMe under `models/unsloth/deepseek-v41-1017-dynamic31-8a6ec9cf/UD-IQ1_S/` (232,979,608,420 bytes total).
@@ -62,8 +74,6 @@ At the owner's request `bolt-llamacpp` was retired on November 23, 2026. Its 22.
 
 Installed engines, builds and environments stay on the Linux filesystem.
 
-One entry uses a profile-specific placement from its November 22 trial: `hy4-flash-maya` maps its first GGUF shard and reads table rows from the second on the SATA SSD. Its storage preflight checks SATA ancestry and non-rotational media.
-
 Per-drive usage and unused weights: run `python3 scripts/weights_tracker.py` (report in
 `data/weights-tracker/latest.md`); last audit in [STORAGE-STATUS-20261108.md](evidence/STORAGE-STATUS-20261108.md).
 
@@ -74,7 +84,6 @@ Per-drive usage and unused weights: run `python3 scripts/weights_tracker.py` (re
 | Inkling 2 Mini 26B SQ-10, Strata | GPU-resident across both cards | Samsung SSD 870 QVO SATA | `models/strata/models/inkling-2-mini` |
 | Qwen4-35B-A3B UD-IQ4_XS, Strata + DFlash2 | 8,308 experts in VRAM, remaining experts in host RAM | Samsung SSD 870 QVO SATA | `models/strata/models/qwen4-35b-a3b` |
 | Tencent Hy4-Flash 220B-A12B SQ-96, Strata | Experts in RAM, Engram table streamed from NVMe | Sabrent Rocket 4.0 1 TB NVMe | `models/strata/models/hy4-flash` |
-| Tencent Hy4-Flash 220B-A12B Maya-L, Maya | Mapped to RAM file cache, table rows read from SATA SSD | Samsung SSD 870 QVO SATA | `models/maya-hy4/hy4-flash-maya-l` |
 | GLM-5.3-Flash Maya-S24, Maya | SSD-streaming with GPU/RAM caches | Sabrent Rocket 4.0 1 TB NVMe | `models/maya/Maya-S24` |
 | ComfyUI images (Qwen Image 2.1 Turbo, FLUX3 Klein, MiniMax H3 Image) | GPU-resident after loading; the MiniMax H3 text encoder (27 GB) stays in system RAM | Samsung SSD 870 QVO SATA | `models/comfy-images` |
 | ComfyUI video (Wan 2.2 5B, LTX 2.3 Mesh) | GPU-resident after loading | Samsung SSD 870 QVO SATA | `models/comfy-video` |
@@ -107,7 +116,7 @@ Each kept profile records its access type, required drive transport and checkpoi
 alias in `config/maintained-profiles.json`. The launchers resolve actual weight
 files through links and check their block-device ancestry with `findmnt` and
 `lsblk`. GPU- and RAM-resident launches require SATA. SSD-streaming profiles default to
-NVMe, with the SATA SSD Hy4 exception described above. A wrong drive, missing checkpoint or unknown transport stops startup.
+NVMe. A wrong drive, missing checkpoint or unknown transport stops startup.
 The checks run before launching the selected engine; numerical, placement,
 memory, thermal and process-ownership safeguards remain unchanged.
 
