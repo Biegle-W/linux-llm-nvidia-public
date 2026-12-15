@@ -15,9 +15,8 @@ Reference for the network side of the server. What is live right now (models, ve
 
 Base URL `http://127.0.0.1:10100/v1` (or the server's Tailscale address) with `Authorization: Bearer <key>`; the key is `data/local-api-key` and is never printed, committed or exported. `/v1/models` is the authoritative list; the model id picks model, quantization and engine together. Since November 26 the ids it lists are the names shared with the AMD server (`api_names` in `benchmarks/shared/models.json`). The registry id is in each entry's `route` field and is still accepted in requests.
 
-- The text-only entry `hy4-flash-maya` exposes 131,072 tokens and runs with its soft memory cap at its hard limit (owner-approved).
 - Chat Completions with streaming and tool calls; dense engines also expose legacy Completions.
-- The first request to an unloaded model waits for the load (tens of seconds for most entries; DeepSeek prefill can take minutes, and `hy4-flash-maya` took 6.4-14.4 minutes through the router), so use long client timeouts. Streams receive keep-alive comments while waiting.
+- The first request to an unloaded model waits for the load (tens of seconds for most entries), so use long client timeouts. Streams receive keep-alive comments while waiting.
 - `POST /router/select {"model": "<id>"}` preloads; `POST /router/unload {}` unloads an idle worker (refused while a reply or switch is active). `/health` shows in-flight and queued counts. All endpoints need the key.
 - Admission: one active request, up to 8 waiting in FIFO order (up to 256 MiB of queued bodies, one hour wait); a full queue returns 429 with `Retry-After: 5`. Same-model concurrency is off because every engine runs one sequence.
 - Responses web search: a request that declares a `web_search` tool goes through the shared search bridge, which lets the model run up to three searches against a local keyless SearXNG on 127.0.0.1:10001. Start it once with `python3 router/shared/search/start-search.py` (Docker Compose; settings under ignored `data/search/`).
@@ -27,13 +26,13 @@ Base URL `http://127.0.0.1:10100/v1` (or the server's Tailscale address) with `A
 
 ## Guards
 
-Every entry runs under the per-entry worker RAM budget in the registry (`worker_memory_gib`; 87.77 GiB soft / 89.77 GiB hard for nine text entries, and 89.77 GiB soft / 89.77 GiB hard for `hy4-flash-maya` as approved), with a 2 GiB host-available floor and GPU temperature and pressure/swap watches in `scripts/inference_swap_guard.py`. Policy background: [INFERENCE-SWAP-POLICY.md](../docs/INFERENCE-SWAP-POLICY.md).
+Every entry runs under the per-entry worker RAM budget in the registry (`worker_memory_gib`; 87.77 GiB soft / 89.77 GiB hard for all seven text routes), with a 2 GiB host-available floor and GPU temperature and pressure/swap watches in `scripts/inference_swap_guard.py`. Policy background: [INFERENCE-SWAP-POLICY.md](../docs/INFERENCE-SWAP-POLICY.md).
 
 ## Desktop shortcuts and commands
 
 - Shortcuts: **HyperQwen vLLM**, **SGLang**, **Strata** (pick Flash-Next or DeepSeek, then open Strata's web UI on port 10000), **Maya** (pick GLM or DeepSeek, same port), **DeepSeek Harness**. All go through the router. Icon sources: [assets/icons/README.md](../assets/icons/README.md).
 - PATH commands: `llm-hyperqwen`, `llm-sglang`, `llm-strata`, `llm-maya` (accept `--model <id>`; Strata/Maya accept `--web`) and `dsh`.
-- `scripts/start_model.sh qwen | qwen27b [hyperqwen|sglang] | glm | maya-deepseek | strata-deepseek | inkling | hy4 | hy4-maya | qwen4` loads an entry through the router.
+- `scripts/start_model.sh qwen | qwen27b [hyperqwen|sglang] | glm | inkling | hy4 | qwen4` loads an entry through the router.
 - Native UI setting changes only affect the private generated run config; maintained settings live in the registry.
 
 ## Install and maintenance

@@ -43,5 +43,5 @@ An unattended Ubuntu kernel update installs a new kernel/initramfs and leaves `g
 `sharedSATA2` is exFAT and has no system-wide `/etc/fstab` boot mount (`STORAGE-POLICY.md`):
 
 - `scripts/storage_policy.py` reads the expected UUID from `data/storage-mount.json` and attempts `udisksctl mount --no-user-interaction`.
-- In a headless SSH session without a desktop polkit grant, log in to the desktop session (or mount via Files/Disks) so `sharedSATA2` mounts at the recorded mountpoint before starting dense Qwen, Inkling, Qwen4, `hy4-flash-maya`, ComfyUI, or Tela.
+- In a headless SSH session without a desktop polkit grant, log in to the desktop session (or mount via Files/Disks) so `sharedSATA2` mounts at the recorded mountpoint before starting dense Qwen, Inkling, Qwen4, ComfyUI, or Tela.
 - Never copy dense/SATA weights onto NVMe as a workaround for an unmounted SATA drive.

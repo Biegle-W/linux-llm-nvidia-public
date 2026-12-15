@@ -16,13 +16,13 @@ Hardware-specific parts stay in each repo: engines and their launch settings, qu
 
 Six models remain in the NVIDIA shared catalog: Qwen3.8-27B (vLLM and SGLang), Qwen3.8-Flash-Next (Strata), GLM-5.3-Flash (Maya), Inkling 2 Mini (Strata), Hy4-Flash (Strata) and Qwen4-35B-A3B (Strata). Each server picks the quant that fits it, so Inkling, Hy4-Flash and GLM use different weights on each side.
 
-NVIDIA also serves Hy4-Flash through Maya. This extra route does not add another model. Match underlying models across servers even when the engine, weights, quantization or context differ.
+Match underlying models across servers even when the engine, weights, quantization or context differ.
 
 When a model is added on one server, list it in `models.json`: under `models` if both servers run it, under `extra` if only one does.
 
 ## API names
 
-The model names clients see through each server's OpenAI-compatible API are the same on both servers (owner, November 26). `api_names` in `models.json` maps each shared name to the internal route that serves it on AMD and on NVIDIA. `/v1/models` lists the shared names, and requests may use either the shared name or the old internal route id, so saved client selections keep working. A response carries the name the request used. NVIDIA also accepts `hy4-flash-maya`.
+The model names clients see through each server's OpenAI-compatible API are the same on both servers (owner, November 26). `api_names` in `models.json` maps each shared name to the internal route that serves it on AMD and on NVIDIA. `/v1/models` lists the shared names, and requests may use either the shared name or the old internal route id, so saved client selections keep working. A response carries the name the request used.
 
 | API name | AMD route | NVIDIA route |
 |---|---|---|

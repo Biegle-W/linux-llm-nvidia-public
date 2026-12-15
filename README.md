@@ -1,6 +1,6 @@
 # Linux LLM NVIDIA — public reference
 
-A home LLM server on native Linux with two consumer GPUs: an **RTX 3080 Ti (12 GB)** and an **RTX 3080 (10 GB)**, no peer-to-peer link between them, 92 GiB of RAM, an NVMe system drive and a SATA SSD for model weights. One authenticated, OpenAI-compatible router serves **eight text routes**, loading one at a time on demand. Large mixture-of-experts models run by keeping the busy parts on the GPUs and the rest in RAM or streamed from SSD. RAM, VRAM, swap, memory-pressure and temperature guards stop a worker when it starts to starve the machine. Engine updates are researched, installed and checked by hand before they are kept. ComfyUI and Tela MiniMax H3 add image and video generation.
+A home LLM server on native Linux with two consumer GPUs: an **RTX 3080 Ti (12 GB)** and an **RTX 3080 (10 GB)**, no peer-to-peer link between them, 92 GiB of RAM, an NVMe system drive and a SATA SSD for model weights. One authenticated, OpenAI-compatible router serves **seven text routes**, loading one at a time on demand. Large mixture-of-experts models run by keeping the busy parts on the GPUs and the rest in RAM or streamed from SSD. RAM, VRAM, swap, memory-pressure and temperature guards stop a worker when it starts to starve the machine. Engine updates are researched, installed and checked by hand before they are kept. ComfyUI and Tela MiniMax H3 add image and video generation.
 
 This repository is the curated public export of the private operational repository. Everything here is kept current with the live server: models, engines, test results and the procedures used to produce them.
 
@@ -21,15 +21,12 @@ Speeds are from the latest short check through the router: one real tool call fr
 | `qwen4-35b-strata` | Qwen4-35B-A3B, Unsloth UD-IQ4_XS, both cards | Strata 0.2.31 (`strata-q4-lite` 0.1.79 + control 0.1.80) + DFlash2 | 131,072 | 3,848.6 | 1.67 | 118.8 |
 | `glm-maya` | GLM-5.3 Flash 320B-A18B, Maya-S24 | Maya 1.2.16 | 65,536 | 504.7 | 10.98 | 13.7 |
 | `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B, SQ-96 | Strata 0.2.31 (control 0.1.80, Hy4 engine 0.1.67) | 131,072 | 212.8 | 26.53 | 22.4 |
-| `hy4-flash-maya` | Tencent Hy4-Flash, Maya-L, both cards | Maya 1.2.16 (Hy4 engine) | 131,072 | 29.1 | 190.25 | 20.4 |
-
-Hy4 on Maya reports a cold repeat with saved calibration. The first run reached the first token in 40.43 seconds after 247 seconds of calibration warmed the file cache. [Update details](docs/DAILY-ENGINE-UPDATES.md)
 
 Weights, drives and sizes per entry are in [docs/CURRENT-STATE.md](docs/CURRENT-STATE.md); the registry itself is [config/maintained-profiles.json](config/maintained-profiles.json).
 
 ## Test results
 
-Both NVIDIA DeepSeek 1017 routes retired on December 14. Their dated scores below remain historical.
+The NVIDIA Hy4 Maya-L and both DeepSeek 1017 routes retired on December 14. Their dated scores below remain historical.
 
 The rank coordinator requires idle GPUs and an idle router before each run. It checks the active route before requesting unload and stops if it cannot verify release or grading. Use a fresh output directory for each run.
 
@@ -61,9 +58,9 @@ A new version is kept unless it really breaks something: a failed load, check or
 ## How it works
 
 - **Router** (`network/`, port 10100 on loopback and Tailscale): authenticated OpenAI-compatible API (Chat Completions with streaming and tool calls). The model id selects model, weights and engine together. One request runs at a time, up to eight wait in order; a request for an unloaded model loads it first. When a client disconnects, the hub closes the pending worker connection and releases the queue slot. Idle models unload after 10 minutes. [network/README.md](network/README.md)
-- **Engines:** HyperQwen (a patched vLLM) and SGLang for the dense Qwen 27B; Strata for Flash-Next, Inkling, Qwen4-35B-A3B (signed Strata 0.2.31 `strata-q4-lite` 0.1.79 + DFlash2), and Hy4. Maya serves GLM and Hy4. No entry runs on llama.cpp since Kolibri 1.1 was retired on December 5. Each engine version, binary hash and local patch is pinned in `config/`.
+- **Engines:** HyperQwen (a patched vLLM) and SGLang for the dense Qwen 27B; Strata for Flash-Next, Inkling, Qwen4-35B-A3B (signed Strata 0.2.31 `strata-q4-lite` 0.1.79 + DFlash2), and Hy4. Maya serves GLM. No entry runs on llama.cpp since Kolibri 1.1 was retired on December 5. Each engine version, binary hash and local patch is pinned in `config/`.
 - **Memory layout:** Qwen 27B and Inkling 2 Mini fit entirely in VRAM across both cards. In the December 14 check, Qwen4-35B-A3B held 8,261 experts across both GPUs and the rest in host RAM. Both Qwen4 and Inkling load from SATA. The large MoE models keep attention and part of the experts on the GPUs and the rest in RAM or streamed from NVMe/SATA (`hy4-flash-strata` runs on the 12 GB card with all experts in RAM). Flash-Next uses a hand-tuned layer split between the 12 GB and 10 GB cards; other two-card entries use the engine's automatic split. No entry needs a GPU-to-GPU link.
-- **Guards:** every worker runs in a systemd scope with a RAM budget (87.77 GiB soft, 89.77 GiB hard, 2 GiB host reserve; `hy4-flash-maya` has its soft cap at the hard limit). It is stopped on sustained swap writes, full memory pressure above the entry's limit (10-15%), too little free VRAM (per-entry floor, 256 MiB for most) or GPU temperature. [Swap and pressure policy](docs/INFERENCE-SWAP-POLICY.md)
+- **Guards:** every worker runs in a systemd scope with a RAM budget (87.77 GiB soft, 89.77 GiB hard, 2 GiB host reserve). It is stopped on sustained swap writes, full memory pressure above the entry's limit (10-15%), too little free VRAM (per-entry floor, 256 MiB for most) or GPU temperature. [Swap and pressure policy](docs/INFERENCE-SWAP-POLICY.md)
 - **GPU unlock health:** a boot and package-update service checks that the GPU unlock is still in place after kernel or driver changes. Inference work starts only when it reads VERIFIED. [GPU-UNLOCK-HEALTH.md](docs/GPU-UNLOCK-HEALTH.md)
 - **Web client:** DeepSeek Harness (`dsh/`) lists the router's models. Selections of retired entries move to their replacement.
 - **Storage:** Streamed weights default to NVMe. GPU/RAM-resident models load from SATA. Check each destination before downloading. `scripts/weights_tracker.py` reports what every file is used by. When a new model needs room, weights of retired entries go first. [STORAGE-POLICY.md](docs/STORAGE-POLICY.md)

@@ -32,7 +32,6 @@
   "router_manifest_receipts": [
     "inkling-strata",
     "hy4-flash-strata",
-    "hy4-flash-maya",
     "qwen4-35b-strata"
   ],
   "extra_references": [
@@ -40,11 +39,6 @@
       "path": "models/strata/packs/inkling-2-mini-sq-10/tokenizer",
       "owner": "router:inkling-strata",
       "why": "SQ-10 tokenizer"
-    },
-    {
-      "path": "models/maya-hy4/hy4-flash-maya-l/maya-hy4",
-      "owner": "router:hy4-flash-maya",
-      "why": "Maya pack index and tokenizer"
     },
     {
       "path": "models/strata/packs/hy4-flash-sq-96/tokenizer",

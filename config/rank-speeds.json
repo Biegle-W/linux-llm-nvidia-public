@@ -63,15 +63,6 @@
    "overhead_s": 0.2,
    "verbosity": 1.0,
    "source": "hy4-flash-strata daily smoke 2026-12-04 (DSH tool-benchmark, router)"
-  },
-  "hy4-flash-maya": {
-   "class": "large",
-   "budget_min": 30,
-   "decode_tok_s": 16.0,
-   "prefill_tok_s": 138,
-   "overhead_s": 0.2,
-   "verbosity": 1.0,
-   "source": "hy4-flash-maya daily smoke 2026-12-04 (DSH tool-benchmark, router)"
   }
  }
 }

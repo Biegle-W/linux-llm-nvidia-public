@@ -22,7 +22,7 @@ def dense_gpu_free_mib(profile_id):
 # Explicit maintained SSD-streaming profiles; unknown/dense profiles fail closed.
 SSD_STREAMING_PROFILES = frozenset({
     'flash-next-strata', 'glm-maya',
-    'hy4-flash-strata', 'hy4-flash-maya', 'qwen4-35b-strata',
+    'hy4-flash-strata', 'qwen4-35b-strata',
 })
 # Bounded per-profile allowance above the recorded 12–13% full-PSI peaks.
 PRESSURE_15_PROFILES = frozenset({'flash-next-strata'})
