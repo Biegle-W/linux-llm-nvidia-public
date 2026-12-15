@@ -46,8 +46,13 @@ def validate_update_coverage(catalog, policy):
     pinned = policy.get('pinned_profiles', [])
     if not isinstance(pinned, list):
         raise RuntimeError('Pinned updater profiles must be a list')
-    if pinned:
-        raise RuntimeError('No custom runtime pins are approved')
+    for entry in pinned:
+        name = 'deepseek-v4.1-flash-strata'
+        profile = profiles.get(name, {})
+        if (not isinstance(entry, dict) or entry.get('profile') != name or not entry.get('reason')
+                or profile.get('engine') != 'Strata' or profile.get('runtime_manifest') != 'config/deepseek-1214-runtime.json'):
+            raise RuntimeError('Unapproved custom runtime pin')
+        listed.append(name)
     if set(profiles) != set(listed) or len(profiles) != len(listed):
         raise RuntimeError('Updater catalog coverage differs from maintained profiles')
 

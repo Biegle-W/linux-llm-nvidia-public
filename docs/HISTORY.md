@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## DeepSeek Flash 1214 in production — December 14, 2026
+
+At the owner's request NVIDIA now serves 1214 IQ1_M through both former DeepSeek API names. The two 32,768-token routes share seven NVMe shards. Strata and Maya passed short DSH tool calls and owned unloads. Maya passed after a loading pressure stop and recovery with unchanged limits. DeepSeek Flash 1214 on Maya ranked fourth at 33/45, with 24/30 on the core. Strata scored 25/30 on the core and reached item 35 in 30 minutes, short of the 45 required for a rank. Older DeepSeek rankings refer to 1017.
+
 ## Hy4 Maya-L retirement — December 14, 2026
 
 Removed the NVIDIA Maya-L route, launcher, updater pin and special RAM and SATA settings. DSH migrates saved selections to Hy4 Strata SQ-96. The live API and both DSH profiles list seven routes. The two retired names returned HTTP 404. The unused SATA checkpoint and auxiliary weights were removed as recorded in [storage policy](STORAGE-POLICY.md). Historical rankings retain the original model names.

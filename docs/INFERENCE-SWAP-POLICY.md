@@ -13,15 +13,15 @@ These are the values in `scripts/inference_swap_guard.py` and
 keep the wording and numbers of their day.
 
 - Swap limits of 128 MiB/s writes and 160 MiB/s combined over a 30-second window
-  apply to the four profiles in `SSD_STREAMING_PROFILES`:
-  `flash-next-strata`, `glm-maya`,
+  apply to the six profiles in `SSD_STREAMING_PROFILES`:
+  `deepseek-v4.1-flash-maya`, `deepseek-v4.1-flash-strata`, `flash-next-strata`, `glm-maya`,
   `hy4-flash-strata`, and `qwen4-35b-strata`. Every other
   profile (dense text, `inkling-strata`, ComfyUI, Tela) gets 1 MiB/s writes and
   8 MiB/s combined.
-- The full-memory-pressure limit is 15% for `flash-next-strata` and 10% for every other profile. Three samples
+- The full-memory-pressure limit is 15% for both DeepSeek 1214 routes and `flash-next-strata` and 10% for every other profile. Three samples
   over the limit stop the worker.
 - The GPU free-memory floor is 256 MiB per card (`GPU_FREE_MIB`).
-- All seven text profiles (plus ComfyUI and Tela) run under 87.77 GiB soft /
+- All nine text profiles (plus ComfyUI and Tela) run under 87.77 GiB soft /
   89.77 GiB hard worker RAM with a 2 GiB host-available floor. Dense workers are no longer uncapped.
 - All supervisor guard stops (swap, PSI, host RAM, temperature, VRAM floor,
   transport, context capacity, telemetry loss) write a per-profile safety latch

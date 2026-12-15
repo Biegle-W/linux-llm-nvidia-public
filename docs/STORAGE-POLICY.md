@@ -79,6 +79,7 @@ Per-drive usage and unused weights: run `python3 scripts/weights_tracker.py` (re
 
 | Model group | Access during inference | Required drive | Stable checkpoint path relative to repository |
 | --- | --- | --- | --- |
+| DeepSeek Flash 1214 IQ1_M (Maya and Strata) | Streams experts and Engram | One NVMe device for all seven shards and both packs | `models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/IQ1_M/` |
 | Qwen3.8-27B AutoRound, shared by HyperQwen/vLLM and SGLang | GPU-resident after loading | Samsung SSD 870 QVO SATA | `models/engine-tests/qwen38-27b-hyperqwen-fast` |
 | Qwen3.8-Flash-Next IQ3_XXS, Strata | SSD-streaming with GPU/RAM caches | Sabrent Rocket 4.0 1 TB NVMe | `models/strata/models/IQ3_XXS` |
 | Inkling 2 Mini 26B SQ-10, Strata | GPU-resident across both cards | Samsung SSD 870 QVO SATA | `models/strata/models/inkling-2-mini` |

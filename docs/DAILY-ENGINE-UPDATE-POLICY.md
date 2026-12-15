@@ -29,7 +29,7 @@ Until November 9, 2026 the timer ran at **03:00 America/Toronto**, skips missed 
 | --- | --- | --- |
 | HyperQwen | `qwen27b-hyperqwen` | Default branch; compatible vLLM pin, complete upstream series and KVarN patches |
 | Heterogeneous SGLang | `qwen27b-sglang` | Default `fix/851-consolidated`; selected dependency pins and current local compatibility patch |
-| Maya | `glm-maya` | Latest tag, grouped control and CUDA binaries |
+| Maya | `glm-maya`, `deepseek-v4.1-flash-maya` | Latest tag, grouped control and CUDA binaries |
 | Strata | `flash-next-strata`, `inkling-strata`, `hy4-flash-strata`, `qwen4-35b-strata` | Latest signed feed, control and CUDA 13 engines |
 | llama.cpp (Unsloth build) | `inkling-llamacpp` | Pinned and updated by hand |
 

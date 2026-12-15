@@ -16,7 +16,7 @@ Hardware-specific parts stay in each repo: engines and their launch settings, qu
 
 Six models remain in the NVIDIA shared catalog: Qwen3.8-27B (vLLM and SGLang), Qwen3.8-Flash-Next (Strata), GLM-5.3-Flash (Maya), Inkling 2 Mini (Strata), Hy4-Flash (Strata) and Qwen4-35B-A3B (Strata). Each server picks the quant that fits it, so Inkling, Hy4-Flash and GLM use different weights on each side.
 
-Match underlying models across servers even when the engine, weights, quantization or context differ.
+NVIDIA also serves DeepSeek V4.1 Flash 1214 over `deepseek-v4.1-flash-maya` and `deepseek-v4.1-flash-strata`. Older 1017 results with these names apply only to that release. Match underlying models across servers even when the engine, weights, quantization or context differ.
 
 When a model is added on one server, list it in `models.json`: under `models` if both servers run it, under `extra` if only one does.
 

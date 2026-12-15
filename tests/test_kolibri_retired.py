@@ -56,8 +56,7 @@ class DeepSeek1017Retired(unittest.TestCase):
         driver = router_driver.Driver('k' * 40, workers=SimpleNamespace(active=None))
         routes, names = driver.catalog(), shared_names.api_names(ROOT, 'nvidia')
         profiles = load_catalog()['profiles']
-        for model in ('deepseek-maya', 'deepseek-unsloth-strata',
-                      'deepseek-v4.1-flash-maya', 'deepseek-v4.1-flash-strata'):
+        for model in ('deepseek-maya', 'deepseek-unsloth-strata'):
             with self.subTest(model=model):
                 self.assertIsNone(shared_names.resolve(model, routes, names, driver.aliases()))
                 stored = {configure.ROUTER_ID: {'baseURL': configure.ROUTER_URL,

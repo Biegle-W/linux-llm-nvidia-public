@@ -96,7 +96,10 @@ def main():
             or (cgroup_base / 'memory.swap.max').read_text().strip() != 'max'):
         sys.exit('Start MoE workers through the model router with the selected bounded budget.')
     verify_storage(profile)
-    if profile['id'] == 'flash-next-strata':
+    from deepseek_1214 import ROUTES, prepare
+    if profile['id'] in ROUTES:
+        config = prepare(profile)
+    elif profile['id'] == 'flash-next-strata':
         source = Path.home() / '.local/state/strata/launch/qwen-flash-next.json'
         try:
             config = json.loads(source.read_text())
@@ -155,7 +158,13 @@ def main():
     target.chmod(0o600)
     os.environ.update(CUDA_DEVICE_ORDER='PCI_BUS_ID', PYTHONUNBUFFERED='1')
     popen_options = {}
-    if profile['id'] == 'qwen4-35b-strata':
+    if profile['id'] in ROUTES:
+        python = ROOT / 'runtimes/project-maya/.venv/bin/python'
+        command = [str(python), '-B', str(Path(config['cwd']) / 'serve/server.py'),
+                   '--engine', ROUTES[profile['id']], '--host', '127.0.0.1', '--port', '10000',
+                   '--config', str(target)]
+        os.environ.update(CUDA_VISIBLE_DEVICES='0,1', HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1')
+    elif profile['id'] == 'qwen4-35b-strata':
         from qwen4_strata_runtime import launch_command
         command, popen_options['cwd'], isolated = launch_command(profile, target)
         os.environ.update(isolated)
@@ -184,7 +193,7 @@ def main():
                 pass
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    bad = gpu_bad = telemetry_bad = 0
+    bad = gpu_bad = loading_bad = telemetry_bad = 0
     reason = None
     try:
         while child.poll() is None and not stopping:
@@ -215,12 +224,13 @@ def main():
                     raise SystemExit(1)
                 time.sleep(2)
                 continue
-            if profile['id'] in ('hy4-flash-strata', 'inkling-strata', 'qwen4-35b-strata'):
+            if profile['id'] in ROUTES or profile['id'] in ('hy4-flash-strata', 'inkling-strata', 'qwen4-35b-strata'):
                 gpu_bad = gpu_bad + 1 if any(free < GPU_FREE_MIB for _, free in cards) else 0
                 from inference_swap_guard import read_cgroup
                 pressure = read_cgroup(cgroup_base)['pressure_pct']
-                if gpu_bad >= 3:
-                    reason = 'GPU free-memory floor guard'
+                loading_bad = loading_bad + 1 if profile['id'] in ROUTES and watch.last_phase == 'loading' and pressure > 15 else 0
+                if gpu_bad >= 3 or loading_bad >= 3:
+                    reason = 'GPU free-memory floor guard' if gpu_bad >= 3 else 'Loading pressure guard'
                     watch.record_latch(reason, {'gpu_temp_free_MiB': cards, 'pressure_pct': pressure})
                     print(reason, flush=True)
                     stop()

@@ -6,7 +6,8 @@ ROOT = Path(__file__).resolve().parents[1]
 NATIVE_SOURCES = {'Strata': 'runtimes/strata-terminal/terminal/current/serve/server.py',
                   'Maya': 'runtimes/project-maya/serve/server.py'}
 # Entries served by a profile-specific control path instead of the installed one.
-PROFILE_NATIVE_SOURCES = {'qwen4-35b-strata': 'runtimes/strata-terminal/terminal/qwen4/terminal/serve/server.py'}
+PROFILE_NATIVE_SOURCES = {'deepseek-v4.1-flash-strata': 'runtimes/strata-unsloth-029/source/serve/server.py',
+                          'qwen4-35b-strata': 'runtimes/strata-terminal/terminal/qwen4/terminal/serve/server.py'}
 
 
 def load_policy(root=ROOT):

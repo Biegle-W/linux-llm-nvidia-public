@@ -1,6 +1,6 @@
 # Linux LLM NVIDIA — public reference
 
-A home LLM server on native Linux with two consumer GPUs: an **RTX 3080 Ti (12 GB)** and an **RTX 3080 (10 GB)**, no peer-to-peer link between them, 92 GiB of RAM, an NVMe system drive and a SATA SSD for model weights. One authenticated, OpenAI-compatible router serves **seven text routes**, loading one at a time on demand. Large mixture-of-experts models run by keeping the busy parts on the GPUs and the rest in RAM or streamed from SSD. RAM, VRAM, swap, memory-pressure and temperature guards stop a worker when it starts to starve the machine. Engine updates are researched, installed and checked by hand before they are kept. ComfyUI and Tela MiniMax H3 add image and video generation.
+A home LLM server on native Linux with two consumer GPUs: an **RTX 3080 Ti (12 GB)** and an **RTX 3080 (10 GB)**, no peer-to-peer link between them, 92 GiB of RAM, an NVMe system drive and a SATA SSD for model weights. One authenticated, OpenAI-compatible router serves **nine text routes**, loading one at a time on demand. Large mixture-of-experts models run by keeping the busy parts on the GPUs and the rest in RAM or streamed from SSD. RAM, VRAM, swap, memory-pressure and temperature guards stop a worker when it starts to starve the machine. Engine updates are researched, installed and checked by hand before they are kept. ComfyUI and Tela MiniMax H3 add image and video generation.
 
 This repository is the curated public export of the private operational repository. Everything here is kept current with the live server: models, engines, test results and the procedures used to produce them.
 
@@ -21,16 +21,20 @@ Speeds are from the latest short check through the router: one real tool call fr
 | `qwen4-35b-strata` | Qwen4-35B-A3B, Unsloth UD-IQ4_XS, both cards | Strata 0.2.31 (`strata-q4-lite` 0.1.79 + control 0.1.80) + DFlash2 | 131,072 | 3,848.6 | 1.67 | 118.8 |
 | `glm-maya` | GLM-5.3 Flash 320B-A18B, Maya-S24 | Maya 1.2.16 | 65,536 | 504.7 | 10.98 | 13.7 |
 | `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B, SQ-96 | Strata 0.2.31 (control 0.1.80, Hy4 engine 0.1.67) | 131,072 | 212.8 | 26.53 | 22.4 |
+| `deepseek-v4.1-flash-maya` | DeepSeek V4.1 Flash 1214, IQ1_M | Maya 1.2.16 | 32,768 | 266.9 | 26.43 | 6.6 |
+| `deepseek-v4.1-flash-strata` | Same checkpoint | Strata 0.2.13 | 32,768 | 213.6 | 30.72 | 6.8 |
+
+DeepSeek figures are single successful DSH checks with zero prompt-cache hits. Maya passed on retry after a loading pressure stop.
 
 Weights, drives and sizes per entry are in [docs/CURRENT-STATE.md](docs/CURRENT-STATE.md); the registry itself is [config/maintained-profiles.json](config/maintained-profiles.json).
 
 ## Test results
 
-The NVIDIA Hy4 Maya-L and both DeepSeek 1017 routes retired on December 14. Their dated scores below remain historical.
+The NVIDIA Hy4 Maya-L and both DeepSeek 1017 routes retired on December 14. The two DeepSeek API names now serve release 1214. Scores for 1017 are historical.
 
 The rank coordinator requires idle GPUs and an idle router before each run. It checks the active route before requesting unload and stops if it cannot verify release or grading. Use a fresh output directory for each run.
 
-**Main quality ranking.** Flash-Next scored 38/45. Both Qwen3.8-27B routes scored 37/45. The differences among these three were inconclusive after adjusting for multiple comparisons. The shared rank tier counts strict correct answers on the first 45 frozen items, including the 30-item core. Ties share rank. Temperature 0, thinking off, 15 or 30 minutes after warm-up. Coverage varies across the 144 items. Eight routes ran on December 12–13. Qwen3.8-27B SGLang and DeepSeek Strata retain their December 4 main scores and November 24 tool scores. [Full results](docs/WEBSITE-SUMMARY.md)
+**Main quality ranking.** Flash-Next scored 38/45. Both Qwen3.8-27B routes scored 37/45. The differences among these three were inconclusive after adjusting for multiple comparisons. DeepSeek Flash 1214 on Maya ranked fourth at 33/45, with 24/30 on the core. Strata scored 25/30 on the core and reached item 35 in 30 minutes, short of the 45 required for a rank. The shared rank tier counts strict correct answers on the first 45 frozen items, including the 30-item core. Ties share rank. Temperature 0, thinking off, 15 or 30 minutes after warm-up. Coverage varies across the 144 items. The other routes retain their December 4 and December 12–13 measurements. The tool-use scores for DeepSeek are from the retired 1017 checkpoint. [Full results](docs/WEBSITE-SUMMARY.md)
 
 **Tool-calling ranking.** Single-turn accuracy on 40 items and the pass rate on nine shared multi-turn episodes each contribute half the score. Six additional episodes for larger models are excluded from the ranking. The 95% intervals use the normal approximation over both groups. The small episode count makes the order sensitive to a few answers.
 
@@ -58,7 +62,7 @@ A new version is kept unless it really breaks something: a failed load, check or
 ## How it works
 
 - **Router** (`network/`, port 10100 on loopback and Tailscale): authenticated OpenAI-compatible API (Chat Completions with streaming and tool calls). The model id selects model, weights and engine together. One request runs at a time, up to eight wait in order; a request for an unloaded model loads it first. When a client disconnects, the hub closes the pending worker connection and releases the queue slot. Idle models unload after 10 minutes. [network/README.md](network/README.md)
-- **Engines:** HyperQwen (a patched vLLM) and SGLang for the dense Qwen 27B; Strata for Flash-Next, Inkling, Qwen4-35B-A3B (signed Strata 0.2.31 `strata-q4-lite` 0.1.79 + DFlash2), and Hy4. Maya serves GLM. No entry runs on llama.cpp since Kolibri 1.1 was retired on December 5. Each engine version, binary hash and local patch is pinned in `config/`.
+- **Engines:** HyperQwen (a patched vLLM) and SGLang for the dense Qwen 27B; Strata for Flash-Next, Inkling, Qwen4-35B-A3B (signed Strata 0.2.31 `strata-q4-lite` 0.1.79 + DFlash2), and Hy4. Maya serves GLM and DeepSeek 1214. DeepSeek also runs on a separate Strata 0.2.13 control. No entry runs on llama.cpp since Kolibri 1.1 was retired on December 5. Each engine version, binary hash and local patch is pinned in `config/`.
 - **Memory layout:** Qwen 27B and Inkling 2 Mini fit entirely in VRAM across both cards. In the December 14 check, Qwen4-35B-A3B held 8,261 experts across both GPUs and the rest in host RAM. Both Qwen4 and Inkling load from SATA. The large MoE models keep attention and part of the experts on the GPUs and the rest in RAM or streamed from NVMe/SATA (`hy4-flash-strata` runs on the 12 GB card with all experts in RAM). Flash-Next uses a hand-tuned layer split between the 12 GB and 10 GB cards; other two-card entries use the engine's automatic split. No entry needs a GPU-to-GPU link.
 - **Guards:** every worker runs in a systemd scope with a RAM budget (87.77 GiB soft, 89.77 GiB hard, 2 GiB host reserve). It is stopped on sustained swap writes, full memory pressure above the entry's limit (10-15%), too little free VRAM (per-entry floor, 256 MiB for most) or GPU temperature. [Swap and pressure policy](docs/INFERENCE-SWAP-POLICY.md)
 - **GPU unlock health:** a boot and package-update service checks that the GPU unlock is still in place after kernel or driver changes. Inference work starts only when it reads VERIFIED. [GPU-UNLOCK-HEALTH.md](docs/GPU-UNLOCK-HEALTH.md)

@@ -2299,6 +2299,108 @@
         "ttft_s": 27.201250057958532,
         "decode_tps": 28.3
       }
+    },
+    {
+      "id": "deepseek-v4.1-flash-maya",
+      "model": "DeepSeek-V4.1-Flash-1214",
+      "weight_quant": "AtomicChat GSQ-RCO IQ1_M",
+      "engine": "Maya",
+      "status": "selected",
+      "launch": [
+        "deepseek-maya"
+      ],
+      "allocated_context": 32768,
+      "display_name": "DeepSeek V4.1 Flash 1214 / IQ1_M / Maya",
+      "runtime_manifest": "config/deepseek-1214-runtime.json",
+      "worker_memory_gib": {
+        "high": 87.76984786987305,
+        "max": 89.76984786987305,
+        "swap": null
+      },
+      "minimum_usable_ram_gib": 90,
+      "host_ram_reserve_gib": 2,
+      "selected_settings": {
+        "environment": {
+          "DS4_STORE_GB": "16",
+          "DS4_STORE_POLICY": "1",
+          "DS4_ENGRAM_RAM": "0",
+          "DS4_NO_VIEW": "1"
+        },
+        "prefill_chunk": 8192,
+        "expert_profile": "none",
+        "gpu": [
+          0,
+          1
+        ],
+        "thinking": false
+      },
+      "storage": {
+        "access": "ssd-streaming",
+        "checkpoint_directory": "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/IQ1_M",
+        "required_transport": "nvme",
+        "file_transports": {
+          "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00001-of-00007.gguf": "nvme",
+          "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00002-of-00007.gguf": "nvme",
+          "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00003-of-00007.gguf": "nvme",
+          "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00004-of-00007.gguf": "nvme",
+          "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00005-of-00007.gguf": "nvme",
+          "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00006-of-00007.gguf": "nvme",
+          "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00007-of-00007.gguf": "nvme"
+        },
+        "base_weight_bytes": 231473769984,
+        "base_weight_gb": 231.473769984
+      }
+    },
+    {
+      "id": "deepseek-v4.1-flash-strata",
+      "model": "DeepSeek-V4.1-Flash-1214",
+      "weight_quant": "AtomicChat GSQ-RCO IQ1_M",
+      "engine": "Strata",
+      "status": "selected",
+      "launch": [
+        "deepseek-strata"
+      ],
+      "allocated_context": 32768,
+      "display_name": "DeepSeek V4.1 Flash 1214 / IQ1_M / Strata",
+      "runtime_manifest": "config/deepseek-1214-runtime.json",
+      "worker_memory_gib": {
+        "high": 87.76984786987305,
+        "max": 89.76984786987305,
+        "swap": null
+      },
+      "minimum_usable_ram_gib": 90,
+      "host_ram_reserve_gib": 2,
+      "selected_settings": {
+        "environment": {
+          "DS4_STORE_GB": "16",
+          "DS4_STORE_POLICY": "1",
+          "DS4_ENGRAM_RAM": "0",
+          "DS4_NO_VIEW": "1"
+        },
+        "prefill_chunk": 8192,
+        "expert_profile": "none",
+        "gpu": [
+          0,
+          1
+        ],
+        "thinking": false
+      },
+      "storage": {
+        "access": "ssd-streaming",
+        "checkpoint_directory": "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/IQ1_M",
+        "required_transport": "nvme",
+        "file_transports": {
+          "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00001-of-00007.gguf": "nvme",
+          "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00002-of-00007.gguf": "nvme",
+          "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00003-of-00007.gguf": "nvme",
+          "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00004-of-00007.gguf": "nvme",
+          "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00005-of-00007.gguf": "nvme",
+          "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00006-of-00007.gguf": "nvme",
+          "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00007-of-00007.gguf": "nvme"
+        },
+        "base_weight_bytes": 231473769984,
+        "base_weight_gb": 231.473769984
+      }
     }
   ],
   "host_reclaim_policy": {
