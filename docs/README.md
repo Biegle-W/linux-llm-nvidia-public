@@ -1,15 +1,23 @@
-# Documentation index
+# Benchmark and setup guides
 
-The router catalog has nine text entries (plus ComfyUI image/video and Tela MiniMax H3 desktop entries); see [CURRENT-STATE.md](CURRENT-STATE.md) and [HISTORY.md](HISTORY.md).
+[Overview](../README.md) · [Installation](LOCAL-SETUP.md) · [Results](WEBSITE-SUMMARY.md) · [Methods](BENCHMARK-REPORTING.md) · [Archive](#evidence-evidence)
 
-Start with [CURRENT-STATE.md](CURRENT-STATE.md) and the root [AGENTS.md](../AGENTS.md).
+| What do you want to do? | Read first | Next step |
+|---|---|---|
+| Choose a model | [Speed, VRAM and storage](../README.md#speed-and-storage) | [Quality by API ID](../README.md#quality-ranking) |
+| Set up two unequal GPUs | [First model on Linux](LOCAL-SETUP.md) | [Drive placement](STORAGE-POLICY.md#current-placement) |
+| Connect a client | [First chat request](LOCAL-SETUP.md#5-check-the-api) | [Router and hub](../network/README.md) |
+| Compare a measurement | [Timing and cache rules](BENCHMARK-REPORTING.md) | [Per-engine records](WEBSITE-SUMMARY.md#historical-speed-records) |
+| Study answer quality | [45-question ranking](../benchmarks/shared/rank/README.md) | [Tool use](QUALITY-FAST-TEST-PLAN.md) |
+| Inspect a build | [Current versions and allocations](CURRENT-STATE.md) | [Runtime manifests](../config/) |
+| Explore generation samples | [Images and video](../assets/samples/comfy/README.md) | [Sample metadata](../assets/samples/comfy/manifest.json) |
 
-## Reference (kept current)
+## Operator reference
 
 | Doc | What it covers |
 |---|---|
 | [CURRENT-STATE.md](CURRENT-STATE.md) | What is live now: models, engines, contexts, speeds, open items. Start here. |
-| [WEBSITE-SUMMARY.md](WEBSITE-SUMMARY.md) | Fixed tables biegle.ca reads every 6 hours: routes, speeds, retirements, quality rankings, trials, hardware. Updated in the same commit as any router or result change. |
+| [WEBSITE-SUMMARY.md](WEBSITE-SUMMARY.md) | Tables for the results page, with dates, hardware, test conditions and retired entries. |
 | [HISTORY.md](HISTORY.md) | Dated change log, newest first. Evidence only; older entries are often superseded. |
 | [MAINTAINED-PROFILES.md](MAINTAINED-PROFILES.md) | The model registry and how entries are selected, changed and retired. |
 | [ENGINE-UPDATE-RUNBOOK.md](ENGINE-UPDATE-RUNBOOK.md) | How engine updates are checked and installed by hand (`scripts/engine_update.py`). |
@@ -33,13 +41,19 @@ Start with [CURRENT-STATE.md](CURRENT-STATE.md) and the root [AGENTS.md](../AGEN
 | [INFERENCE-SWAP-POLICY.md](INFERENCE-SWAP-POLICY.md) | RAM/swap/pressure guard policy and its history. |
 | [OPERATIONAL-LIFECYCLE.md](OPERATIONAL-LIFECYCLE.md) | Idle unload, lifecycle telemetry, manual candidate staging. |
 | [GPU-UNLOCK-HEALTH.md](GPU-UNLOCK-HEALTH.md) | GPU unlock health service and checks. |
-| [LOCAL-SETUP.md](LOCAL-SETUP.md) | Worker preflight, router access and historical setup notes. |
+| [LOCAL-SETUP.md](LOCAL-SETUP.md) | First model, dual-GPU setup, optional router and troubleshooting. |
 | [PUBLIC-SYNC.md](PUBLIC-SYNC.md) | Exporting to the public mirror. |
 | [REPOSITORY-MAP.md](REPOSITORY-MAP.md) | Repository family and retirement policy. |
 
 ## Evidence (`evidence/`)
 
-Each file records one piece of work and is not updated afterwards, so later work may supersede it. Raw measurements are in `evidence/benchmark-results/` and `evidence/validation-results/`. New evidence goes here as `TOPIC-YYYYMMDD.md`; add it to this index and, if public, to `FILES` in `scripts/sync_public.py`.
+These dated records describe the machine at the time of each run. For a new installation, use the [setup guide](LOCAL-SETUP.md) and [current settings](CURRENT-STATE.md).
+
+<details>
+<summary>Browse the archive by topic</summary>
+
+
+Published measurements are grouped under [benchmark results](evidence/benchmark-results/) and [validation results](evidence/validation-results/).
 
 ### Storage and drives
 
@@ -261,3 +275,5 @@ Each file records one piece of work and is not updated afterwards, so later work
 - [VALIDATION-20261025.md](evidence/VALIDATION-20261025.md): Preparation validation — October 25, 2026
 - [MIGRATION-HANDOFF.md](evidence/MIGRATION-HANDOFF.md): NVIDIA Windows-to-Linux handoff — October 25, 2026
 - [FORUM-OPTIMIZATION-SOURCES.md](evidence/FORUM-OPTIMIZATION-SOURCES.md): Forum and upstream references for NVIDIA context tuning
+
+</details>
