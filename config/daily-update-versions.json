@@ -12,10 +12,10 @@
     "evidence": "docs/evidence/ENGINE-REFRESH-AND-WEIGHT-SHARING-20261105.md"
   },
   "maya": {
-    "source_commit": "58ad9406b09306780e809c23f8ec70463f398b73",
-    "qualified_on": "2026-12-13T15:54:44",
+    "source_commit": "93ddad856324336db93302e4c309b82cbf75d31f",
+    "qualified_on": "2026-12-15T10:56:56",
     "method": "hands-on short DSH check (validation test only, owner December 4)",
-    "note": "Maya 1.2.16. GLM, DeepSeek and Hy4 passed paired DSH checks and owned unloads.",
+    "note": "Maya 1.2.18. GLM and DeepSeek passed paired DSH checks and owned unloads.",
     "evidence": "docs/DAILY-ENGINE-UPDATES.md"
   },
   "strata": {

@@ -1,5 +1,16 @@
 # NVIDIA daily engine updates
 
+## Maya, ComfyUI and Tela — December 15, 2026
+
+[Maya 1.2.18](https://github.com/mw00/project-maya/compare/v1.2.16...v1.2.18) passed CUDA checks on each GPU and both short DSH tool calls with resource monitoring and owned unload. Each cell shows one run on 1.2.16 → one on 1.2.18. Both versions reported zero cached prompt tokens. TTFT excludes loading.
+
+| Model and quant | Engine prefill (tok/s) | TTFT (s) | Engine decode (tok/s) | Context | NVMe (GB) |
+|---|---:|---:|---:|---:|---:|
+| GLM-5.3 Flash Maya-S24 | 536.8 → 530.5 | 10.95 → 11.07 | 14.0 → 14.3 | 65,536 | 94.70 |
+| DeepSeek Flash 1214 IQ1_M | 251.3 → 296.6 | 26.05 → 22.27 | 12.0 → 11.9 | 32,768 | 231.47 |
+
+[ComfyUI 0.49.0](https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.49.0) passed three 1024² image checks, Wan and LTX video checks and both Wan trial stages. Raylight stayed at 1.12.0. [Tela 0.5.21](https://github.com/sfumato-ai/tela/releases/tag/v0.5.21) passed the 1024² image and 512×288 video checks and released the GPU reservation on exit. No higher resolutions or long quality runs were tested.
+
 ## HyperQwen and DeepSeek Harness — December 14, 2026
 
 HyperQwen 5db33c8 passed on vLLM 0.34.0 with the previous harness. DeepSeek Harness 0.3.0-rc.2 then passed separately on unchanged Qwen4 with isolated Node 24.24.0. Both tool round trips and owned unloads passed. The DSH pair showed a longer prompt (5,726 to 6,053 tokens) and 27.6% lower first-call decode (164.1 to 118.8 tok/s). These single-run warnings are within policy. Both previous runtimes were retained.

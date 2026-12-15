@@ -4,7 +4,7 @@
   "checkpoint_directory": "models/comfy-video",
   "ComfyUI": {
     "path": "runtimes/ComfyUI-video",
-    "commit": "96489a738aa2b10cf8505d63348543d5d9e0595a"
+    "commit": "81ede5430d11d1b4020e8bf0d84fbf990896696e"
   },
   "python": "runtimes/env-comfy-video/bin/python",
   "Raylight": {

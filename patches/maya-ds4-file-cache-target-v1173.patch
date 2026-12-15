@@ -129,9 +129,9 @@ index d7c263be..24171df5 100644
          for (auto& m : maps) os::unmap(m.first, m.second);
          for (os::fd_t fd : fds) os::close_fd(fd);
          for (os::fd_t fd : dfds) os::close_fd(fd);
-@@ -1949,6 +1952,20 @@ struct Model::Impl {
-     // the last answer left in it
+@@ -2224,6 +2227,20 @@ struct Model::Impl {
      void begin_request() {
+         store_drain();
          late_check(false);   // (#1026: what the requests before allocated after the plan - their restore points ...)
 +        if (pk.gguf && !pk.bounded_cache) {
 +            const char* value = std::getenv("DS4_FILE_CACHE_MIB");

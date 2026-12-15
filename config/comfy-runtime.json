@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "https://github.com/Comfy-Org/ComfyUI",
-  "commit": "96489a738aa2b10cf8505d63348543d5d9e0595a",
+  "commit": "81ede5430d11d1b4020e8bf0d84fbf990896696e",
   "runtime": "runtimes/ComfyUI",
   "python": "runtimes/env-comfy/bin/python",
   "checkpoint_directory": "models/comfy-images",
@@ -116,7 +116,7 @@
       "licence": "MiniMax-H3-Image Community License Agreement (territory and hosted-service limits; see evidence)"
     }
   ],
-  "version": "0.48.0",
+  "version": "0.49.0",
   "torch": "2.13.0+cu130",
   "python_version": "3.13.17",
   "guard_policy": {
