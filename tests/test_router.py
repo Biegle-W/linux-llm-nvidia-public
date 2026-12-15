@@ -126,7 +126,7 @@ class RouterTest(unittest.TestCase):
         inkling = next(m for m in models if m['id'] == 'inkling-strata')
         self.assertEqual((inkling['engine'], inkling['context_window']), ('Strata', 131072))
         self.assertNotIn('inkling', expected)
-        self.assertEqual(next(m for m in models if m['id']=='deepseek-unsloth-strata')['context_window'],router_driver.profiles()['deepseek-unsloth-strata']['allocated_context'])
+        self.assertEqual(next(m for m in models if m['id']=='flash-next-strata')['context_window'],router_driver.profiles()['flash-next-strata']['allocated_context'])
     def test_explicit_selection_requests_guard_reload(self):
         with patch.object(router_driver.Driver,'clear_latch') as clear:
             status,_=self.request('/router/select',{'model':'qwen27b-hyperqwen'})
@@ -190,7 +190,7 @@ class RouterTest(unittest.TestCase):
         self.assertEqual(self.backend.body['tools'][0]['function']['name'],'read_file')
         self.assertFalse(self.workers.busy)
     def test_unsupported_completion(self):
-        self.assertEqual(self.request('/v1/completions',{'model':'deepseek-unsloth-strata','prompt':'x'})[0],400)
+        self.assertEqual(self.request('/v1/completions',{'model':'flash-next-strata','prompt':'x'})[0],400)
 
     def test_sglang_profile_applies_non_thinking_default(self):
         status,_=self.request('/v1/chat/completions',{'model':'qwen27b-sglang','messages':[]})
@@ -302,7 +302,7 @@ class DriverTests(unittest.TestCase):
         self.assertEqual((e.exception.status,e.exception.code),(503,'gpu_reserved'))
     def test_latch_files_and_reservation(self):
         with tempfile.TemporaryDirectory() as tmp,patch.object(router_driver,'LATCHES',Path(tmp)/'stops'),patch.object(router_driver,'RESERVATION',Path(tmp)/'GPU-LOCK'):
-            (Path(tmp)/'stops').mkdir();(Path(tmp)/'stops/glm-maya.json').write_text('{}');(Path(tmp)/'stops/deepseek-maya.json').write_text('{}')
+            (Path(tmp)/'stops').mkdir();(Path(tmp)/'stops/glm-maya.json').write_text('{}');(Path(tmp)/'stops/hy4-flash-maya.json').write_text('{}')
             self.assertTrue(self.driver.latched('glm-maya'))
             (Path(tmp)/'GPU-LOCK').write_text('{"owner":"daily-update"}')
             self.assertEqual(self.driver.reserved(),'daily-update')
@@ -310,7 +310,7 @@ class DriverTests(unittest.TestCase):
             self.assertTrue(self.driver.latched('glm-maya'))
             (Path(tmp)/'GPU-LOCK').unlink()
             self.driver.clear_latch('glm-maya')
-            self.assertFalse(self.driver.latched('glm-maya'));self.assertTrue(self.driver.latched('deepseek-maya'))
+            self.assertFalse(self.driver.latched('glm-maya'));self.assertTrue(self.driver.latched('hy4-flash-maya'))
     def test_idle_loop_runs_only_inside_the_exclusive_section(self):
         hub=shared_hub.Hub(self.driver);loop=router_driver.IdleLoop(hub,self.workers)
         hub.acquire('qwen27b-sglang')

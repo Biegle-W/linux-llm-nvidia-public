@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-14
 
-The December 13 audit verified storage for all ten NVIDIA routes. The benchmark coordinator now checks worker release between runs. The published scores retain their measurement dates. Tela 0.5.20 now offers separate image and video launches on the NVIDIA desktop.
+NVIDIA serves eight text routes after retiring both DeepSeek 1017 routes on December 14. The benchmark coordinator now checks worker release between runs. The published scores retain their measurement dates. Tela 0.5.20 now offers separate image and video launches on the NVIDIA desktop.
 
 This file supplies the NVIDIA tables on the biegle.ca test-results page. Since 2026-12-04 the main quality ranking on both servers is the shared **rank tier** (`benchmarks/shared/rank/`); the **short tool-use test** (shared item list since 2026-11-26) is the tool-calling ranking, and the 390-item test is archived. It is updated in the same commit as any change to the router or results.
 
@@ -14,16 +14,14 @@ This file supplies the NVIDIA tables on the biegle.ca test-results page. Since 2
 | qwen27b-sglang | Qwen3.8-27B | AutoRound-INT4-fast-heads-INT8-embedding | SGLang | d61ded5b9e2d | 57344 | 15.792 | SATA | VRAM only |
 | flash-next-strata | Qwen3.8-Flash-Next | IQ3_XXS | Strata | 0.2.31 (control 0.1.80, Qwen 0.1.73) | 131072 | 75.840 | NVMe | streamed from SSD |
 | glm-maya | GLM-5.3-Flash | Maya-S24 | Maya | 1.2.16 | 65536 | 94.702 | NVMe | streamed from SSD |
-| deepseek-maya | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S (Unsloth Dynamic3.1) | Maya | 1.2.16 | 32768 | 232.97960842 | NVMe | streamed from SSD |
-| deepseek-unsloth-strata | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S (Unsloth Dynamic3.1) | Strata | 0.2.13 (DSV4.1 0.1.59, frozen) | 32768 | 232.97960842 | NVMe | streamed from SSD |
 | inkling-strata | Inkling 2 Mini 26B | SQ-10 | Strata | 0.2.31 (control 0.1.80, Inkling 0.1.73) | 131072 | 10.4715264 | SATA | VRAM only |
 | qwen4-35b-strata | Qwen4-35B-A3B | UD-IQ4_XS (Unsloth) | Strata | 0.2.31 signed release (`strata-q4-lite` 0.1.79 + control 0.1.80), DFlash2 drafter | 131072 | 32.036540704 | SATA | partly in system memory |
 | hy4-flash-strata | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | 0.2.31 (control 0.1.80, Hy4 0.1.67) | 131072 | 158.096740352 | NVMe | partly in system memory |
 | hy4-flash-maya | Tencent Hy4-Flash 220B-A12B | Maya-L | Maya | 1.2.16 | 131072 | 152.87284608 | SATA | streamed from SSD |
 
-Weight sizes are decimal GB of served checkpoint files. The two dense Qwen routes share one checkpoint, as do the two DeepSeek routes (all five shards on one NVMe device). Hy4 on Strata uses the 3080 Ti with all experts in RAM and reads its Engram table from NVMe. Hy4 on Maya maps experts into the file cache, caches a fraction on both cards and reads table rows from SATA. In the December 14 check, Qwen4-35B-A3B loaded from SATA and held 8,261 experts across both GPUs and the rest in RAM.
+Weight sizes are decimal GB of served checkpoint files. The two dense Qwen routes share one checkpoint. Hy4 on Strata uses the 3080 Ti with all experts in RAM and reads its Engram table from NVMe. Hy4 on Maya maps experts into the file cache, caches a fraction on both cards and reads table rows from SATA. In the December 14 check, Qwen4-35B-A3B loaded from SATA and held 8,261 experts across both GPUs and the rest in RAM.
 
-Strata 0.2.31 (Control 0.1.80) serves Qwen4, Flash-Next, Hy4 and Inkling. Flash-Next follows the signed Qwen engine in the daily update. Qwen4 follows daily signed updates with DFlash2. DeepSeek stays on 0.2.13. Maya remains at 1.2.16. DeepSeek Harness 0.3.0-rc.2 runs on its own Node.js 24.24.0. The system Node installation is unchanged.
+Strata 0.2.31 (Control 0.1.80) serves Qwen4, Flash-Next, Hy4 and Inkling. Flash-Next follows the signed Qwen engine in the daily update. Qwen4 follows daily signed updates with DFlash2. Maya remains at 1.2.16. DeepSeek Harness 0.3.0-rc.2 runs on its own Node.js 24.24.0. The system Node installation is unchanged.
 
 Sources include config/maintained-profiles.json, config/daily-update-versions.json, config/sglang-runtime.json, docs/CURRENT-STATE.md, docs/DAILY-ENGINE-UPDATES.md, docs/evidence/QUALITY-BENCHMARK-20261111.md and the Hy4 trial records below.
 
@@ -38,8 +36,6 @@ Sources include config/maintained-profiles.json, config/daily-update-versions.js
 | qwen3.8-flash-next-strata | 5,596 / 40 | 1,115.1 | 5.02 | 72.7 | 0 | 2026-12-14 |
 | hy4-flash-strata | 5,529 / 28 | 208.4 | 26.53 | 37.5 | 0 | 2026-12-14 |
 | inkling-2-mini-strata | 6,965 / 64 | 2,094.8 | 3.32 | 67.7 | 0 | 2026-12-14 |
-| deepseek-v4.1-flash-maya | 5,703 / 59 | 200.8 | 28.40 | 9.0 | 0 | 2026-12-13 |
-| deepseek-v4.1-flash-strata | 5,706 / 60 | 953.8 | 5.98 | 12.1 | 5,539 | 2026-12-12 |
 | glm-5.3-flash-maya | 5,442 / 26 | 495.6 | 10.98 | 15.2 | 0 | 2026-12-13 |
 | hy4-flash-maya | 5,523 / 26 | 29.0 | 190.25 | 24.8 | 0 | 2026-12-13 |
 
@@ -55,19 +51,19 @@ One short DSH web-client tool call on a roughly 5.6K–7K-token prompt, followed
 | qwen27b-sglang | 2219.46 | 2.785 | 60.135 | 6095 | 2026-11-05 | d61ded5b9e2d | docs/evidence/ALL-ENTRY-BENCHMARKS-20261105.md (d61ded5b9e2d) | Zero native cached tokens. |
 | flash-next-strata | 1153.3 | 5.02 | 58.2 | 5596 | 2026-12-14 | 0.2.31 (control 0.1.80, Qwen 0.1.73) | docs/DAILY-ENGINE-UPDATES.md (53f58154dc32) | Single run, 0 cached tokens. |
 | glm-maya | 504.7 | 10.98 | 13.7 | 5442 | 2026-12-13 | 1.2.16 | docs/DAILY-ENGINE-UPDATES.md (58ad9406b093) | Single run. Zero cached tokens. |
-| deepseek-maya | 209.5 | 28.40 | 8.7 | 5703 | 2026-12-13 | 1.2.16 | docs/DAILY-ENGINE-UPDATES.md (58ad9406b093) | Single run. Zero cached tokens. |
-| deepseek-unsloth-strata | 28.6 | 6.02 | 12.3 | not recorded | 2026-12-05 | 0.2.13 (DSV4.1 0.1.59, control 0.1.75.0) | docs/evidence/ENGINE-UPDATES-20261205-DAILY.md (e654c31512de) | Prompt reuse. |
 | inkling-strata | 2136.7 | 3.32 | 65.5 | 6965 | 2026-12-14 | 0.2.31 (control 0.1.80, Inkling 0.1.73) | docs/DAILY-ENGINE-UPDATES.md (53f58154dc32) | Single run, 0 cached tokens. |
 | qwen4-35b-strata | 3848.6 | 1.67 | 118.8 | 6053 | 2026-12-14 | 0.2.31 (control 0.1.80, q4-lite 0.1.79 + DFlash2) | docs/DAILY-ENGINE-UPDATES.md | Single run, 0 cached tokens. |
 | hy4-flash-strata | 212.8 | 26.53 | 22.4 | 5529 | 2026-12-14 | 0.2.31 (control 0.1.80, Hy4 0.1.67) | docs/DAILY-ENGINE-UPDATES.md (53f58154dc32) | Single run, 0 cached tokens. |
 | hy4-flash-maya | 29.1 | 190.25 | 20.4 | 5523 | 2026-12-13 | 1.2.16 | docs/DAILY-ENGINE-UPDATES.md (58ad9406b093) | Cold repeat after calibration. Zero cached tokens. |
 
-The SGLang token count comes from docs/evidence/validation-results/20261105-engine-refresh.json. On the frozen DeepSeek engine with earlier control, the first load after reboot measured 84.2 tok/s prefill, 67.81 s to first token and 11.7 tok/s decode on 2026-11-15 (docs/evidence/ENGINE-UPDATES-20261115-MAYA-1165-STRATA-0214.md).
+The SGLang token count comes from docs/evidence/validation-results/20261105-engine-refresh.json.
 
 ## Retired or removed routes
 
 | Route | Model / quant | Engine | Retired (date) | Replaced by | Weights kept or deleted | Source |
 | --- | --- | --- | --- | --- | --- | --- |
+| deepseek-maya | DeepSeek-V4.1-Flash-1017 / UD-IQ1_S | Maya | 2026-12-14 | None | Deleted 2026-12-14 | docs/STORAGE-POLICY.md |
+| deepseek-unsloth-strata | DeepSeek-V4.1-Flash-1017 / UD-IQ1_S | Strata | 2026-12-14 | None | Deleted 2026-12-14 | docs/STORAGE-POLICY.md |
 | kolibri-llamacpp | Kolibri 1.1 / Q5_K_M | llama.cpp (PR 32891 build) | 2026-12-05 | qwen27b-hyperqwen (saved selections) | Deleted 2026-12-05 | docs/evidence/KOLIBRI-RETIRED-20261205.md |
 | flash-next-iq4xs-strata | Qwen3.8-Flash-Next / UD-IQ4_XS-v31 | Strata | 2026-11-24 | flash-next-strata | Deleted 2026-11-25 | docs/evidence/FLASH-NEXT-IQ4XS-RETIRED-20261124.md |
 | inkling-llamacpp | Inkling 2 Mini / UD-Q4_K_M | Unsloth llama.cpp | 2026-11-24 | inkling-strata | Deleted 2026-11-25 | docs/evidence/INKLING2-MINI-STRATA-ENTRY-20261124.md |
@@ -82,6 +78,8 @@ The SGLang token count comes from docs/evidence/validation-results/20261105-engi
 | super-vllm | Nemotron-3.5-Super-VL-120B-A12B / W4A16-Merlin | vLLM | 2026-11-01 | qwen27b-hyperqwen (saved selections) | Deleted | docs/evidence/NEMOTRON-SUPER-REMOVAL-20261101.md |
 | super-strata-trial | Nemotron-3.5-Super-VL-120B-A12B / UD-Q4_K_XL | Strata | 2026-11-01 | qwen27b-hyperqwen (saved selections) | Deleted | docs/evidence/NEMOTRON-SUPER-REMOVAL-20261101.md |
 | qwen27b-llama | Qwen3.8-27B / IQ4_XS | llama.cpp | 2026-10-27 | qwen27b-hyperqwen | Deleted | docs/evidence/QWEN27B-GPU-ONLY-20261026.md |
+
+Scores for retired models below are historical.
 
 ## Main quality ranking: rank tier (shared with the AMD server)
 
@@ -120,11 +118,11 @@ Single-turn accuracy on 40 items and the pass rate on nine shared multi-turn epi
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | flash-next-strata | small | 97.2 | 5/6 | 6/6 | 5/5 | 7/7 | 6/6 | 6/6 | 3:35 | 15 | 2026-11-26 | docs/evidence/MIX-TEST-LIVE-20261126.md |
 | hy4-flash-strata | large | 94.8 | 6/6 | 6/6 | 5/5 | 6/7 | 5/6 | 6/6 | 9:05 | 30 | 2026-11-26 | docs/evidence/MIX-TEST-LIVE-20261126.md |
-| deepseek-unsloth-strata | large | 94.4 | 6/6 | 6/6 | 5/5 | 7/7 | 4/6 | 6/6 | 9:51 | 30 | 2026-11-26 | docs/evidence/MIX-TEST-LIVE-20261126.md |
 | hy4-flash-maya | large | 94.4 | 5/6 | 6/6 | 5/5 | 7/7 | 5/6 | 6/6 | 17:59 | 30 | 2026-11-26 | docs/evidence/MIX-TEST-LIVE-20261126.md |
-| deepseek-maya | large | 91.7 | 5/6 | 6/6 | 5/5 | 7/7 | 4/6 | 6/6 | 10:55 | 30 | 2026-11-26 | docs/evidence/MIX-TEST-LIVE-20261126.md |
 | inkling-strata | small | 89.7 | 5/6 | 6/6 | 5/5 | 5/7 | 5/6 | 6/6 | 1:25 | 15 | 2026-11-26 | docs/evidence/MIX-TEST-LIVE-20261126.md |
 | qwen27b-sglang | small | 88.3 | 5/6 | 6/6 | 4/5 | 7/7 | 5/6 | 5/6 | 4:54 | 15 | 2026-11-26 | docs/evidence/MIX-TEST-LIVE-20261126.md |
+| deepseek-maya | DeepSeek-V4.1-Flash-1017 / UD-IQ1_S | Maya | 2026-12-14 | None | Deleted 2026-12-14 | docs/STORAGE-POLICY.md |
+| deepseek-unsloth-strata | DeepSeek-V4.1-Flash-1017 / UD-IQ1_S | Strata | 2026-12-14 | None | Deleted 2026-12-14 | docs/STORAGE-POLICY.md |
 | kolibri-llamacpp (retired 2026-12-05) | small | 86.1 | 5/6 | 6/6 | 5/5 | 7/7 | 2/6 | 6/6 | 4:48 | 15 | 2026-11-26 | docs/evidence/MIX-TEST-LIVE-20261126.md |
 | glm-maya | large | 86.0 | 5/6 | 5/6 | 4/5 | 6/7 | 5/6 | 6/6 | 4:34 | 30 | 2026-11-26 | docs/evidence/MIX-TEST-LIVE-20261126.md |
 | qwen27b-hyperqwen | small | 85.6 | 5/6 | 6/6 | 4/5 | 7/7 | 4/6 | 5/6 | 6:17 | 15 | 2026-11-26 | docs/evidence/MIX-TEST-LIVE-20261126.md |

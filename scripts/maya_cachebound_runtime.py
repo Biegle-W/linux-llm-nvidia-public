@@ -12,8 +12,7 @@ def verify(config, profile, root=ROOT):
         raise ValueError('Ambiguous Maya runtime manifest selection.')
     selected = config.get('pinned_runtime', config.get('cache_bound_runtime'))
     binary = Path(config.get('exe', '')).resolve()
-    allowed = {'config/maya-unsloth-runtime.json': 'runtimes/maya-unsloth-v1146/maya-ds4',
-               'config/maya-glm-runtime.json': 'runtimes/maya-glm-v1150/maya'}
+    allowed = {'config/maya-glm-runtime.json': 'runtimes/maya-glm-v1150/maya'}
     controlled_paths = {root / value for value in allowed.values()}
     if selected is None:
         if binary in controlled_paths:
@@ -21,8 +20,7 @@ def verify(config, profile, root=ROOT):
         return
     if not isinstance(selected, dict) or set(selected) != {'manifest'} or selected['manifest'] not in allowed:
         raise ValueError('Unexpected cache-bound runtime manifest selection.')
-    expected_profile = 'glm-maya' if selected['manifest'] == 'config/maya-glm-runtime.json' else 'deepseek-maya'
-    if profile['id'] != expected_profile:
+    if profile['id'] != 'glm-maya':
         raise ValueError('Pinned Maya runtime profile mismatch.')
     controlled = root / allowed[selected['manifest']]
     manifest = json.loads((root / selected['manifest']).read_text())

@@ -74,9 +74,6 @@ def verify_storage(profile, root=ROOT):
             devices[device] = expected
         elif devices[device] != expected:
             raise RuntimeError('One device cannot satisfy conflicting per-file transport requirements.')
-    if profile['id'] in ('deepseek-maya', 'deepseek-unsloth-strata'):
-        if len(files) != 5 or len(devices) != 1 or set(devices.values()) != {'nvme'}:
-            raise RuntimeError('DeepSeek requires five shards on one NVMe device')
     return {'profile': profile['id'], 'resolved_directory': str(folder),
             'transport': storage['required_transport'], 'devices': sorted(devices), 'weight_files': len(files)}
 

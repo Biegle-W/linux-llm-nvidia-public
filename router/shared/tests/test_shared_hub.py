@@ -233,9 +233,13 @@ class NamesTests(unittest.TestCase):
 
     def test_real_shared_file_maps_both_servers(self):
         from fixture import ROOT
+        catalog = json.loads((ROOT / 'benchmarks/shared/models.json').read_text())
+        expected = catalog['api_names']
+        self.assertTrue(expected)
         for server in ('amd', 'nvidia'):
             names = shared_names.api_names(ROOT, server)
-            self.assertGreaterEqual(len(names), 8, server)
+            self.assertEqual(names, {key: pair[server] for key, pair in expected.items()})
+            self.assertEqual(len(set(names.values())), len(expected), server)
 
     def test_frames_renamed_and_other_lines_unchanged(self):
         raw = b'data: {"model":"internal","choices":[]}\n\n'

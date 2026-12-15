@@ -6,7 +6,7 @@ End-to-end checklist for adding a new model route or retiring an existing one on
 
 1. **Preflight & storage placement:**
    - Run `gpu-unlock-health status --brief` (`VERIFIED`) and check free space via `python3 scripts/weights_tracker.py --no-write`.
-   - Before downloading, classify actual inference access under the [storage policy](STORAGE-POLICY.md). Inkling and Qwen4 are GPU/RAM-resident and load from SATA. SSD-streamed checkpoints default to NVMe. Keep all five shared DeepSeek shards together on one NVMe device.
+   - Before downloading, classify actual inference access under the [storage policy](STORAGE-POLICY.md). Inkling and Qwen4 are GPU/RAM-resident and load from SATA. SSD-streamed checkpoints default to NVMe. Keep streamed DeepSeek shards together on one NVMe device.
    - Resolve each destination, including temporary files and download caches. For a new path, inspect its nearest existing parent. Verify the expected mount and physical device using `findmnt -T PATH` and `lsblk -s -o NAME,TYPE,TRAN,ROTA,UUID DEVICE`. Stop on a missing mount, unexpected device or insufficient free space. Reuse verified local weights before downloading.
    - Verify publisher SHA-256 digests and record a repo-tracked `config/<profile>-runtime.json` manifest (binary/engine hashes + weight receipts).
 2. **Registry & launcher wiring:**

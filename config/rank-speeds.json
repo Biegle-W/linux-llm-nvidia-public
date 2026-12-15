@@ -55,24 +55,6 @@
    "verbosity": 1.0,
    "source": "glm-maya daily smoke 2026-12-04 (DSH tool-benchmark, router)"
   },
-  "deepseek-v4.1-flash-maya": {
-   "class": "large",
-   "budget_min": 30,
-   "decode_tok_s": 8.5,
-   "prefill_tok_s": 188,
-   "overhead_s": 0.2,
-   "verbosity": 1.0,
-   "source": "deepseek-maya daily smoke 2026-12-04 (DSH tool-benchmark, router)"
-  },
-  "deepseek-v4.1-flash-strata": {
-   "class": "large",
-   "budget_min": 30,
-   "decode_tok_s": 12.3,
-   "prefill_tok_s": 28.1,
-   "overhead_s": 0.2,
-   "verbosity": 1.0,
-   "source": "deepseek-unsloth-strata daily smoke 2026-12-04 (DSH tool-benchmark, router)"
-  },
   "hy4-flash-strata": {
    "class": "large",
    "budget_min": 30,
