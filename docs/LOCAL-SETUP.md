@@ -1,82 +1,207 @@
-# Local setup and operating checks
+# Set up an RTX 3080 Ti and RTX 3080 for local inference
 
-Start with the [live routes and limits](CURRENT-STATE.md), [network configuration](../network/README.md) and [storage policy](STORAGE-POLICY.md). The public checkout is a reference. Installed runtimes, credentials and model weights stay on the private host.
+[Results](../README.md) · [Compare a run](BENCHMARK-REPORTING.md) · [Troubleshooting](#troubleshooting)
 
-## Before starting a worker
+Start with **Inkling 2 Mini SQ-10**. Its 10.47 GB checkpoint fits across the two GPUs, so you can check the card split and a real response before tackling SSD streaming. Steps 1–3 cover the model and engine. Steps 4–5 add this project's optional, hardware-specific router.
 
-1. Run `gpu-unlock-health status --brief` and require `VERIFIED`. Follow the [reboot and unlock runbook](REBOOT-AND-GPU-UNLOCK-RUNBOOK.md) if verification fails.
-2. Check `data/GPU-LOCK` and the authenticated router health endpoint. Respect any existing reservation or active session.
-3. Use the OpenAI-compatible endpoint on port 10100 or select a route with the desktop launcher or `scripts/start_model.sh`. The worker on port 10000 is private. The router manages switching and unloads idle workers after 600 seconds.
-4. After a test, unload only the worker you own through the router and confirm that it is idle.
+The public checkout supplies settings, verification code and benchmark methods. You supply Linux, the GPU driver, the runtime, weights and tokenizer. The reference machine has 96 GB RAM, an i9-13900KS and an MSI MPG Z690 Carbon WiFi with the GPUs on direct CPU x8/x8 links. Peer access is off. A different board can run an engine independently. The router's [host transport check](../scripts/gpu_transport_health.py) verifies that particular board and boot.
 
-For engine builds and validation, follow the [hands-on update runbook](ENGINE-UPDATE-RUNBOOK.md). The llama.cpp builder and the separate Maya lazy-vision patch have been retired. The Maya builder preserves the installed vision runtime during staging. The vision regression tests require that local runtime.
+## 1. Inspect the host
 
-## Historical setup, October 2026
-
-The initial llama.cpp installation used commit `caa8191df159f764fb0160e3d2fc6be008948aee`, Ampere architecture 86, GCC 13 and CUDA 12.4. The last llama.cpp route retired on December 5. These early measurements and storage layouts are historical.
-
-The current [registry](MAINTAINED-PROFILES.md) selects one setting per model, weight quantization and engine. `config/maintained-profiles.json` is the maintained registry; old benchmark snapshots are evidence rather than extra deployment presets.
-
-The October 26 setup queue completed all four initial API checks and left Qwen
-as the default. DeepSeek then used one shared Maya-S weight set with separate
-engine indexes. The later 233 GB Unsloth UD-IQ1_S checkpoint retired on December 14. Read the actual stage and individual API-check results:
+Use a Linux x86-64 installation with a working NVIDIA driver compatible with the CUDA 13 runtime, Git, Python 3, Bash and util-linux. Use a regular user account. The guarded Inkling profile checks for at least 90 GiB of usable system RAM. Clone once and run examples from the checkout root in the same shell.
 
 ```bash
-python3 data/show-setup-status.py
-cat data/model-setup-state.json
+git clone https://github.com/Biegle-W/linux-llm-nvidia-public.git
+cd linux-llm-nvidia-public
+git rev-parse HEAD
+free -h
+lsblk -o NAME,TYPE,TRAN,SIZE,FSTYPE,MOUNTPOINTS
+python3 -B - <<'PY'
+import json
+from pathlib import Path
+for row in json.loads(Path('config/maintained-profiles.json').read_text())['profiles']:
+    disk = row['storage']
+    print(row['id'], row['allocated_context'], disk['required_transport'], disk['checkpoint_directory'])
+PY
 ```
 
-| Engine | Model | Pack selected on October 26 | Approximate download |
-| --- | --- | --- | ---: |
-| Strata | Qwen3.8-Flash-Next | ISTA-DASLab IQ3_XXS, MTP and CPU vision | 82 GB |
-| Maya | GLM-5.3-Flash | Maya-S24 | 95 GB plus vision |
-| Strata and Maya | DeepSeek-V4.1-Flash-1017 | Shared Maya-S | 339 GB plus drafter and vision, downloaded once |
+On a managed host, run `gpu-unlock-health status --brief` before GPU work. Require **VERIFIED** and stop if `data/GPU-LOCK` exists. The [health service](GPU-UNLOCK-HEALTH.md) checks an existing installation. A stock Linux installation will usually lack this project-specific command. Use the standalone engine path below on such a machine.
 
-Strata's small index points directly to Maya's existing GGUFs, drafter and vision
-files. Maya keeps its own index. The separate 256.82 GB IST-DAS set was removed
-after Strata passed streaming, authentication, arithmetic, JSON and conversation
-checks on Maya-S. Its verified hashes and retired settings are retained privately
-in `data/retired-strata-ista-20261026/`.
+```bash
+nvidia-smi --query-gpu=index,pci.bus_id,name,memory.total,memory.free --format=csv
+nvidia-smi topo -m
+```
 
-Both former DeepSeek configurations streamed experts from SSD because the full expert
-banks exceed this machine's RAM.
-The distribution driver remains installed. Compute unlock is now verified on
-both cards; P2P is not enabled. See the
-[unlock setup](evidence/UNLOCK-SETUP-20261026.md).
+Expect GPU 0 to be the 12 GB Ti and GPU 1 the 10 GB card. Check PCI addresses before copying layer assignments. Each card must fit its own layers, working buffers and KV cache. Keep the desktop on integrated graphics if possible. Check free VRAM on **each** GPU.
 
-On October 27 Strata DeepSeek allocated 64K and passed 58,969-token retrieval; see the
-[context expansion](evidence/DEEPSEEK-STRATA-CONTEXT-20261027.md). See [current allocations](CURRENT-STATE.md). Short API smoke checks do not
-validate those full input lengths or
-establish sustained performance, output quality, image handling or tool use.
-The shared Strata DeepSeek profile currently disables drafting and vision;
-their file formats being recognized does not establish those features work.
+## 2. Stage Inkling on SATA
 
-## Speed measurements
+Use the [Inkling manifest](../config/inkling-strata-runtime.json) as a parts list. Pick an existing writable SATA mount. Replace the example mount path below. Check the mount itself before creating any directory. If the mount is absent, a directory at the same path may consume space on your system drive.
 
-[The October 26 benchmark](evidence/BENCHMARK-20261026.md) records three short and three
-longer requests per model/engine, with 128-token outputs and an 8K context
-allocation. DeepSeek used the same Maya-S weights and matched requested settings
-on Strata and Maya. Temporary benchmark configs left the installed profiles
-unchanged, and Qwen was restored afterward. Raw timing events and resource samples
-are retained under ignored `data/benchmarks/`.
+```bash
+SATA=/mnt/llm-sata
+findmnt --mountpoint "$SATA" -o TARGET,SOURCE,FSTYPE
+lsblk -o NAME,PKNAME,TYPE,TRAN,SIZE,MOUNTPOINTS
+df -h "$SATA"
+```
 
-[The unlocked-versus-stock comparison](evidence/BENCHMARK-UNLOCK-20261026.md) records the
-repeated protocol after successful per-card unlock and correctness checks.
+Continue only after matching the mount's parent disk to `sata`. On a fresh checkout, the following creates a dedicated model tree and puts temporary downloads and the Hugging Face cache on that drive. It refuses an existing destination. For an existing library, verify its paths and reuse matching files.
 
-[CUDA engine qualification](evidence/ENGINE-TESTS-20261026.md) records mixed-card
-compatibility failures, HyperQwen CPU-offload timings, and the memory-pressure
-incident. Run future experimental workers through `scripts/run_bounded_test.sh`
-to give them a separate process group and a hard host-memory limit.
+```bash
+(
+  set -eu
+  mountpoint -q "$SATA"
+  test ! -e models/strata && test ! -L models/strata || exit 1
+  test ! -e "$SATA/strata" && test ! -L "$SATA/strata" || exit 1
+  mkdir -p models "$SATA/strata/models/inkling-2-mini" "$SATA/strata/packs/inkling-2-mini-sq-10/tokenizer"
+  ln -sT "$SATA/strata" models/strata
+)
+export HF_HOME="$SATA/hf-cache" TMPDIR="$SATA/download-tmp"
+mountpoint -q "$SATA" && mkdir -p "$HF_HOME" "$TMPDIR"
+for dir in models/strata/models/inkling-2-mini models/strata/packs/inkling-2-mini-sq-10/tokenizer "$HF_HOME" "$TMPDIR"; do
+  findmnt -T "$(realpath -e "$dir")" -o TARGET,SOURCE
+done
+```
 
-Dense-model deployments default to GPU-resident weights. Generic RAM weight
-offload is excluded; only a community fork with documented performance
-optimizations relevant to this hardware is eligible for an offload evaluation.
-The historical HyperQwen CPU-offload measurement is not an approved deployment
-profile under this policy. Existing MoE expert streaming is a separate case.
+Stop on any failed check or unexpected device. This example dedicates the Strata tree to one resident model. Use separate per-model mounts or links before adding streamed models.
 
-[The dense Qwen3.8-27B profile](evidence/DENSE-ENGINE-OPTIMIZATION-20261027.md) defaults to
-HyperQwen/patched vLLM TP2 with MTP3, INT4 KV and BF16 recurrent state. It was
-first deployed with a 32K allocation (now 86,016). It passed 29,496-token retrieval and measured 155 code / 108 prose tok/s.
-The SGLang profile uses the same checkpoint. See [its original deployment](evidence/SGLANG-DEPLOYMENT-20261028.md) and the [current runtime pins](../config/sglang-runtime.json).
+1. Obtain `Inkling-2-Mini-SQ-10.strata` from [the publisher](https://huggingface.co/strata-engine/Inkling-2-Mini-Strata). The recorded revision starts with `04996a1e`. Save it directly under `models/strata/models/inkling-2-mini/`. If using a browser, set its download and temporary locations explicitly.
+2. Obtain the matching tokenizer from the Strata model pack. Put the five files listed in `tokenizer_files_sha256` in the manifest's `tokenizer_directory`. Check the chat template as well as the vocabulary.
+3. Verify the full file before loading. The next check reads about 10.47 GB and confirms the physical drive.
 
-The [router deployment](evidence/ROUTER-DEPLOYMENT-20261027.md) and [October 27 optimization](evidence/MOE-OPTIMIZATION-20261027.md) document the original worker limits and cache budgets. Current limits are in [CURRENT-STATE.md](CURRENT-STATE.md).
+```bash
+python3 -B - <<'PY'
+import hashlib, json
+from pathlib import Path
+from scripts.profile_catalog import get_profile
+from scripts.storage_policy import verify_storage
+pins = json.loads(Path('config/inkling-strata-runtime.json').read_text())
+verify_storage(get_profile(pins['profile']))
+for item in pins['files']:
+    path = Path(pins['checkpoint_directory']) / item['file']
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(8 * 1024 * 1024), b''):
+            digest.update(block)
+    if path.stat().st_size != item['bytes'] or digest.hexdigest() != item['sha256']:
+        raise SystemExit(f'Check the revision and download for {path}')
+    print('Verified', path.name)
+PY
+```
+
+## 3. Run one engine
+
+Use [Strata's Linux distribution](https://github.com/Niko1221/Strata) with its CUDA 13 Inkling component. Check the publisher's signature and the [component manifest](../config/inkling-strata-runtime.json). The measured combination was Strata 0.2.31 with Inkling 0.1.73. The component and control have independent versions.
+
+For a standalone setup, select the local SQ-10 file and matching tokenizer in Strata. Use GPUs 0 and 1 in that order, automatic layer splitting, one sequence, drafting off and hidden thinking. Start with a modest context such as 8,192 for a first reply. The measured profile allocates 131,072. Look for two CUDA stages in the engine log and confirm that the experts fit in VRAM. Keep the server on loopback. Ask it to return the word `ready`, inspect both cards with `nvidia-smi`, and stop the engine before starting another service. A first reply verifies basic operation. [Benchmarking](BENCHMARK-REPORTING.md) requires the measured settings and protocol.
+
+## 4. Optional guarded router
+
+This section assumes a dedicated host with the reference hardware, systemd user services, cgroup v2, a running Tailscale client, and the project's verified GPU boot and host transport services. The public checkout omits per-host provisioning and boot proofs. If those prerequisites are missing, stay with step 3. Never copy a proof from another machine.
+
+- Check [the current host policy](../scripts/gpu_transport_health.py) and [boot checks](REBOOT-AND-GPU-UNLOCK-RUNBOOK.md). Older three-card and peer-access experiments are historical.
+- Provide the Strata control executable at `runtimes/bin/strata`. Extract the matching Inkling engine and libraries under `engine_directory` in the manifest. The [preset builder](../scripts/inkling_strata_runtime.py) checks engine and tokenizer hashes. Use an unused account or back up existing settings before writing a preset.
+- The installer creates the gateway on loopback **and the host's Tailscale IPv4 address** at port 10100. Restrict tailnet access to intended clients. The hub uses loopback port 10101. Keep worker port 10000 private. Review [the installer](../network/install.py) before enabling services.
+
+Check the runtime without writing a preset or loading a model. A missing file or hash mismatch identifies which component to recheck against the manifest.
+
+```bash
+test -x runtimes/bin/strata && PYTHONPATH=scripts python3 -B - <<'PY'
+from inkling_strata_runtime import expected_config
+from profile_catalog import get_profile
+from pathlib import Path
+expected_config(get_profile('inkling-strata'), Path.cwd())
+print('Inkling runtime and tokenizer verified')
+PY
+```
+
+On a fresh reference host, run this once. It stops on missing prerequisites or an existing credential or preset. The generated secret stays in an owner-only file.
+
+```bash
+(
+  set -euo pipefail
+  umask 077
+  gpu-unlock-health status --brief | grep -w VERIFIED
+  test ! -e data/GPU-LOCK && test ! -L data/GPU-LOCK || exit 1
+  test ! -e data/local-api-key && test ! -L data/local-api-key || exit 1
+  test -x runtimes/bin/strata
+  python3 -B - <<'PY'
+from scripts.gpu_transport_health import require_host_staged
+from scripts.profile_catalog import get_profile, require_host_capacity
+require_host_staged()
+require_host_capacity(get_profile('inkling-strata'))
+PY
+  test ! -e "$HOME/.local/state/strata/launch/inkling-2-mini-sq-10.json"
+  python3 -B scripts/inkling_strata_runtime.py --write-preset
+  mkdir -p data
+  python3 -B - <<'PY'
+from pathlib import Path
+import secrets
+with Path('data/local-api-key').open('x') as stream:
+    stream.write(secrets.token_hex(32) + '\n')
+PY
+  python3 -B network/install.py
+  systemctl --user is-active nvidia-model-hub.service nvidia-model-router.service
+)
+```
+
+The installer starts the API and hub. DSH and desktop clients are optional. See [network configuration](../network/README.md). The catalog lists configured routes even when their weights are missing. Request only a route you provisioned.
+
+## 5. Check the API
+
+Run on your own idle router. Check for reservations and other users before starting. The Python helper reads the local key without putting it in a command argument. The first request can take longer while the worker loads.
+
+```bash
+python3 -B - <<'PY'
+from scripts.router_client import call
+from pathlib import Path
+model = 'inkling-2-mini-strata'
+health = call('/health')
+if Path('data/GPU-LOCK').is_symlink() or Path('data/GPU-LOCK').exists() or any(health.get(k) for k in
+        ('busy', 'active_model', 'queued', 'inflight', 'switching', 'gpu_reserved', 'reservation')):
+    raise SystemExit('Router occupied or reserved')
+if model not in {row['id'] for row in call('/v1/models')['data']}:
+    raise SystemExit('Inkling is missing from the catalog')
+reply = call('/v1/chat/completions', {
+    'model': model, 'messages': [{'role': 'user', 'content': 'Reply with the word ready.'}],
+    'temperature': 0, 'max_tokens': 32, 'stream': False})
+print(reply['choices'][0]['message']['content'])
+PY
+```
+
+For an OpenAI-compatible client use `http://127.0.0.1:10100/v1` and `inkling-2-mini-strata`. The router unloads after 600 idle seconds. On a dedicated test host, release your own idle worker immediately after the check.
+
+```bash
+python3 -B - <<'PY'
+from pathlib import Path
+from scripts.router_client import call
+h = call('/health')
+if (Path('data/GPU-LOCK').is_symlink() or Path('data/GPU-LOCK').exists() or h.get('active_model') not in
+        ('inkling-strata', 'inkling-2-mini-strata') or any(h.get(k) for k in
+        ('busy', 'queued', 'inflight', 'switching', 'gpu_reserved', 'reservation'))):
+    raise SystemExit('Leave this worker alone')
+call('/router/unload', {})
+if call('/health').get('active_model') is not None:
+    raise SystemExit('Worker still active, check the router status')
+print('Worker released')
+PY
+```
+
+## Larger models
+
+| Goal | What changes |
+|---|---|
+| Qwen4 35B on SATA | Budget 57.33 GB including derived files. Match the [two source shards, 40-layer trunk, tokenizer and DFlash2 pack](../config/qwen4-35b-strata-runtime.json). Use automatic splitting, int8 KV and the block-input tap. [DFlash2 comparison](evidence/QWEN4-STRATA-DFLASH2-20261207.md) |
+| Flash-Next on NVMe | Place layers 0–28 on the 3080 and 29–47 plus the head on the Ti. Check MTP and [runtime pins](../config/flash-next-strata-runtime.json) before comparing speed. |
+| DeepSeek 1214 on NVMe | Keep all seven IQ1_M shards, including Engram, and both packs on one device. Use 32,768 context, 8,192-token prefill chunks and the [verified expert profile](MAINTAINED-PROFILES.md). Maya uses 32 GB of expert RAM and Strata 64 GB. Both share 231.47 GB of weights. |
+
+## Troubleshooting
+
+| Symptom | First check |
+|---|---|
+| Model listed but load fails | Read `journalctl --user -u llm-router-worker.service -n 50` locally. Check mount, engine, tokenizer and current-boot proof. Keep logs private. |
+| One card runs out of memory | Confirm card order, desktop usage, per-card free space and context. Reduce context in a separate standalone test before changing a measured profile. |
+| Slow first reply | Measure process startup separately. Compare prefill at the same prompt length and cache state. |
+| Worker stops under memory pressure | Inspect [RAM and pressure limits](INFERENCE-SWAP-POLICY.md). Reduce the expert cache or context and recheck headroom before retrying. |
+
+[Compare a run](BENCHMARK-REPORTING.md) · [Back to results](../README.md)

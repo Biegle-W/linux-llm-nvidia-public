@@ -1,5 +1,7 @@
 # NVIDIA LLM server results
 
+[Overview](../README.md) · [Setup](LOCAL-SETUP.md) · [Speed](#speed-standard-short-tool-call-check) · [Main ranking](#main-quality-ranking-rank-tier-shared-with-the-amd-server) · [Tool calling](#quality-ranking-short-tool-use-test) · [Hardware](#hardware-and-measurement-conditions)
+
 Last updated: 2026-12-14
 
 NVIDIA serves nine text routes including two DeepSeek Flash 1214 entries after retiring Hy4 Maya-L and both DeepSeek 1017 routes on December 14. The benchmark coordinator now checks worker release between runs. The published scores retain their measurement dates. Tela 0.5.20 now offers separate image and video launches on the NVIDIA desktop.

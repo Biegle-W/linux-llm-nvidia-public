@@ -1,8 +1,33 @@
-# Benchmark reporting conventions
+# Compare a local run with the published benchmarks
 
-The user's standing format, recorded October 27, 2026, applies to every future
-benchmark result list in chat and repository summaries. Include every kept
-model/weight-quant/engine entry once, with one selected setting per group.
+[Results](../README.md) · [First model](LOCAL-SETUP.md) · [Full data](WEBSITE-SUMMARY.md)
+
+| Question | Measurement | How to read it |
+|---|---|---|
+| How long will I wait? | Time to first token (TTFT) | Lower is better. Record cold model loading separately. |
+| How quickly does the model read? | Native prefill tokens/s | Compare similar input lengths and prompt cache hits. |
+| How quickly does it write? | Native decode tokens/s | Compare the same generation settings and answer length. |
+| Does it answer correctly? | [Rank tier](../benchmarks/shared/rank/README.md) | Strict correct out of 45, with a 30-item core. |
+| Can it use tools reliably? | [Tool-use test](QUALITY-FAST-TEST-PLAN.md) | Half single-turn accuracy, half multi-turn episode success. |
+
+## Work through one result
+
+Inkling processed 6,965 prompt tokens with zero prompt cache hits and generated 64 tokens on December 14. The client waited 3.32 seconds for its first meaningful output. Dividing 6,965 by the rounded wait gives about 2,098 tokens/s. This includes request overhead. The engine measured **2,136.7 tokens/s** for prefill alone. Similarly, client streaming measured 67.7 tokens/s versus 65.5 in the engine. Compare like columns in the [detailed tables](WEBSITE-SUMMARY.md#speed-standard-short-tool-call-check). Token buffering and rounding affect the client calculation.
+
+## Record your own run
+
+1. Save the checkout revision, driver, GPU order, engine build, quantization, checkpoint digest, context, drafting and storage. Start with the worker idle. Record startup time separately.
+2. For a short DSH check, have the model request a file read, supply the result and verify the exact follow-up. Time the first response. Record prompt, cached and generated token counts. An ordinary chat request checks connectivity only.
+3. Note free VRAM on each card, peak RAM, swap and disk reads during generation. Release the worker you started. Keep the first valid run, label repeats and state when filesystem cache history is unknown.
+4. For quality, use the [frozen order and scoring instructions](../benchmarks/shared/rank/README.md#run-one-route). The checkout includes the runner, grader and IDs. The benchmark text, gold answers and matching item manifest must be supplied separately. Verify their hashes and the sandbox before grading generated code. A different prompt set is a separate experiment.
+
+For an existing installation with DSH and the reference guards ready, run a single validation from the checkout root after the [preflight](LOCAL-SETUP.md#4-optional-guarded-router). Use the internal profile ID here.
+
+```bash
+python3 -B scripts/visible_terminal.py run --title "Inkling DSH check" -- /usr/bin/python3 -B "$PWD/scripts/daily_engine_update.py" --smoke-current inkling-strata
+```
+
+The following conventions keep the published tables consistent. Include each model, quantization and engine combination once.
 
 ## Categories, in order
 

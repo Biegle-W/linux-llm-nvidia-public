@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Benchmark and setup guides — December 15, 2026
+
+The [overview](../README.md) now compares speed, storage and quality by workload. The [Linux setup guide](LOCAL-SETUP.md) walks through Inkling on the two Ampere cards and distinguishes standalone use from the board-specific router. [Measurement notes](BENCHMARK-REPORTING.md) explain which results can be compared. No serving settings or measured scores changed.
+
 ## DeepSeek expert cache tuning — December 14, 2026
 
 DeepSeek Flash 1214 uses a read-only DS4 expert profile and a 32 GB expert store on Maya or 64 GB on Strata. The quality ranking predates this tuning. Both routes passed production DSH validation and owned unload at 32,768 context with unchanged pressure limits.

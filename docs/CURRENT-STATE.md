@@ -1,5 +1,9 @@
 # Current state — December 14, 2026
 
+[Benchmark overview](../README.md) · [Setup guide](LOCAL-SETUP.md) · [Detailed results](WEBSITE-SUMMARY.md)
+
+The first column below uses internal profile names. Use the [API name mapping](../benchmarks/shared/models.json) or `/v1/models` for client requests.
+
 NVIDIA serves seven underlying models through nine API names. Seven names are shared, and two NVIDIA routes serve DeepSeek Flash 1214. Hy4 Maya-L and both DeepSeek Flash 1017 routes retired on December 14. The stored quality scores below describe the models tested at the time. Saved DSH selections for Hy4 Maya-L now use Hy4 Strata.
 
 DeepSeek Harness 0.3.0-rc.2 runs on its own Node.js 24.24.0. The system Node installation is unchanged.
@@ -8,7 +12,7 @@ DeepSeek Flash 1214 uses a read-only DS4 expert profile and a 32 GB expert store
 
 ## Nine enabled text routes (`/v1/models`)
 
-| API id | Model / quant | Engine | Context | Weights (location, size) |
+| Profile ID | Model / quant | Engine | Context | Weights (location, size) |
 |---|---|---|---:|---|
 | `qwen27b-hyperqwen` | Qwen3.8-27B AutoRound INT4 (fast heads, INT8 embedding) | HyperQwen-vLLM (vLLM 0.34.0, `5db33c8`) | 86,016 | `models/engine-tests/qwen38-27b-hyperqwen-fast`, SATA, 16 GB (shared with SGLang) |
 | `qwen27b-sglang` | same checkpoint | SGLang | 57,344 | same as above |
