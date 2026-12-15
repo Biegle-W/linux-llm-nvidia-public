@@ -1,0 +1,59 @@
+{
+  "revision": "22535644a6d95bb92375ec23bee81d73c23f25ee",
+  "weights": {
+    "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00001-of-00007.gguf": {
+      "sha256": "30c77997638e5dcff515f7653ea112e469901ee284594a60ca10a05bc6335e5c",
+      "bytes": 5779232
+    },
+    "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00002-of-00007.gguf": {
+      "sha256": "88b0e2a33ccf45dc836aeeba101f00b66af255c675dcece7e72c59fad96d0c84",
+      "bytes": 455086304
+    },
+    "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00003-of-00007.gguf": {
+      "sha256": "b3540b5769fe93263ecaad4d231cfc66cc68bc777b9f333193ba228578530b93",
+      "bytes": 110595290592
+    },
+    "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00004-of-00007.gguf": {
+      "sha256": "f1f75f1902bc38b4b529a8bf5aa201cbfeff0b65f863252fdc9a69de7b6a25d8",
+      "bytes": 32985007296
+    },
+    "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00005-of-00007.gguf": {
+      "sha256": "c2c9d58b1f379e9d792c69a4e39e55b3c43341e6d6faf258f168e46f7a8a0cd8",
+      "bytes": 32221841856
+    },
+    "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00006-of-00007.gguf": {
+      "sha256": "6a424176f0221f9249a250d351b3fe886e5429bbfddcd35da64b883959ea3085",
+      "bytes": 32085238592
+    },
+    "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00007-of-00007.gguf": {
+      "sha256": "d2dd519f7adf69251ef02a8a5c789f2e71000a09fb4259940b6b075cb22a84d6",
+      "bytes": 23125526112
+    }
+  },
+  "engines": {
+    "maya": {
+      "runtimes/project-maya/build/maya-ds4": "e0ad4001c9e71c5a151a75160b6e65f67dbe81025ca2e8c5caeceec5c5144143",
+      "runtimes/project-maya/serve/server.py": "2beb581e8b9b8e2c9c79b716b4fae5a40c2bc41e50572e808236faa0fa4a028b",
+      "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-maya/ds4.txt": "2d0fa8e96cb1c9f9fadcbdd6551a30fce226c7a0ec538b2053523e2f8744a68d",
+      "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-maya/tensors.txt": "d6d7cda3fe76706906e33065289fdcce60df7e5e0929d07a40d040399922c004",
+      "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-maya/engram.bin": "08d55d6433f389b14aa115f4ea4eb31d6a2d63df1ae40821f03facf4c2d49142",
+      "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-maya/tokenizer/merges.txt": "547bace837acea98652eef5669c9b01cee1c73ad1d2a44d6fdce9e6a81c22147",
+      "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-maya/tokenizer/vocab.json": "2f0bf5b31f4aa191d5d0d78291927a4f28c9ceb498a5e345b97e926c4cb99c1a",
+      "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-maya/tokenizer/tokenizer.json": "5a47981b685b75154e29bfb0299584c9b3a4a28679585e86d524c34c065d037f",
+      "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-maya/tokenizer/chat_template.jinja": "e9f7db2fa773233bdfd0c5f21cf5d300283aad08fd6d056593634a5a375306fa",
+      "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-maya/tokenizer/token_type.json": "0a61021438e5ce6041133495f18fc360a6587aea748b17d953f552d2119ba51e"
+    },
+    "strata": {
+      "runtimes/strata-unsloth-029/engine/strata-dsv41": "b1da3079c1accbea7dba103b7a9086c68ded868531759f611e4ef7f7525a689e",
+      "runtimes/strata-unsloth-029/source/serve/server.py": "4eab212dadf520c6de6558aaeafc6b0c1c6fed175cfc0103db735025d41c75da",
+      "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-strata/ds4.txt": "2d0fa8e96cb1c9f9fadcbdd6551a30fce226c7a0ec538b2053523e2f8744a68d",
+      "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-strata/tensors.txt": "d6d7cda3fe76706906e33065289fdcce60df7e5e0929d07a40d040399922c004",
+      "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-strata/engram.bin": "08d55d6433f389b14aa115f4ea4eb31d6a2d63df1ae40821f03facf4c2d49142",
+      "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-strata/tokenizer/merges.txt": "547bace837acea98652eef5669c9b01cee1c73ad1d2a44d6fdce9e6a81c22147",
+      "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-strata/tokenizer/vocab.json": "2f0bf5b31f4aa191d5d0d78291927a4f28c9ceb498a5e345b97e926c4cb99c1a",
+      "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-strata/tokenizer/tokenizer.json": "5a47981b685b75154e29bfb0299584c9b3a4a28679585e86d524c34c065d037f",
+      "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-strata/tokenizer/chat_template.jinja": "fdcec095c496ddd4f7bf5272d906814a2f59c781a9a5075feefa6eae337b9910",
+      "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-strata/tokenizer/token_type.json": "0a61021438e5ce6041133495f18fc360a6587aea748b17d953f552d2119ba51e"
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-14
 
-NVIDIA serves seven text routes after retiring Hy4 Maya-L and both DeepSeek 1017 routes on December 14. The benchmark coordinator now checks worker release between runs. The published scores retain their measurement dates. Tela 0.5.20 now offers separate image and video launches on the NVIDIA desktop.
+NVIDIA serves nine text routes including two DeepSeek Flash 1214 entries after retiring Hy4 Maya-L and both DeepSeek 1017 routes on December 14. The benchmark coordinator now checks worker release between runs. The published scores retain their measurement dates. Tela 0.5.20 now offers separate image and video launches on the NVIDIA desktop.
 
 This file supplies the NVIDIA tables on the biegle.ca test-results page. Since 2026-12-04 the main quality ranking on both servers is the shared **rank tier** (`benchmarks/shared/rank/`); the **short tool-use test** (shared item list since 2026-11-26) is the tool-calling ranking, and the 390-item test is archived. It is updated in the same commit as any change to the router or results.
 
@@ -17,6 +17,8 @@ This file supplies the NVIDIA tables on the biegle.ca test-results page. Since 2
 | inkling-strata | Inkling 2 Mini 26B | SQ-10 | Strata | 0.2.31 (control 0.1.80, Inkling 0.1.73) | 131072 | 10.4715264 | SATA | VRAM only |
 | qwen4-35b-strata | Qwen4-35B-A3B | UD-IQ4_XS (Unsloth) | Strata | 0.2.31 signed release (`strata-q4-lite` 0.1.79 + control 0.1.80), DFlash2 drafter | 131072 | 32.036540704 | SATA | partly in system memory |
 | hy4-flash-strata | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | 0.2.31 (control 0.1.80, Hy4 0.1.67) | 131072 | 158.096740352 | NVMe | partly in system memory |
+| deepseek-v4.1-flash-maya | DeepSeek-V4.1-Flash-1214 | IQ1_M | Maya | 1.2.16 | 32768 | 231.473769984 | NVMe | shared streamed checkpoint |
+| deepseek-v4.1-flash-strata | DeepSeek-V4.1-Flash-1214 | IQ1_M | Strata | 0.2.13 | 32768 | 231.473769984 | NVMe | shared streamed checkpoint |
 
 Weight sizes are decimal GB of served checkpoint files. The two dense Qwen routes share one checkpoint. Hy4 on Strata uses the 3080 Ti with all experts in RAM and reads its Engram table from NVMe. In the December 14 check, Qwen4-35B-A3B loaded from SATA and held 8,261 experts across both GPUs and the rest in RAM.
 
@@ -34,6 +36,8 @@ Sources include config/maintained-profiles.json, config/daily-update-versions.js
 | qwen4-35b-strata | 6,053 / 39 | 3,615.9 | 1.67 | 158.3 | 0 | 2026-12-14 |
 | qwen3.8-flash-next-strata | 5,596 / 40 | 1,115.1 | 5.02 | 72.7 | 0 | 2026-12-14 |
 | hy4-flash-strata | 5,529 / 28 | 208.4 | 26.53 | 37.5 | 0 | 2026-12-14 |
+| deepseek-v4.1-flash-maya | 6,048 / 54 | 228.8 | 26.43 | 13.4 | 0 | 2026-12-14 |
+| deepseek-v4.1-flash-strata | 6,045 / 53 | 196.8 | 30.72 | 9.6 | 0 | 2026-12-14 |
 | inkling-2-mini-strata | 6,965 / 64 | 2,094.8 | 3.32 | 67.7 | 0 | 2026-12-14 |
 | glm-5.3-flash-maya | 5,442 / 26 | 495.6 | 10.98 | 15.2 | 0 | 2026-12-13 |
 
@@ -52,6 +56,8 @@ One short DSH web-client tool call on a roughly 5.6K–7K-token prompt, followed
 | inkling-strata | 2136.7 | 3.32 | 65.5 | 6965 | 2026-12-14 | 0.2.31 (control 0.1.80, Inkling 0.1.73) | docs/DAILY-ENGINE-UPDATES.md (53f58154dc32) | Single run, 0 cached tokens. |
 | qwen4-35b-strata | 3848.6 | 1.67 | 118.8 | 6053 | 2026-12-14 | 0.2.31 (control 0.1.80, q4-lite 0.1.79 + DFlash2) | docs/DAILY-ENGINE-UPDATES.md | Single run, 0 cached tokens. |
 | hy4-flash-strata | 212.8 | 26.53 | 22.4 | 5529 | 2026-12-14 | 0.2.31 (control 0.1.80, Hy4 0.1.67) | docs/DAILY-ENGINE-UPDATES.md (53f58154dc32) | Single run, 0 cached tokens. |
+| deepseek-v4.1-flash-maya | 266.9 | 26.43 | 6.6 | 6048 | 2026-12-14 | 1.2.16 | NVIDIA DSH | Flash 1214, no prompt cache hits. Passed on retry after loading pressure stop. |
+| deepseek-v4.1-flash-strata | 213.6 | 30.72 | 6.8 | 6045 | 2026-12-14 | 0.2.13 | NVIDIA DSH | Flash 1214, no prompt cache hits. |
 
 The SGLang token count comes from docs/evidence/validation-results/20261105-engine-refresh.json.
 
@@ -60,8 +66,8 @@ The SGLang token count comes from docs/evidence/validation-results/20261105-engi
 | Route | Model / quant | Engine | Retired (date) | Replaced by | Weights kept or deleted | Source |
 | --- | --- | --- | --- | --- | --- | --- |
 | hy4-flash-maya | Tencent Hy4-Flash 220B-A12B / Maya-L | Maya | 2026-12-14 | hy4-flash-strata (saved selections) | Deleted 2026-12-14 | docs/STORAGE-POLICY.md |
-| deepseek-maya | DeepSeek-V4.1-Flash-1017 / UD-IQ1_S | Maya | 2026-12-14 | None | Deleted 2026-12-14 | docs/STORAGE-POLICY.md |
-| deepseek-unsloth-strata | DeepSeek-V4.1-Flash-1017 / UD-IQ1_S | Strata | 2026-12-14 | None | Deleted 2026-12-14 | docs/STORAGE-POLICY.md |
+| deepseek-maya | DeepSeek-V4.1-Flash-1017 / UD-IQ1_S | Maya | 2026-12-14 | deepseek-v4.1-flash-maya (1214) | Deleted 2026-12-14 | docs/STORAGE-POLICY.md |
+| deepseek-unsloth-strata | DeepSeek-V4.1-Flash-1017 / UD-IQ1_S | Strata | 2026-12-14 | deepseek-v4.1-flash-strata (1214) | Deleted 2026-12-14 | docs/STORAGE-POLICY.md |
 | kolibri-llamacpp | Kolibri 1.1 / Q5_K_M | llama.cpp (PR 32891 build) | 2026-12-05 | qwen27b-hyperqwen (saved selections) | Deleted 2026-12-05 | docs/evidence/KOLIBRI-RETIRED-20261205.md |
 | flash-next-iq4xs-strata | Qwen3.8-Flash-Next / UD-IQ4_XS-v31 | Strata | 2026-11-24 | flash-next-strata | Deleted 2026-11-25 | docs/evidence/FLASH-NEXT-IQ4XS-RETIRED-20261124.md |
 | inkling-llamacpp | Inkling 2 Mini / UD-Q4_K_M | Unsloth llama.cpp | 2026-11-24 | inkling-strata | Deleted 2026-11-25 | docs/evidence/INKLING2-MINI-STRATA-ENTRY-20261124.md |
@@ -81,20 +87,21 @@ Scores for retired models below are historical.
 
 ## Main quality ranking: rank tier (shared with the AMD server)
 
-| Rank | Route | Correct /45 | Core /30 | Items answered in budget |
+| Rank | Route | Correct /45 | Core /30 | Items attempted in budget |
 |---:|---|---:|---:|---:|
 | 1 | `qwen3.8-flash-next-strata` | 38 | 25 | 113 |
 | 2 | `qwen3.8-27b-sglang` | 37 | 25 | 82 |
 | 2 | `qwen3.8-27b-vllm` | 37 | 26 | 93 |
-| 4 | `deepseek-v4.1-flash-maya` | 36 | 25 | 75 |
-| 4 | `deepseek-v4.1-flash-strata` | 36 | 25 | 75 |
-| 6 | `hy4-flash-maya` | 31 | 20 | 117 |
-| 6 | `qwen4-35b-strata` | 31 | 21 | 144 |
-| 8 | `hy4-flash-strata` | 29 | 18 | 114 |
-| 9 | `glm-5.3-flash-maya` | 23 | 17 | 144 |
-| 10 | `inkling-2-mini-strata` | 16 | 11 | 134 |
+| 4 | `deepseek-v4.1-flash-maya` | 33 | 24 | 47 |
+| 5 | `qwen4-35b-strata` | 31 | 21 | 144 |
+| 6 | `hy4-flash-strata` | 29 | 18 | 114 |
+| 7 | `glm-5.3-flash-maya` | 23 | 17 | 144 |
+| 8 | `inkling-2-mini-strata` | 16 | 11 | 134 |
+| — | `deepseek-v4.1-flash-strata` | — | 25 | 35 |
 
-Flash-Next and the two Qwen3.8-27B routes were statistically indistinguishable at the 45-item checkpoint. The shared rank tier counts strict correct answers on the first 45 frozen items, including the 30-item core. Ties share rank. Temperature 0, thinking off, 15 or 30 minutes after warm-up. Coverage varies across the 144 items. Eight routes ran on December 12–13. Qwen3.8-27B SGLang and DeepSeek Strata retain their December 4 main scores and November 24 tool scores.
+The two DeepSeek rows use 1214 IQ1_M measured on December 14, 2026. Coverage counts attempted items, including the last request interrupted by the deadline. The retired 1017 runs each scored 36/45 and 25/30 over 75 attempts. Retired Hy4 Maya-L scored 31/45 and 20/30 over 117 attempts.
+
+Flash-Next and the two Qwen3.8-27B routes were statistically indistinguishable at the 45-item checkpoint. DeepSeek Flash 1214 on Maya ranked fourth at 33/45, with 24/30 on the core. Strata scored 25/30 on the core and reached item 35 in 30 minutes, short of the 45 required for a rank. The shared rank tier counts strict correct answers on the first 45 frozen items, including the 30-item core. Ties share rank. Temperature 0, thinking off, 15 or 30 minutes after warm-up. Coverage varies across the 144 items. The other routes retain their December 4 and December 12–13 measurements. The tool-use scores for DeepSeek are from the retired 1017 checkpoint.
 
 ## Quality ranking (short tool-use test)
 
@@ -108,7 +115,7 @@ Flash-Next and the two Qwen3.8-27B routes were statistically indistinguishable a
 | 6 | Qwen3.8-Flash-Next | IQ3_XXS | Strata | flash-next-strata | 48.6 | 33.5–63.8 | 30/40 | 10/15 | 11/15 | 9/10 | 2/9 | none | single run, intervals overlap | 2026-12-12 | December 12–13 refresh |
 | 7 | Qwen4-35B-A3B | UD-IQ4_XS | Strata 0.2.29 DFlash2 | qwen4-35b-strata | 46.1 | 30.8–61.4 | 28/40 | 8/15 | 13/15 | 7/10 | 2/9 | none | single run, intervals overlap | 2026-12-13 | December 12–13 refresh |
 
-Single-turn accuracy on 40 items and the pass rate on nine shared multi-turn episodes each contribute half the score. Six additional episodes for larger models are excluded from the ranking. The 95% intervals use the normal approximation over both groups. The small episode count makes the order sensitive to a few answers. One row per model shows its highest-scoring route. Eight routes ran on December 12–13. Qwen3.8-27B SGLang and DeepSeek Strata retain their December 4 main scores and November 24 tool scores.
+Single-turn accuracy on 40 items and the pass rate on nine shared multi-turn episodes each contribute half the score. Six additional episodes for larger models are excluded from the ranking. The 95% intervals use the normal approximation over both groups. The small episode count makes the order sensitive to a few answers. One row per model shows its highest-scoring route. The other routes retain their December 4 and December 12–13 measurements. The tool-use scores for DeepSeek are from the retired 1017 checkpoint.
 
 ## Mix quality test (not the ranking)
 

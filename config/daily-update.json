@@ -27,7 +27,8 @@
     {
       "id": "maya",
       "profiles": [
-        "glm-maya"
+        "glm-maya",
+        "deepseek-v4.1-flash-maya"
       ],
       "upstream": "https://github.com/mw00/project-maya.git",
       "builder": "maya-pair",
@@ -46,14 +47,20 @@
       "channel": "latest"
     }
   ],
-  "pinned_profiles": [],
+  "pinned_profiles": [
+    {
+      "profile": "deepseek-v4.1-flash-strata",
+      "reason": "DeepSeek DSV4.1 engine 0.1.59 uses the separate Strata 0.2.13 control."
+    }
+  ],
   "validation": "paired-short-actual-DSH-v1",
   "publication_files": {
     "sglang": [
       "config/sglang-runtime.json"
     ],
     "maya": [
-      "config/maya-glm-runtime.json"
+      "config/maya-glm-runtime.json",
+      "config/deepseek-1214-runtime.json"
     ],
     "strata": [
       "config/flash-next-strata-runtime.json",

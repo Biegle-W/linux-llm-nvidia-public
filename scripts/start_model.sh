@@ -4,7 +4,7 @@ project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 model="${1:-qwen}"
 engine="${2:-hyperqwen}"
 if [[ $# -gt 2 || ( $# -gt 1 && "$model" != qwen27b ) ]]; then
-    echo 'Usage: start_model.sh qwen|qwen27b [hyperqwen|sglang]|glm|inkling|inkling-strata|hy4|qwen4' >&2
+    echo 'Usage: start_model.sh qwen|qwen27b [hyperqwen|sglang]|glm|inkling|inkling-strata|hy4|deepseek-maya|deepseek-strata|qwen4' >&2
     exit 2
 fi
 if [[ "$model" == qwen27b && "$engine" != hyperqwen && "$engine" != sglang ]]; then
@@ -12,12 +12,14 @@ if [[ "$model" == qwen27b && "$engine" != hyperqwen && "$engine" != sglang ]]; t
     exit 2
 fi
 case "$model" in
-    qwen|qwen27b|glm|inkling|inkling-strata|hy4|qwen4) ;;
-    *) echo 'Usage: start_model.sh qwen|qwen27b|glm|inkling|inkling-strata|hy4|qwen4' >&2; exit 2 ;;
+    qwen|qwen27b|glm|inkling|inkling-strata|hy4|deepseek-maya|deepseek-strata|qwen4) ;;
+    *) echo 'Usage: start_model.sh qwen|qwen27b|glm|inkling|inkling-strata|hy4|deepseek-maya|deepseek-strata|qwen4' >&2; exit 2 ;;
 esac
 # Normal CLI calls use router ownership; only its internal worker path runs preflight below.
 case "$model" in
     qwen) route_model="flash-next-strata" ;;
+    deepseek-maya) route_model="deepseek-v4.1-flash-maya" ;;
+    deepseek-strata) route_model="deepseek-v4.1-flash-strata" ;;
     hy4) route_model="hy4-flash-strata" ;;
     glm) route_model="glm-maya" ;;
     qwen27b) route_model="qwen27b-$engine" ;;

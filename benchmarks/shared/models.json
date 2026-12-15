@@ -145,5 +145,24 @@
       }
     }
   ],
-  "extra": []
+  "extra": [
+    {
+      "model": "DeepSeek-V4.1-Flash-1214",
+      "server": "nvidia",
+      "routes": [
+        "deepseek-v4.1-flash-maya"
+      ],
+      "note": "NVIDIA IQ1_M on Maya and Strata. Peer 1017 weights belong to a different release.",
+      "api_name": "deepseek-v4.1-flash-maya"
+    },
+    {
+      "model": "DeepSeek-V4.1-Flash-1214",
+      "server": "nvidia",
+      "routes": [
+        "deepseek-v4.1-flash-strata"
+      ],
+      "note": "NVIDIA IQ1_M on Maya and Strata. Peer 1017 weights belong to a different release.",
+      "api_name": "deepseek-v4.1-flash-strata"
+    }
+  ]
 }

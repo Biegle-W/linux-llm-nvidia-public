@@ -21,11 +21,11 @@ def dense_gpu_free_mib(profile_id):
 
 # Explicit maintained SSD-streaming profiles; unknown/dense profiles fail closed.
 SSD_STREAMING_PROFILES = frozenset({
-    'flash-next-strata', 'glm-maya',
+    'deepseek-v4.1-flash-maya', 'deepseek-v4.1-flash-strata', 'flash-next-strata', 'glm-maya',
     'hy4-flash-strata', 'qwen4-35b-strata',
 })
 # Bounded per-profile allowance above the recorded 12–13% full-PSI peaks.
-PRESSURE_15_PROFILES = frozenset({'flash-next-strata'})
+PRESSURE_15_PROFILES = frozenset({'flash-next-strata', 'deepseek-v4.1-flash-strata', 'deepseek-v4.1-flash-maya'})
 
 
 class TelemetryError(RuntimeError):

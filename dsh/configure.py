@@ -12,7 +12,7 @@ LEGACY_ROUTER_IDS={'nvidia-hyperqwen','nvidia-sglang','nvidia-router','nvidia-ma
 PLAIN='qwen27b-hyperqwen'
 SEARCH=PLAIN+'-search'
 MODEL_REPLACEMENTS={'hy4-flash-maya':'hy4-flash-strata','hy4-maya':'hy4-flash-strata','flash-next-iq1s-llamacpp':'flash-next-strata','flash-next-iq1m-strata':'flash-next-strata','flash-next-iq4xs-strata':'flash-next-strata','inkling-llamacpp':'inkling-strata'}
-RETIRED_TO_PLAIN={'deepseek-maya','deepseek-unsloth-strata','deepseek-v4.1-flash-maya','deepseek-v4.1-flash-strata','bolt-llamacpp','bolt-vllm','kolibri-llamacpp'}
+RETIRED_TO_PLAIN={'deepseek-maya','deepseek-unsloth-strata','bolt-llamacpp','bolt-vllm','kolibri-llamacpp'}
 RETIRED={'super-vllm','super-strata-trial'}|RETIRED_TO_PLAIN|set(MODEL_REPLACEMENTS)
 
 def replacement(identifier):return MODEL_REPLACEMENTS.get(identifier, PLAIN if identifier in RETIRED_TO_PLAIN else exposed_id(identifier))

@@ -441,6 +441,7 @@ FILES = (
     'docs/evidence/VRAM256-OPTIMIZATION-20261103.md',
     'docs/evidence/benchmark-results/20261103-vram256-optimization.json',
     'config/maya-glm-runtime.json',
+    'config/deepseek-1214-runtime.json', 'scripts/deepseek_1214.py', 'tests/test_deepseek_1214.py',
     'docs/evidence/HEADLESS-VRAM256-20261102.md',
     'docs/evidence/COMMUNITY-OPTIMIZATION-20261102.md',
     'docs/evidence/benchmark-results/20261102-community-screens.json',

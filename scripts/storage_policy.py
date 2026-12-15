@@ -69,6 +69,9 @@ def verify_storage(profile, root=ROOT):
             devices[device] = expected
         elif devices[device] != expected:
             raise RuntimeError('One device cannot satisfy conflicting per-file transport requirements.')
+    if profile['id'] in ('deepseek-v4.1-flash-maya', 'deepseek-v4.1-flash-strata'):
+        if len(files) != 7 or len(devices) != 1 or set(devices.values()) != {'nvme'}:
+            raise RuntimeError('All seven DeepSeek shards must share one NVMe device')
     return {'profile': profile['id'], 'resolved_directory': str(folder),
             'transport': storage['required_transport'], 'devices': sorted(devices), 'weight_files': len(files)}
 

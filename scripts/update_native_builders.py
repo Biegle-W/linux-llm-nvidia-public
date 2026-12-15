@@ -220,6 +220,15 @@ def native(root,component,revision,directory,source,log,receipt):
     p.write_text(transformed)
     receipt['directories'].append({'target':str(old),'candidate':str(source)})
     binaries = [build/'maya']
+    if 'deepseek-v4.1-flash-maya' in component['profiles']:
+        target = root / 'config/deepseek-1214-runtime.json'
+        manifest = json.loads(target.read_text())
+        for relative in ('build/maya-ds4', 'serve/server.py'):
+            manifest['engines']['maya']['runtimes/project-maya/' + relative] = sha(source / relative)
+        staged = directory / target.name
+        write_json(staged, manifest)
+        file_action(receipt, target, staged)
+        binaries.append(build/'maya-ds4')
     receipt['artifacts'] = [{'path':str(p),'sha256':sha(p)} for p in binaries]
 
 

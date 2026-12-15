@@ -26,13 +26,13 @@ Base URL `http://127.0.0.1:10100/v1` (or the server's Tailscale address) with `A
 
 ## Guards
 
-Every entry runs under the per-entry worker RAM budget in the registry (`worker_memory_gib`; 87.77 GiB soft / 89.77 GiB hard for all seven text routes), with a 2 GiB host-available floor and GPU temperature and pressure/swap watches in `scripts/inference_swap_guard.py`. Policy background: [INFERENCE-SWAP-POLICY.md](../docs/INFERENCE-SWAP-POLICY.md).
+Every entry runs under the per-entry worker RAM budget in the registry (`worker_memory_gib`; 87.77 GiB soft / 89.77 GiB hard for all nine text routes), with a 2 GiB host-available floor and GPU temperature and pressure/swap watches in `scripts/inference_swap_guard.py`. Policy background: [INFERENCE-SWAP-POLICY.md](../docs/INFERENCE-SWAP-POLICY.md).
 
 ## Desktop shortcuts and commands
 
 - Shortcuts: **HyperQwen vLLM**, **SGLang**, **Strata** (pick Flash-Next or DeepSeek, then open Strata's web UI on port 10000), **Maya** (pick GLM or DeepSeek, same port), **DeepSeek Harness**. All go through the router. Icon sources: [assets/icons/README.md](../assets/icons/README.md).
 - PATH commands: `llm-hyperqwen`, `llm-sglang`, `llm-strata`, `llm-maya` (accept `--model <id>`; Strata/Maya accept `--web`) and `dsh`.
-- `scripts/start_model.sh qwen | qwen27b [hyperqwen|sglang] | glm | inkling | hy4 | qwen4` loads an entry through the router.
+- `scripts/start_model.sh qwen | qwen27b [hyperqwen|sglang] | glm | inkling | hy4 | deepseek-maya | deepseek-strata | qwen4` loads an entry through the router.
 - Native UI setting changes only affect the private generated run config; maintained settings live in the registry.
 
 ## Install and maintenance

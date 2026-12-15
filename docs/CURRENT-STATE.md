@@ -1,10 +1,10 @@
 # Current state — December 14, 2026
 
-NVIDIA serves six underlying models through seven shared API names, including Hy4 Strata. Hy4 Maya-L and both DeepSeek Flash 1017 routes retired on December 14. The stored quality scores below describe the models tested at the time. Saved DSH selections for Hy4 Maya-L now use Hy4 Strata.
+NVIDIA serves seven underlying models through nine API names. Seven names are shared, and two NVIDIA routes serve DeepSeek Flash 1214. Hy4 Maya-L and both DeepSeek Flash 1017 routes retired on December 14. The stored quality scores below describe the models tested at the time. Saved DSH selections for Hy4 Maya-L now use Hy4 Strata.
 
 DeepSeek Harness 0.3.0-rc.2 runs on its own Node.js 24.24.0. The system Node installation is unchanged.
 
-## Seven enabled text routes (`/v1/models`)
+## Nine enabled text routes (`/v1/models`)
 
 | API id | Model / quant | Engine | Context | Weights (location, size) |
 |---|---|---|---:|---|
@@ -15,6 +15,8 @@ DeepSeek Harness 0.3.0-rc.2 runs on its own Node.js 24.24.0. The system Node ins
 | `inkling-strata` | Inkling 2 Mini 26B SQ-10 | Strata 0.2.31 (control 0.1.80, `strata-inkling` 0.1.73), both cards with automatic layer split | 131,072 | `models/strata/models/inkling-2-mini`, SATA, 10.5 GB |
 | `qwen4-35b-strata` | Qwen4-35B-A3B UD-IQ4_XS (Unsloth) | Strata 0.2.31 (signed `strata-q4-lite` 0.1.79 CUDA 13 + control 0.1.80) + DFlash2 drafter (Q8 pack, block-input tap, spec 6); both cards with automatic layer split, int8 K/V, 8,261 experts in VRAM in the December 14 check; thinking off by default | 131,072 | `models/strata/models/qwen4-35b-a3b`, SATA, 57.33 GB (32.04 GB source GGUF) |
 | `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B SQ-96 | Strata 0.2.31 (control 0.1.80), separate Hy4 engine 0.1.67 | 131,072 | `models/strata/models/hy4-flash`, NVMe, 158.10 GB |
+| `deepseek-v4.1-flash-maya` | DeepSeek V4.1 Flash 1214, AtomicChat GSQ-RCO IQ1_M | Maya 1.2.16 | 32,768 | 231.47 GB on NVMe, shared across both engines |
+| `deepseek-v4.1-flash-strata` | Same checkpoint | Strata 0.2.13, DSV4.1 0.1.59 | 32,768 | Same seven shards including Engram |
 
 Every entry runs under 87.77 GiB soft / 89.77 GiB hard worker RAM with 2 GiB host reserve. ComfyUI image (Qwen Turbo, FLUX3 Klein, MiniMax H3 Image) and video (Wan 2.2 5B, LTX 2.3 Mesh) entries run from desktop launchers; see [COMFY-VIDEO-HD-ENTRIES-20261105.md](evidence/COMFY-VIDEO-HD-ENTRIES-20261105.md).
 
@@ -26,7 +28,7 @@ Last long-prompt speeds for `flash-next-strata` (Nov 7 on Strata 0.2.11, no cach
 
 ## Main quality ranking: rank tier
 
-**Main quality ranking.** Flash-Next scored 38/45. Both Qwen3.8-27B routes scored 37/45. The differences among these three were inconclusive after adjusting for multiple comparisons. The shared rank tier counts strict correct answers on the first 45 frozen items, including the 30-item core. Ties share rank. Temperature 0, thinking off, 15 or 30 minutes after warm-up. Coverage varies across the 144 items. Eight routes ran on December 12–13. Qwen3.8-27B SGLang and DeepSeek Strata retain their December 4 main scores and November 24 tool scores. [Full results](WEBSITE-SUMMARY.md)
+**Main quality ranking.** Flash-Next scored 38/45. Both Qwen3.8-27B routes scored 37/45. The differences among these three were inconclusive after adjusting for multiple comparisons. DeepSeek Flash 1214 on Maya ranked fourth at 33/45, with 24/30 on the core. Strata scored 25/30 on the core and reached item 35 in 30 minutes, short of the 45 required for a rank. The shared rank tier counts strict correct answers on the first 45 frozen items, including the 30-item core. Ties share rank. Temperature 0, thinking off, 15 or 30 minutes after warm-up. Coverage varies across the 144 items. The other routes retain their December 4 and December 12–13 measurements. The tool-use scores for DeepSeek are from the retired 1017 checkpoint. [Full results](WEBSITE-SUMMARY.md)
 
 ## Tool-calling ranking: short tool-use test
 
