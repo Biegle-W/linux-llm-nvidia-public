@@ -20,7 +20,7 @@ def load(name, path):
 
 class TelaEntryTests(unittest.TestCase):
     def test_engine_and_ffmpeg_are_pinned_inside_runtimes(self):
-        self.assertEqual(CONFIG['version'], 'v0.5.20')
+        self.assertEqual(CONFIG['version'], 'v0.5.21')
         self.assertRegex(CONFIG['release_asset_sha256'], '^[0-9a-f]{64}$')
         self.assertEqual(set(CONFIG['binary_sha256']), {'bin/tela', 'lib/libtela.so'})
         self.assertTrue(CONFIG['runtime'].startswith('runtimes/tela/'))

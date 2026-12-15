@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Maya, ComfyUI and Tela — December 15, 2026
+
+GLM and DeepSeek passed short tool calls before and after the upgrade to Maya 1.2.18. Both workers unloaded cleanly. ComfyUI 0.49.0 passed seven checks across the image and video environments. Tela 0.5.21 passed image generation, video generation and shutdown checks. We kept the previous runtimes for rollback. Quality rankings are unchanged.
+
 ## Benchmark and setup guides — December 15, 2026
 
 The [overview](../README.md) now compares speed, storage and quality by workload. The [Linux setup guide](LOCAL-SETUP.md) walks through Inkling on the two Ampere cards and distinguishes standalone use from the board-specific router. [Measurement notes](BENCHMARK-REPORTING.md) explain which results can be compared. No serving settings or measured scores changed.

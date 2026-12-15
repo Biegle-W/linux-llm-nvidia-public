@@ -13,7 +13,7 @@ What can two unequal Ampere cards run together? These measurements come from **o
 
 ## Speed and storage
 
-December 14, 2026 snapshot. Each row is a short DeepSeek Harness (DSH) tool call with roughly 5,400–7,000 prompt tokens. **Prefill** measures prompt processing. **First token** measures the wait once the worker is loaded. **Decode** measures generation. The table uses engine rates, rounded for readability. [Client streaming rates, cache counts and measurement dates](docs/WEBSITE-SUMMARY.md#speed-standard-short-tool-call-check) are recorded separately.
+December 15, 2026 snapshot. Each row is a short DeepSeek Harness (DSH) tool call with roughly 5,400–7,000 prompt tokens. **Prefill** measures prompt processing. **First token** measures the wait once the worker is loaded. **Decode** measures generation. The table uses engine rates, rounded for readability. [Client streaming rates, cache counts and measurement dates](docs/WEBSITE-SUMMARY.md#speed-standard-short-tool-call-check) are recorded separately.
 
 | Model / quant | Engine | Prefill (tok/s) | First token (s) | Decode (tok/s) | Context (tokens) | Weights (GB) | Drive |
 |---|---|---:|---:|---:|---:|---:|---|
@@ -26,12 +26,12 @@ December 14, 2026 snapshot. Each row is a short DeepSeek Harness (DSH) tool call
 | **Reads from NVMe during generation** | | | | | | | |
 | Qwen3.8 Flash-Next IQ3_XXS | Strata + MTP | 1,153.3 | 5.02 | 58.2 | 131,072 | 75.84 | NVMe |
 | Hy4-Flash SQ-96 | Strata | 212.8 | 26.53 | 22.4 | 131,072 | 158.10 | NVMe |
-| GLM-5.3 Flash Maya-S24 | Maya | 504.7 | 10.98 | 13.7 | 65,536 | 94.70 | NVMe |
-| DeepSeek V4.1 Flash 1214 IQ1_M | Maya | 317.5 | 20.98 | 10.3 | 32,768 | 231.47 | NVMe |
+| GLM-5.3 Flash Maya-S24 | Maya | 530.5 | 11.07 | 14.3 | 65,536 | 94.70 | NVMe |
+| DeepSeek V4.1 Flash 1214 IQ1_M | Maya | 296.6 | 22.27 | 11.9 | 32,768 | 231.47 | NVMe |
 | DeepSeek V4.1 Flash 1214 IQ1_M | Strata | 393.9 | 16.24 | 13.8 | 32,768 | 231.47 | NVMe |
 
 - **Disk planning.** Sizes are decimal GB of base weights. Count each Qwen 27B and DeepSeek pair once. Qwen4 takes 57.33 GB with its packs. Hy4 keeps experts in RAM and reads Engram rows from NVMe.
-- **Measurement limits.** These are single runs. SGLang was measured November 5, GLM December 13 and the remaining routes December 14. Context is the configured limit. These prompts exercise only part of it.
+- **Measurement limits.** These are single runs. SGLang was measured November 5, both Maya routes December 15 and the remaining routes December 14. Context is the configured limit. These prompts exercise only part of it.
 - **Reproduction.** See [engine builds and paths](docs/CURRENT-STATE.md#nine-enabled-text-routes-v1models), [weight placement](docs/STORAGE-POLICY.md#current-placement) and [machine-readable settings](config/maintained-profiles.json).
 
 ## Quality ranking
