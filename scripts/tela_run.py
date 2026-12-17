@@ -12,6 +12,7 @@ the shared ComfyUI cgroup limits and guards and stops after 600 s idle.
 from pathlib import Path
 import argparse
 import base64
+import errno
 import hashlib
 import json
 import os
@@ -35,6 +36,29 @@ IMAGE_PROMPT = ('A detailed editorial photograph of a small red fox standing in 
                 'A softly blurred forest fills the background. Natural colors, realistic anatomy, no text, square composition.')
 VIDEO_PROMPT = ('A red fox standing in snow slowly turns its head toward the camera and blinks. Gentle snowflakes drift through the air. '
                 'Static camera, natural sunrise light, realistic smooth motion.')
+
+
+def check_port(host, port):
+    """Allow a previous Tela worker's TIME_WAIT sockets to expire before reserving GPUs."""
+    deadline = time.monotonic() + 70
+    waiting = False
+    while True:
+        with socket.socket() as probe:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                probe.bind((host, port))
+                return
+            except OSError as exc:
+                if exc.errno != errno.EADDRINUSE or time.monotonic() >= deadline:
+                    raise
+                rows = subprocess.check_output(
+                    ['ss', '-Htan', f'( sport = :{port} )'], text=True, timeout=3).splitlines()
+                if not rows or any(row.split()[:1] != ['TIME-WAIT'] for row in rows):
+                    raise
+        if not waiting:
+            print('Waiting for previous Tela connections to close.', flush=True)
+            waiting = True
+        time.sleep(1)
 
 
 def digest(path):
@@ -135,9 +159,7 @@ def main():
               json.dumps(comfy['guard_policy']), flush=True)
         verify_install(config)
         host, port = config['listen'].rsplit(':', 1)
-        with socket.socket() as probe:
-            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            probe.bind((host, int(port)))
+        check_port(host, int(port))
         lock = dict(owner='tela-minimax-h3', pid=os.getpid(), unit=UNIT, nonce=uuid.uuid4().hex, started=time.time())
         fd = os.open(ROOT / 'data/GPU-LOCK', os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         with os.fdopen(fd, 'w') as stream:

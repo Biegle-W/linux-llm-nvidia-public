@@ -19,8 +19,30 @@ def load(name, path):
 
 
 class TelaEntryTests(unittest.TestCase):
+    def test_port_wait_is_bounded_and_refuses_listeners(self):
+        with mock.patch('sys.path', [str(ROOT / 'scripts'), *sys.path]):
+            launcher = load('tela_port_test', 'scripts/tela_run.py')
+        busy = OSError(launcher.errno.EADDRINUSE, 'busy')
+        with mock.patch.object(launcher.socket, 'socket') as sock, \
+             mock.patch.object(launcher.subprocess, 'check_output') as states, \
+             mock.patch.object(launcher.time, 'sleep') as sleep:
+            bind = sock.return_value.__enter__.return_value.bind
+            bind.side_effect = [busy, None]
+            states.return_value = 'TIME-WAIT 0 0 127.0.0.1:8765 127.0.0.1:55001'
+            launcher.check_port('127.0.0.1', 8765)
+            sleep.assert_called_once_with(1)
+            bind.side_effect = busy
+            with mock.patch.object(launcher.time, 'monotonic', side_effect=[0, 71]):
+                with self.assertRaises(OSError):
+                    launcher.check_port('127.0.0.1', 8765)
+            for output in ('', 'TIME-WAIT 0 0\nLISTEN 0 0', 'ESTAB 0 0'):
+                states.return_value = output
+                with self.assertRaises(OSError):
+                    launcher.check_port('127.0.0.1', 8765)
+            sleep.assert_called_once_with(1)
+
     def test_engine_and_ffmpeg_are_pinned_inside_runtimes(self):
-        self.assertEqual(CONFIG['version'], 'v0.5.21')
+        self.assertEqual(CONFIG['version'], 'v0.5.23')
         self.assertRegex(CONFIG['release_asset_sha256'], '^[0-9a-f]{64}$')
         self.assertEqual(set(CONFIG['binary_sha256']), {'bin/tela', 'lib/libtela.so'})
         self.assertTrue(CONFIG['runtime'].startswith('runtimes/tela/'))

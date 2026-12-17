@@ -5,14 +5,14 @@
   "status": "maintained-desktop-entry",
   "approved": "Owner, 2026-12-07 (\"add the Tela entry\"), after the trial in docs/evidence/TELA-H3-TRIAL-20261207.md",
   "source": "https://github.com/sfumato-ai/tela",
-  "version": "v0.5.21",
-  "tag_commit": "3509c75c85403cfd758709593e10f4d8c93d9992",
+  "version": "v0.5.23",
+  "tag_commit": "b834b2b1669332f6de59e2d8d4bc588e9e4aaf6c",
   "release_asset": "tela-linux-x86_64-cu134.tar.gz",
-  "release_asset_sha256": "591026dd4b57363c82c85073b246552e227e4feb3cea05c5776965d9efb3e7ec",
-  "runtime": "runtimes/tela/v0.5.21",
+  "release_asset_sha256": "ef45d6772aa52866d3db34d156c29444f06104d855ac7333657a1174d8f0fe80",
+  "runtime": "runtimes/tela/v0.5.23",
   "binary_sha256": {
-    "bin/tela": "6f6784e8f05f90885bdb00301cceac6c88543be8a06b35109468b21875f306b4",
-    "lib/libtela.so": "d74542f1838859b41142fe85281b6e8402025babc8c892cf6a4d9483ec144ff8"
+    "bin/tela": "2368ab23eb1c7f3c0f21b6db69d17647906c15bf6048dfbad147a3e1714da8be",
+    "lib/libtela.so": "4a0102fe9a8bba5b4f56978cfd714e14ac09111ed87ee825877d30a930cd5186"
   },
   "ffmpeg": {
     "directory": "runtimes/tela/ffmpeg-9.0.1/bin",
@@ -22,7 +22,7 @@
       "ffprobe": "59e81a320a5da37e8f12b61035bb88479cc54d7331f2f5a6f0a9db9b798e56c0"
     }
   },
-  "cache_directory": "runtimes/tela/cache-v0.5.21",
+  "cache_directory": "runtimes/tela/cache-v0.5.23",
   "checkpoint_directory": "models/tela-h3",
   "required_transport": "sata",
   "files": [
@@ -128,5 +128,5 @@
   "unit": "llm-tela-h3.service",
   "desktop_launcher": "Tela MiniMax H3.desktop",
   "validation": "short: one 1024 image and one 512x288x39 video through the served API, owned stop, both cards back to 1 MiB",
-  "licence": "Tela: Sfumato Source-Available Community License 1.0 (runtimes/tela/v0.5.21/LICENSE; commercial use needs a separate licence). MiniMax H3 weights: MiniMax community licence (territory and commercial limits, see docs/evidence/MINIMAX-H3-IMAGE-20261115.md)"
+  "licence": "Tela: Business Source License 1.1 (runtimes/tela/v0.5.23/LICENSE; see the Additional Use Grant for eligibility and restrictions). MiniMax H3 weights: MiniMax community licence (territory and commercial limits, see docs/evidence/MINIMAX-H3-IMAGE-20261115.md)"
 }
