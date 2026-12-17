@@ -4,7 +4,7 @@
 
 Last updated: 2026-12-17
 
-NVIDIA serves nine text routes including two DeepSeek Flash 1214 entries after retiring Hy4 Maya-L and both DeepSeek 1017 routes on December 14. The benchmark coordinator now checks worker release between runs. The published scores retain their measurement dates. ComfyUI 0.49.0 passed the short image and video checks. Tela 0.5.21 offers separate image and video launches on the NVIDIA desktop.
+NVIDIA serves nine text routes including two DeepSeek Flash 1214 entries after retiring Hy4 Maya-L and both DeepSeek 1017 routes on December 14. The benchmark coordinator now checks worker release between runs. The published scores retain their measurement dates. ComfyUI 0.49.0 passed the short image and video checks. Tela 0.5.23 offers separate image and video launches on the NVIDIA desktop.
 
 This file supplies the NVIDIA tables on the biegle.ca test-results page. Since 2026-12-04 the main quality ranking on both servers is the shared **rank tier** (`benchmarks/shared/rank/`); the **short tool-use test** (shared item list since 2026-11-26) is the tool-calling ranking, and the 390-item test is archived. It is updated in the same commit as any change to the router or results.
 

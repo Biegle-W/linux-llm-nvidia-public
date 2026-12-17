@@ -4,9 +4,13 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Tela 0.5.23 switching fix — December 17, 2026
+
+After the initial hold, [Tela 0.5.23](https://github.com/sfumato-ai/tela/releases/tag/v0.5.23) passed consecutive image, video and image launches. The launcher now waits for closed connections to expire before reserving GPUs and refuses a live listener. The single 1024² image and 512×288 video renders took 2.87 and 7.15 seconds, excluding startup.
+
 ## NVIDIA daily update — December 17, 2026
 
-[Maya 1.2.22](https://github.com/mw00/project-maya/releases/tag/v1.2.22) passed GLM and DeepSeek validation. [Strata 0.2.33](https://github.com/Niko1221/Strata/releases/tag/v0.2.33) passed all four managed routes with signed control and engines 0.1.83. DeepSeek Strata stayed on 0.2.13. [DSH rc.4](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.4) passed a separate Qwen4 comparison on the new Strata build. [Tela 0.5.23](https://github.com/sfumato-ai/tela/releases/tag/v0.5.23) rendered both outputs individually. Immediate mode switching failed while the previous connections were closing, so 0.5.21 remains installed.
+[Maya 1.2.22](https://github.com/mw00/project-maya/releases/tag/v1.2.22) passed GLM and DeepSeek validation. [Strata 0.2.33](https://github.com/Niko1221/Strata/releases/tag/v0.2.33) passed all four managed routes with signed control and engines 0.1.83. DeepSeek Strata stayed on 0.2.13. [DSH rc.4](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.4) passed a separate Qwen4 comparison on the new Strata build. [Tela 0.5.23](https://github.com/sfumato-ai/tela/releases/tag/v0.5.23) rendered both outputs individually. Immediate mode switching failed while the previous connections were closing, so the first run restored 0.5.21 pending the switching fix.
 
 ## Maya, ComfyUI and Tela — December 15, 2026
 
