@@ -12,17 +12,17 @@
     "evidence": "docs/evidence/ENGINE-REFRESH-AND-WEIGHT-SHARING-20261105.md"
   },
   "maya": {
-    "source_commit": "93ddad856324336db93302e4c309b82cbf75d31f",
-    "qualified_on": "2026-12-15T10:56:56",
+    "source_commit": "223fb900e78bd4bca0eb41e987428686c353c1ce",
+    "qualified_on": "2026-12-17T10:51:57",
     "method": "hands-on short DSH check (validation test only, owner December 4)",
-    "note": "Maya 1.2.18. GLM and DeepSeek passed paired DSH checks and owned unloads.",
+    "note": "Maya 1.2.22. GLM and DeepSeek passed paired DSH checks and owned unloads.",
     "evidence": "docs/DAILY-ENGINE-UPDATES.md"
   },
   "strata": {
-    "source_commit": "53f58154dc32c889d34be7ccd2a0985fc4fa97c7",
-    "qualified_on": "2026-12-14T10:40:23",
+    "source_commit": "4f07a6b1821ddb9f367ed113d68341d7761b1ceb",
+    "qualified_on": "2026-12-17T11:01:32",
     "method": "hands-on short DSH check (validation test only, owner December 4)",
-    "note": "Signed Strata 0.2.31, control 0.1.80 for Qwen4 (q4-lite 0.1.79 with DFlash2), Flash-Next (Qwen 0.1.73), Inkling (0.1.73) and Hy4 (0.1.67). DeepSeek stays on 0.2.13.",
+    "note": "Signed Strata 0.2.33 feed 158, control and all four managed engines 0.1.83. DeepSeek stays on 0.2.13.",
     "evidence": "docs/DAILY-ENGINE-UPDATES.md"
   }
 }

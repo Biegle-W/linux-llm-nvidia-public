@@ -325,6 +325,16 @@ def strata_shape_package(feed, shape, engine_directory=None):
     matches = [p for p in packages if
                (p['shape'], p['platform'], p['backend'], p['variant']) ==
                (shape, 'linux-x86_64', 'cuda', 'cuda13')]
+    if shape == 'q4_lite' and len(matches) > 1:
+        # The feed can retain a fallback for older controls alongside the current engine.
+        control = feed.get('control', {}).get('version', '')
+        def version(value):
+            if not isinstance(value, str) or not re.fullmatch(r'[0-9]+[.][0-9]+[.][0-9]+', value):
+                raise RuntimeError('Invalid Strata runtime version')
+            return tuple(map(int, value.split('.')))
+        current = version(control)
+        matches = [p for p in matches if p.get('version') == control and
+                   (p.get('min_runtime') is None or version(p['min_runtime']) <= current)]
     if len(matches) != 1:
         raise RuntimeError(f'Ambiguous/missing Strata feed entry for shape {shape}')
     package = matches[0]
@@ -386,6 +396,21 @@ def stage_qwen4(root, directory, candidate, receipt, feed, release, revision):
     staged = directory / path.name
     write_json(staged, pins)
     file_action(receipt, path, staged)
+
+
+def pin_shape_files(manifest, folder, shape, package):
+    """Pin the verified package using the same runtime file set as startup."""
+    from hy4_flash_strata_runtime import ENGINE_FILES as hy4_files
+    from inkling_strata_runtime import ENGINE_FILES as inkling_files
+    required = {'hy4': hy4_files, 'inkling2': inkling_files}[shape]
+    build = json.loads((folder / 'BUILD.json').read_text())
+    if build['shape'] != shape or build['version'] != package['version']:
+        raise RuntimeError('Strata shape build identity mismatch')
+    manifest['engine_package'] = Path(package['url']).name
+    manifest['engine_build_id'] = build['commit'] + '+cuda' + build['cuda']
+    if 'engine_commit' in manifest:
+        manifest['engine_commit'] = build['commit']
+    manifest['engine_files_sha256'] = {name: sha(folder / name) for name in sorted(required)}
 
 
 def signed_strata(root,component,revision,directory,source,log,receipt):
@@ -507,10 +532,7 @@ for shape in ('inkling2','hy4','q4_lite'):
             receipt['directories'].append({'target':str(target_dir),'candidate':str(eng_dir)})
             mpath=root/manifest_rel;manifest=json.loads(mpath.read_text())
             manifest.update(release=release['tag_name'],engine_version=ver,engine_directory=dest_rel)
-            if 'engine_files_sha256' in manifest:
-                manifest['engine_files_sha256']={
-                    p.relative_to(eng_dir).as_posix():sha(p) for p in sorted(eng_dir.rglob('*')) if p.is_file()
-                }
+            pin_shape_files(manifest, eng_dir, shape, pkg)
             m_cand=directory/Path(manifest_rel).name;write_json(m_cand,manifest)
             file_action(receipt,mpath,m_cand)
             exe_name=Path(cfg['exe']).name
