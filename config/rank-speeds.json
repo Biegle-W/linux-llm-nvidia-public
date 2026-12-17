@@ -4,11 +4,11 @@
   "qwen4-35b-strata": {
    "class": "large",
    "budget_min": 30,
-   "decode_tok_s": 139.5,
-   "prefill_tok_s": 2509,
+   "decode_tok_s": 144.4,
+   "prefill_tok_s": 3859.4,
    "overhead_s": 0.2,
    "verbosity": 1.0,
-   "source": "docs/evidence/QWEN4-35B-A3B-STRATA-ENTRY-20261204.md, router validation (2026-12-04)"
+   "source": "NVIDIA production DSH 2026-12-17"
   },
   "qwen3.8-27b-vllm": {
    "class": "small",
@@ -31,46 +31,46 @@
   "qwen3.8-flash-next-strata": {
    "class": "small",
    "budget_min": 15,
-   "decode_tok_s": 57.1,
-   "prefill_tok_s": 1169,
+   "decode_tok_s": 54.6,
+   "prefill_tok_s": 1097.4,
    "overhead_s": 0.2,
    "verbosity": 1.0,
-   "source": "flash-next-strata daily smoke 2026-12-04 (DSH tool-benchmark, router)"
+   "source": "NVIDIA production DSH 2026-12-17"
   },
   "inkling-2-mini-strata": {
    "class": "small",
    "budget_min": 15,
-   "decode_tok_s": 65.6,
-   "prefill_tok_s": 2130,
+   "decode_tok_s": 65.1,
+   "prefill_tok_s": 2066.7,
    "overhead_s": 0.2,
    "verbosity": 1.0,
-   "source": "inkling-strata daily smoke 2026-12-04 (DSH tool-benchmark, router)"
+   "source": "NVIDIA production DSH 2026-12-17"
   },
   "glm-5.3-flash-maya": {
    "class": "large",
    "budget_min": 30,
-   "decode_tok_s": 14.3,
-   "prefill_tok_s": 530.5,
+   "decode_tok_s": 13.9,
+   "prefill_tok_s": 509.4,
    "overhead_s": 0.2,
    "verbosity": 1.0,
-   "source": "Maya 1.2.18 production DSH 2026-12-15"
+   "source": "NVIDIA production DSH 2026-12-17"
   },
   "hy4-flash-strata": {
    "class": "large",
    "budget_min": 30,
-   "decode_tok_s": 26.0,
-   "prefill_tok_s": 212,
+   "decode_tok_s": 25.7,
+   "prefill_tok_s": 222.5,
    "overhead_s": 0.2,
    "verbosity": 1.0,
-   "source": "hy4-flash-strata daily smoke 2026-12-04 (DSH tool-benchmark, router)"
+   "source": "NVIDIA production DSH 2026-12-17"
   },
   "deepseek-v4.1-flash-maya": {
    "budget_min": 30,
-   "decode_tok_s": 11.9,
-   "prefill_tok_s": 296.6,
+   "decode_tok_s": 13.1,
+   "prefill_tok_s": 297.1,
    "overhead_s": 0.2,
    "verbosity": 1.0,
-   "source": "Maya 1.2.18 production DSH 2026-12-15",
+   "source": "NVIDIA production DSH 2026-12-17",
    "class": "large"
   },
   "deepseek-v4.1-flash-strata": {

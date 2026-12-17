@@ -7,31 +7,31 @@ What can two unequal Ampere cards run together? These measurements come from **o
 | If you want… | Start with | Why |
 |---|---|---|
 | A small first download | [Inkling 2 Mini on Strata](docs/LOCAL-SETUP.md#2-stage-inkling-on-sata) | One 10.47 GB file, automatic split across both cards |
-| Fast replies | Qwen4 35B on Strata | 118.8 tokens/s with DFlash2, 1.67 s to first token after load |
+| Fast replies | Qwen4 35B on Strata | 144.4 tokens/s with DFlash2, 1.67 s to first token after load |
 | The highest measured quality score | Flash-Next on Strata | 38/45, one answer ahead of both Qwen 27B engines |
 | A large model streamed from NVMe | [DeepSeek Flash 1214](docs/LOCAL-SETUP.md#larger-models) | Two engines share one 231.47 GB checkpoint |
 
 ## Speed and storage
 
-December 15, 2026 snapshot. Each row is a short DeepSeek Harness (DSH) tool call with roughly 5,400–7,000 prompt tokens. **Prefill** measures prompt processing. **First token** measures the wait once the worker is loaded. **Decode** measures generation. The table uses engine rates, rounded for readability. [Client streaming rates, cache counts and measurement dates](docs/WEBSITE-SUMMARY.md#speed-standard-short-tool-call-check) are recorded separately.
+December 17, 2026 snapshot. Each row is a short DeepSeek Harness (DSH) tool call with roughly 5,400–7,300 prompt tokens. **Prefill** measures prompt processing. **First token** measures the wait once the worker is loaded. **Decode** measures generation. The table uses engine rates, rounded for readability. [Client streaming rates, cache counts and measurement dates](docs/WEBSITE-SUMMARY.md#speed-standard-short-tool-call-check) are recorded separately.
 
 | Model / quant | Engine | Prefill (tok/s) | First token (s) | Decode (tok/s) | Context (tokens) | Weights (GB) | Drive |
 |---|---|---:|---:|---:|---:|---:|---|
 | **GPU resident** | | | | | | | |
-| Inkling 2 Mini SQ-10 | Strata | 2,136.7 | 3.32 | 65.5 | 131,072 | 10.47 | SATA |
+| Inkling 2 Mini SQ-10 | Strata | 2,066.7 | 3.58 | 65.1 | 131,072 | 10.47 | SATA |
 | Qwen3.8 27B AutoRound INT4 | HyperQwen / vLLM | 2,201.0 | 2.66 | 63.7 | 86,016 | 15.79 | SATA |
 | Qwen3.8 27B AutoRound INT4 | SGLang | 2,219.5 | 2.79 | 60.1 | 57,344 | 15.79 | SATA |
 | **GPU and host RAM** | | | | | | | |
-| Qwen4 35B-A3B UD-IQ4_XS | Strata + DFlash2 | 3,848.6 | 1.67 | **118.8** | 131,072 | 32.04 | SATA |
+| Qwen4 35B-A3B UD-IQ4_XS | Strata + DFlash2 | 3,859.4 | 1.67 | **144.4** | 131,072 | 32.04 | SATA |
 | **Reads from NVMe during generation** | | | | | | | |
-| Qwen3.8 Flash-Next IQ3_XXS | Strata + MTP | 1,153.3 | 5.02 | 58.2 | 131,072 | 75.84 | NVMe |
-| Hy4-Flash SQ-96 | Strata | 212.8 | 26.53 | 22.4 | 131,072 | 158.10 | NVMe |
-| GLM-5.3 Flash Maya-S24 | Maya | 530.5 | 11.07 | 14.3 | 65,536 | 94.70 | NVMe |
-| DeepSeek V4.1 Flash 1214 IQ1_M | Maya | 296.6 | 22.27 | 11.9 | 32,768 | 231.47 | NVMe |
+| Qwen3.8 Flash-Next IQ3_XXS | Strata + MTP | 1,097.4 | 5.58 | 54.6 | 131,072 | 75.84 | NVMe |
+| Hy4-Flash SQ-96 | Strata | 222.5 | 26.79 | 25.7 | 131,072 | 158.10 | NVMe |
+| GLM-5.3 Flash Maya-S24 | Maya | 509.4 | 11.54 | 13.9 | 65,536 | 94.70 | NVMe |
+| DeepSeek V4.1 Flash 1214 IQ1_M | Maya | 297.1 | 22.25 | 13.1 | 32,768 | 231.47 | NVMe |
 | DeepSeek V4.1 Flash 1214 IQ1_M | Strata | 393.9 | 16.24 | 13.8 | 32,768 | 231.47 | NVMe |
 
 - **Disk planning.** Sizes are decimal GB of base weights. Count each Qwen 27B and DeepSeek pair once. Qwen4 takes 57.33 GB with its packs. Hy4 keeps experts in RAM and reads Engram rows from NVMe.
-- **Measurement limits.** These are single runs. SGLang was measured November 5, both Maya routes December 15 and the remaining routes December 14. Context is the configured limit. These prompts exercise only part of it.
+- **Measurement limits.** These are single runs. SGLang was measured November 5, HyperQwen and DeepSeek Strata December 14 and the six remaining routes December 17. Context is the configured limit. These prompts exercise only part of it.
 - **Reproduction.** See [engine builds and paths](docs/CURRENT-STATE.md#nine-enabled-text-routes-v1models), [weight placement](docs/STORAGE-POLICY.md#current-placement) and [machine-readable settings](config/maintained-profiles.json).
 
 ## Quality ranking

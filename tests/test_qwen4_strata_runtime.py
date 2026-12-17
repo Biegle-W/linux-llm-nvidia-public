@@ -95,6 +95,21 @@ class Qwen4StrataRuntime(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             stage_qwen4(*args, self.pins['engine_commit'])
 
+    def test_select_q4_for_current_control_only_when_unambiguous(self):
+        from update_native_builders import strata_shape_package
+        old = dict(shape='q4_lite', platform='linux-x86_64', backend='cuda', variant='cuda13',
+                   version='0.1.79', min_runtime=None)
+        new = dict(old, version='0.1.83', min_runtime='0.1.81')
+        feed = dict(control=dict(version='0.1.83'), shape_engines=dict(packages=[new, old]))
+        self.assertEqual(strata_shape_package(feed, 'q4_lite'), new)
+        feed['shape_engines']['packages'].reverse()
+        self.assertEqual(strata_shape_package(feed, 'q4_lite'), new)
+        for packages in ([old, old], [new, new], [old, dict(new, min_runtime='0.1.84')],
+                         [old, dict(new, min_runtime='unknown')]):
+            feed['shape_engines']['packages'] = packages
+            with self.assertRaises(RuntimeError):
+                strata_shape_package(feed, 'q4_lite')
+
     def test_registry_matches_the_trial_arm(self):
         self.assertEqual(self.profile['selected_settings'], SETTINGS)
         self.assertEqual((self.profile['allocated_context'], self.profile['launch']), (131072, ['qwen4']))

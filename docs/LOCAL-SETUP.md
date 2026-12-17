@@ -91,7 +91,7 @@ PY
 
 ## 3. Run one engine
 
-Use [Strata's Linux distribution](https://github.com/Niko1221/Strata) with its CUDA 13 Inkling component. Check the publisher's signature and the [component manifest](../config/inkling-strata-runtime.json). The measured combination was Strata 0.2.31 with Inkling 0.1.73. The component and control have independent versions.
+Use [Strata's Linux distribution](https://github.com/Niko1221/Strata) with its CUDA 13 Inkling component. Check the publisher's signature and the [component manifest](../config/inkling-strata-runtime.json). The measured combination was Strata 0.2.33 with Inkling 0.1.83. The component and control have independent versions.
 
 For a standalone setup, select the local SQ-10 file and matching tokenizer in Strata. Use GPUs 0 and 1 in that order, automatic layer splitting, one sequence, drafting off and hidden thinking. Start with a modest context such as 8,192 for a first reply. The measured profile allocates 131,072. Look for two CUDA stages in the engine log and confirm that the experts fit in VRAM. Keep the server on loopback. Ask it to return the word `ready`, inspect both cards with `nvidia-smi`, and stop the engine before starting another service. A first reply verifies basic operation. [Benchmarking](BENCHMARK-REPORTING.md) requires the measured settings and protocol.
 

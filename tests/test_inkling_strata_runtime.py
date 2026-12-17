@@ -195,6 +195,32 @@ class InklingStrataRuntime(unittest.TestCase):
                 self.assertEqual(watch.phase(), phase)
                 status.assert_called_once_with('/status')
 
+    def test_signed_shape_pins_match_startup_with_license_files(self):
+        import inkling_strata_runtime as ink
+        import hy4_flash_strata_runtime as hy4
+        from update_native_builders import pin_shape_files
+        for shape, module in [('inkling2', ink), ('hy4', hy4)]:
+            with tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                for name in module.ENGINE_FILES | {'SYSTEM-LIBS.txt'}:
+                    (root / name).write_bytes(b'test')
+                (root / 'licenses').mkdir()
+                (root / 'licenses/LICENSE').write_bytes(b'license')
+                build = dict(shape=shape, commit='abc', cuda='13.0', version='0.1.83')
+                (root / 'BUILD.json').write_text(json.dumps(build))
+                manifest = dict(engine_commit='old')
+                pkg = dict(version='0.1.83', url='https://example.org/engine.tar.gz')
+                pin_shape_files(manifest, root, shape, pkg)
+                hy4.verify_hashes(root, manifest['engine_files_sha256'], module.ENGINE_FILES)
+                self.assertEqual(manifest['engine_package'], 'engine.tar.gz')
+                self.assertEqual(manifest['engine_commit'], 'abc')
+                self.assertEqual(manifest['engine_build_id'], 'abc+cuda13.0')
+                with self.assertRaises(RuntimeError):
+                    pin_shape_files(manifest, root, shape, dict(pkg, version='0.1.82'))
+                (root / 'BUILD.json').unlink()
+                with self.assertRaises(FileNotFoundError):
+                    pin_shape_files(manifest, root, shape, pkg)
+
     def test_signed_shape_feed_uses_component_manifest(self):
         from update_native_builders import strata_shape_package
         with tempfile.TemporaryDirectory() as folder:

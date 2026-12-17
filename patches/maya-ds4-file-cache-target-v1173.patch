@@ -112,8 +112,8 @@ index d7c263be..24171df5 100644
 --- a/src/ds4/ds4_model.cu
 +++ b/src/ds4/ds4_model.cu
 @@ -33,6 +33,7 @@
- #include "ds4_markov_q8.hpp"
  #include "ds4_multi_attn.hpp"
+ #include "ds4_mv_any.hpp"
  #include "ds4_os.hpp"
 +#include "bounded_file_cache.hpp"
  #include "ds4_part_net.hpp"

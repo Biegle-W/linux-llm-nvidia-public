@@ -2,15 +2,15 @@
   "schema": 1,
   "profile": "flash-next-strata",
   "engine": "strata (Qwen engine)",
-  "engine_version": "0.1.73",
-  "engine_build_id": "5fc48465d8f7+cuda13.0",
+  "engine_version": "0.1.83",
+  "engine_build_id": "158d71b461b2+cuda13.0",
   "engine_directory": "runtimes/strata-qwen/current",
-  "engine_binary_sha256": "56be46b0bca100d7d08fae9a5618e7081812ed87a2101ea6ef880c093fa04bbc",
+  "engine_binary_sha256": "6d488e7fc82e3e16cc3a1b7c7ab46ec3d8a57ea9fd655ff8cec8ec628829c339",
   "engine_files": 12,
-  "source": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-cuda-cuda13.tar.gz",
+  "source": "strata-engine-0.1.83-linux-x86_64-cuda-cuda13.tar.gz",
   "expert_profile": "runtimes/strata-qwen/expert-profile.bin",
   "expert_profile_sha256": "8f59b4aa8873209dff11c11e37bcda9529a1335b724a1afeea37bf6388975baf",
   "vision_reader": "the strata-vision binary of the Strata component store, engine 0.1.50 (path in the private preset)",
-  "manifest_sha256": "fd6857cf7c0ae10b184691c043cf2fbc82e4474e9232fd0e5e154340b10344e3",
-  "feed_sequence": 156
+  "manifest_sha256": "7dee722684e44f841c8dc576e6ed3b6b056f906a2c995d41ce4036b0718a878c",
+  "feed_sequence": 158
 }

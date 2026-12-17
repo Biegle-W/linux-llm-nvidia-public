@@ -1,4 +1,4 @@
-# Current state — December 15, 2026
+# Current state — December 17, 2026
 
 [Benchmark overview](../README.md) · [Setup guide](LOCAL-SETUP.md) · [Detailed results](WEBSITE-SUMMARY.md)
 
@@ -6,7 +6,7 @@ The first column below uses internal profile names. Use the [API name mapping](.
 
 NVIDIA serves seven underlying models through nine API names. Seven names are shared, and two NVIDIA routes serve DeepSeek Flash 1214. Hy4 Maya-L and both DeepSeek Flash 1017 routes retired on December 14. The stored quality scores below describe the models tested at the time. Saved DSH selections for Hy4 Maya-L now use Hy4 Strata.
 
-DeepSeek Harness 0.3.0-rc.2 runs on its own Node.js 24.24.0. The system Node installation is unchanged.
+DeepSeek Harness 0.3.0-rc.4 runs on its own Node.js 24.24.0. The system Node installation is unchanged.
 
 DeepSeek Flash 1214 uses a read-only DS4 expert profile and a 32 GB expert store on Maya or 64 GB on Strata. The quality ranking predates this tuning.
 
@@ -16,12 +16,12 @@ DeepSeek Flash 1214 uses a read-only DS4 expert profile and a 32 GB expert store
 |---|---|---|---:|---|
 | `qwen27b-hyperqwen` | Qwen3.8-27B AutoRound INT4 (fast heads, INT8 embedding) | HyperQwen-vLLM (vLLM 0.34.0, `5db33c8`) | 86,016 | `models/engine-tests/qwen38-27b-hyperqwen-fast`, SATA, 16 GB (shared with SGLang) |
 | `qwen27b-sglang` | same checkpoint | SGLang | 57,344 | same as above |
-| `flash-next-strata` | Qwen3.8-Flash-Next GSQ-RCO IQ3_XXS | Strata 0.2.31 (control 0.1.80, Qwen engine 0.1.73 in `runtimes/strata-qwen/current/`, daily signed updates) + MTP; layers 0-28 on the 3080, 29-47 + head on the 3080 Ti, stage-trimmed | 131,072 | `models/strata/models/IQ3_XXS`, NVMe, 76 GB |
-| `glm-maya` | GLM-5.3-Flash Maya-S24 | Maya 1.2.18 | 65,536 | `models/maya/Maya-S24`, NVMe, 94.70 GB served |
-| `inkling-strata` | Inkling 2 Mini 26B SQ-10 | Strata 0.2.31 (control 0.1.80, `strata-inkling` 0.1.73), both cards with automatic layer split | 131,072 | `models/strata/models/inkling-2-mini`, SATA, 10.5 GB |
-| `qwen4-35b-strata` | Qwen4-35B-A3B UD-IQ4_XS (Unsloth) | Strata 0.2.31 (signed `strata-q4-lite` 0.1.79 CUDA 13 + control 0.1.80) + DFlash2 drafter (Q8 pack, block-input tap, spec 6); both cards with automatic layer split, int8 K/V, 8,261 experts in VRAM in the December 14 check; thinking off by default | 131,072 | `models/strata/models/qwen4-35b-a3b`, SATA, 57.33 GB (32.04 GB source GGUF) |
-| `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B SQ-96 | Strata 0.2.31 (control 0.1.80), separate Hy4 engine 0.1.67 | 131,072 | `models/strata/models/hy4-flash`, NVMe, 158.10 GB |
-| `deepseek-v4.1-flash-maya` | DeepSeek V4.1 Flash 1214, AtomicChat GSQ-RCO IQ1_M | Maya 1.2.18 | 32,768 | 231.47 GB on NVMe, shared across both engines |
+| `flash-next-strata` | Qwen3.8-Flash-Next GSQ-RCO IQ3_XXS | Strata 0.2.33 (control 0.1.83, Qwen engine 0.1.83 in `runtimes/strata-qwen/current/`, daily signed updates) + MTP; layers 0-28 on the 3080, 29-47 + head on the 3080 Ti, stage-trimmed | 131,072 | `models/strata/models/IQ3_XXS`, NVMe, 76 GB |
+| `glm-maya` | GLM-5.3-Flash Maya-S24 | Maya 1.2.22 | 65,536 | `models/maya/Maya-S24`, NVMe, 94.70 GB served |
+| `inkling-strata` | Inkling 2 Mini 26B SQ-10 | Strata 0.2.33 (control 0.1.83, `strata-inkling` 0.1.83), both cards with automatic layer split | 131,072 | `models/strata/models/inkling-2-mini`, SATA, 10.5 GB |
+| `qwen4-35b-strata` | Qwen4-35B-A3B UD-IQ4_XS (Unsloth) | Strata 0.2.33 (signed `strata-q4-lite` 0.1.83 CUDA 13 + control 0.1.83) + DFlash2 drafter (Q8 pack, block-input tap, spec 6); both cards with automatic layer split, int8 K/V, 8,261 experts in VRAM in the December 14 check; thinking off by default | 131,072 | `models/strata/models/qwen4-35b-a3b`, SATA, 57.33 GB (32.04 GB source GGUF) |
+| `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B SQ-96 | Strata 0.2.33 (control 0.1.83), separate Hy4 engine 0.1.83 | 131,072 | `models/strata/models/hy4-flash`, NVMe, 158.10 GB |
+| `deepseek-v4.1-flash-maya` | DeepSeek V4.1 Flash 1214, AtomicChat GSQ-RCO IQ1_M | Maya 1.2.22 | 32,768 | 231.47 GB on NVMe, shared across both engines |
 | `deepseek-v4.1-flash-strata` | Same checkpoint | Strata 0.2.13, DSV4.1 0.1.59 | 32,768 | Same seven shards including Engram |
 
 Every entry runs under 87.77 GiB soft / 89.77 GiB hard worker RAM with 2 GiB host reserve. ComfyUI image (Qwen Turbo, FLUX3 Klein, MiniMax H3 Image) and video (Wan 2.2 5B, LTX 2.3 Mesh) entries run from desktop launchers; see [COMFY-VIDEO-HD-ENTRIES-20261105.md](evidence/COMFY-VIDEO-HD-ENTRIES-20261105.md).
