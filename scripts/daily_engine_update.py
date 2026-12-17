@@ -36,8 +36,11 @@ def start_ticks(pid):
 
 
 def release_owner(path, owner):
-    if path.exists() and json.loads(path.read_text()) == owner:
-        path.unlink()
+    try:
+        if json.loads(path.read_text()) == owner:
+            path.unlink()
+    except (OSError, ValueError):
+        return
 
 
 def validate_update_coverage(catalog, policy):

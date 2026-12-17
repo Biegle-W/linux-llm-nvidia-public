@@ -1,6 +1,13 @@
 """Short real DSH tool round trip, then owned unload. No context stress."""
 from pathlib import Path
 import argparse,json,os,time,uuid,tempfile,subprocess,urllib.request,urllib.error,sys
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
 p=argparse.ArgumentParser();p.add_argument('--model',required=True);p.add_argument('--require-followup',action='store_true');p.add_argument('--keep-loaded-on-pass',action='store_true');p.add_argument('--output',type=Path);p.add_argument('--updater-owner-file',type=Path);p.add_argument('--backend-model');p.add_argument('--fixture',type=Path);a=p.parse_args();os.umask(0o077)
 R=Path(__file__).resolve().parents[1];H=R/'data/harness-smoke';O=a.output or H/(str(time.time_ns())+'-'+a.model);O.mkdir(parents=True,exist_ok=False);state={'phase':'preflight','model':a.model,'pid':os.getpid(),'started':time.time()};owned=None;timing_tap=None
 k=(R/'data/local-api-key').read_text().strip();opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -20,21 +27,25 @@ try:
  updater_owner=None
  def verify_updater():
   from daily_update_owner import allowed_reservation
-  assert a.updater_owner_file.resolve()==(R/'data/GPU-LOCK').resolve(), 'Unexpected updater owner file'
-  assert allowed_reservation(a.updater_owner_file,updater_owner,R), 'Updater ownership changed'
-  if owned:assert prop('InvocationID')==owned, 'Worker ownership changed'
+  if not (a.updater_owner_file.resolve()==(R/'data/GPU-LOCK').resolve()):
+      raise RuntimeError('Unexpected updater owner file')
+  if not (allowed_reservation(a.updater_owner_file,updater_owner,R)):
+      raise RuntimeError('Updater ownership changed')
+  if owned:require(prop('InvocationID')==owned, 'Worker ownership changed')
  if a.updater_owner_file:
-  updater_owner=json.loads(a.updater_owner_file.read_text());verify_updater();assert a.backend_model
+  updater_owner=json.loads(a.updater_owner_file.read_text());verify_updater();require(a.backend_model, 'Updater backend missing')
   state['managed_by_updater']=True
  else:
-  assert not a.backend_model
-  health=req('/health');assert not (R/'data/GPU-LOCK').exists();assert not any(health.get(x) for x in ['busy','inflight','queued','loading_model','idle_unloading_model']),health
+  if a.backend_model:
+      raise RuntimeError('Unexpected backend selection')
+  health=req('/health');require(not (R/'data/GPU-LOCK').exists(), 'GPU already reserved');require(not any(health.get(x) for x in ['busy','inflight','queued','loading_model','idle_unloading_model']), health)
   state['phase']='selecting';save();req('/router/select',{'model':a.model})
- owned=prop('InvocationID');assert owned;state['invocation']=owned;state['ready_gpu_memory']=subprocess.check_output(['nvidia-smi','--query-gpu=memory.used,memory.free','--format=csv,noheader,nounits'],text=True).strip()
+ owned=prop('InvocationID');require(owned, 'Missing worker invocation ID');state['invocation']=owned;state['ready_gpu_memory']=subprocess.check_output(['nvidia-smi','--query-gpu=memory.used,memory.free','--format=csv,noheader,nounits'],text=True).strip()
  ready_free=[float(line.split(',')[1]) for line in state['ready_gpu_memory'].splitlines()]
  from inference_swap_guard import dense_gpu_free_mib
  gpu_floor=dense_gpu_free_mib(a.model)
- assert len(ready_free)==2 and all(value>=gpu_floor for value in ready_free),f'Readiness is below the selected two-GPU {gpu_floor} MiB free-memory floor'
+ if not (len(ready_free)==2 and all(value>=gpu_floor for value in ready_free)):
+     raise RuntimeError(f'Readiness is below the selected two-GPU {gpu_floor} MiB free-memory floor')
  # Metadata readiness can precede SGLang's native warmup request completion.
  # Exclude that request before taking the first-tool counter baseline.
  if a.model=='qwen27b-sglang':
@@ -50,9 +61,10 @@ try:
  from short_tool_metrics import ToolMetrics
  timing_tap=ToolMetrics(O,k,a.model,upstream_port=10000 if updater_owner else 10100,backend_model=a.backend_model,ownership_check=verify_updater if updater_owner else None,request_transform=transform_request)
  if a.fixture:
-  assert updater_owner, 'Fixed fixtures are reserved for owned updater qualification'
-  workspace=a.fixture.resolve();file=workspace/'proof.txt';assert file.is_file() and not file.is_symlink()
-  nonce=file.read_text().strip();assert nonce.startswith('NVIDIA_TOOL_OK_') and len(nonce)==47
+  if not (updater_owner):
+      raise RuntimeError('Fixed fixtures are reserved for owned updater qualification')
+  workspace=a.fixture.resolve();file=workspace/'proof.txt';require(file.is_file() and not file.is_symlink(), 'Unsafe tool fixture')
+  nonce=file.read_text().strip();require(nonce.startswith('NVIDIA_TOOL_OK_') and len(nonce)==47, 'Invalid tool fixture nonce')
  else:
   workspace=Path(tempfile.mkdtemp(prefix='nvidia-dsh-short-'));nonce='NVIDIA_TOOL_OK_'+uuid.uuid4().hex;file=workspace/'proof.txt';file.write_text(nonce+'\n');file.chmod(0o600)
  import yaml
@@ -91,7 +103,7 @@ try:
  calls=[e for e in events if e.get('type')=='tool_call' and e.get('tool')=='read']
  results=[e for e in events if e.get('type')=='tool_result' and e.get('status')=='completed' and e.get('callId') in {c['callId'] for c in calls} and nonce in str(e.get('result',''))]
  final=next((e.get('text','') for e in reversed(events) if e.get('type')=='final'),'')
- assert run.returncode==0 or stopped_after_tool or (calls and results),(run.returncode,(O/'stderr.txt').read_text()[-500:]);assert calls and results,'No completed actual read tool round trip';assert prop('InvocationID')==owned
+ require(run.returncode==0 or stopped_after_tool or (calls and results), 'DSH tool process failed');require(calls and results, 'No completed actual read tool round trip');require(prop('InvocationID')==owned, 'Worker ownership changed')
  if a.require_followup and nonce not in final:
   raise RuntimeError('Missing assistant follow-up using actual tool result')
  if a.require_followup and strict_round_trip and (run.returncode or not strict_round_trip(events,nonce)):

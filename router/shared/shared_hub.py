@@ -175,6 +175,11 @@ class Hub:
                     self.switching = False
                     self.cond.notify_all()
 
+    def rediscover(self, route):
+        with self.cond:
+            self.active = route
+            self.loading = None
+
     def forget(self):
         """The worker is gone (idle unload or an explicit unload)."""
         with self.cond:
@@ -427,7 +432,10 @@ class Handler(BaseHTTPRequestHandler):
         try:
             response = self.open_upstream(stack, route, path, data)
             self.hub.response_started()
-            payload = response.read()
+            limit = 32 * 1024 * 1024
+            payload = response.read(limit + 1)
+            if len(payload) > limit:
+                raise HubError(502, 'Backend response exceeds 32 MiB', 'response_too_large')
             if response.status >= 400:
                 payload = clean_error_body(payload, self.secrets())
             else:
@@ -493,7 +501,7 @@ class Handler(BaseHTTPRequestHandler):
             threading.Thread(target=keepalive, daemon=True).start()
             response = self.open_upstream(stack, route, path, data)
             self.hub.response_started()
-            if response.status >= 400 or 'text/event-stream' not in response.getheader('Content-Type', ''):
+            if response.status >= 400 or 'text/event-stream' not in response.getheader('Content-Type', '').lower():
                 first.set()
                 status = response.status if response.status >= 400 else 502
                 return write(sse_error(error_payload(response.read(65536), status, self.secrets()),

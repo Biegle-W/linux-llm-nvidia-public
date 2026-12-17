@@ -22,7 +22,7 @@ def dense_gpu_free_mib(profile_id):
 # Explicit maintained SSD-streaming profiles; unknown/dense profiles fail closed.
 SSD_STREAMING_PROFILES = frozenset({
     'deepseek-v4.1-flash-maya', 'deepseek-v4.1-flash-strata', 'flash-next-strata', 'glm-maya',
-    'hy4-flash-strata', 'qwen4-35b-strata',
+    'hy4-flash-strata',
 })
 # Bounded per-profile allowance above the recorded 12–13% full-PSI peaks.
 PRESSURE_15_PROFILES = frozenset({'flash-next-strata', 'deepseek-v4.1-flash-strata', 'deepseek-v4.1-flash-maya'})
@@ -148,8 +148,12 @@ def read_cgroup(group):
     pressure = {}
     for line in (group / 'memory.pressure').read_text().splitlines():
         fields = line.split()
+        if not fields:
+            raise TelemetryError('Missing pressure fields')
         pressure[fields[0]] = dict(part.split('=') for part in fields[1:])
     try:
+        if not math.isfinite(float(pressure['full']['avg10'])):
+            raise ValueError('Nonfinite pressure')
         return {'swap_in_pages': int(values['pswpin']), 'swap_out_pages': int(values['pswpout']),
                 'pressure_pct': float(pressure['full']['avg10']),
                 'swap_current_bytes': int((group / 'memory.swap.current').read_text())}
@@ -199,7 +203,7 @@ class WorkerWatch:
                         else 'vllm:num_requests_running')
                 values = [float(line.rsplit(' ', 1)[1]) for line in text.splitlines()
                           if line.startswith(name + '{') or line.startswith(name + ' ')]
-                if not values:
+                if not values or not all(math.isfinite(value) for value in values):
                     raise TelemetryError('Running-request gauge missing')
                 busy = any(value > 0 for value in values)
             else:

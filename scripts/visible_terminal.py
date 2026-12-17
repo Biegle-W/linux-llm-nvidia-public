@@ -309,6 +309,7 @@ def open_monitor(title, unit, logs=()):
             return
     except (OSError, ValueError, KeyError):
         pass
+    marker.unlink(missing_ok=True)
     command = ['/usr/bin/python3',
                str(Path(__file__).resolve()), 'watch', '--title', title, '--unit', unit]
     for log in logs:

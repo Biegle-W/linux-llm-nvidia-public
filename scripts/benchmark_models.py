@@ -32,7 +32,8 @@ def rank_idle(route=None, *, attempts=60, delay=5):
         _require_idle_gpus_and_router(ROOT)
         return
 
-    port = json.loads((ROOT / 'router/server.json').read_text()).get('gateway', {}).get('port', 10100)
+    server = json.loads((ROOT / 'router/server.json').read_text())
+    port = server.get('api_port', server.get('gateway', {}).get('port', 10100))
     busy = ('busy', 'queued', 'inflight', 'loading_model', 'switching',
             'admission_active', 'idle_unloading_model')
     released = False

@@ -33,11 +33,15 @@ cache.mkdir(parents=True, exist_ok=True)
 budget = comfy_worker_budget(comfy)
 require_host_capacity(dict(id='tela', minimum_usable_ram_gib=comfy['minimum_usable_ram_gib']))
 group = Path('/sys/fs/cgroup') / next(x.split(':', 2)[2].lstrip('/') for x in Path('/proc/self/cgroup').read_text().splitlines() if x.startswith('0:'))
-assert (group / 'memory.high').read_text().strip() == budget_limit_string(budget['high'])
-assert (group / 'memory.max').read_text().strip() == budget_limit_string(budget['max'])
-assert (group / 'memory.swap.max').read_text().strip() == 'max'
+if not ((group / 'memory.high').read_text().strip() == budget_limit_string(budget['high'])):
+    raise RuntimeError('MemoryHigh drift')
+if not ((group / 'memory.max').read_text().strip() == budget_limit_string(budget['max'])):
+    raise RuntimeError('MemoryMax drift')
+if not ((group / 'memory.swap.max').read_text().strip() == 'max'):
+    raise RuntimeError('MemorySwapMax drift')
 host, port = tela['listen'].rsplit(':', 1)
-assert host == '127.0.0.1', 'Tela serve stays on loopback'
+if not (host == '127.0.0.1'):
+    raise RuntimeError('Tela serve stays on loopback')
 runtime = ROOT / tela['runtime']
 env = {'CUDA_VISIBLE_DEVICES': tela['device']['cuda_visible_devices'], 'CUDA_DEVICE_ORDER': 'PCI_BUS_ID',
        'PATH': str(ROOT / tela['ffmpeg']['directory']) + ':' + str(runtime / 'bin') + ':/usr/bin:/bin',
@@ -78,7 +82,8 @@ try:
         try:
             with opener.open(f'http://{tela["listen"]}/health', timeout=2) as response:
                 health = json.load(response)
-            assert health.get('ok') is True and type(health.get('jobs_in_progress')) is int
+            if not (health.get('ok') is True and type(health.get('jobs_in_progress')) is int):
+                raise RuntimeError('Malformed Tela health response')
             busy = health['jobs_in_progress'] > 0 or health.get('jobs_queued', 0) > 0
             if health.get('renders') != renders:
                 renders = health.get('renders')
@@ -86,7 +91,7 @@ try:
             phase = 'inference' if busy else 'idle'
             ready = True
             missing_since = None
-        except (OSError, ValueError, AssertionError):
+        except (OSError, ValueError, RuntimeError):
             # The HTTP handler is single-threaded during a synchronous image render.
             now = time.monotonic()
             if missing_since is None:
@@ -98,7 +103,8 @@ try:
             last_activity = time.monotonic()
         try:
             counters = read_cgroup(group)
-            assert math.isfinite(counters['pressure_pct']) and counters['pressure_pct'] >= 0
+            if not (math.isfinite(counters['pressure_pct']) and counters['pressure_pct'] >= 0):
+                raise RuntimeError('Invalid pressure sample')
             reason = reason or guard.sample(time.monotonic(), phase, counters['swap_in_pages'], counters['swap_out_pages'], counters['pressure_pct'])
             available = next(int(x.split()[1]) for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:'))
             cards = parse_gpu_telemetry(subprocess.check_output(

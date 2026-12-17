@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## NVIDIA audit deployment — December 17, 2026
+
+The deployed changes cover signed update staging, rollback of new runtime directories, the dense benchmark unit, storage inventory, launcher safety and router recovery. Nine paired DSH checks and ComfyUI and Tela image and video renders passed. Shared router changes need separate AMD review. No AMD changes or archive removals were made.
+
 ## Tela 0.5.23 switching fix — December 17, 2026
 
 After the initial hold, [Tela 0.5.23](https://github.com/sfumato-ai/tela/releases/tag/v0.5.23) passed consecutive image, video and image launches. The launcher now waits for closed connections to expire before reserving GPUs and refuses a live listener. The single 1024² image and 512×288 video renders took 2.87 and 7.15 seconds, excluding startup.

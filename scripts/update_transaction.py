@@ -102,12 +102,15 @@ class Transaction:
         if target.is_symlink() or candidate.is_symlink():
             raise RuntimeError('Environment directory must not be a symlink')
         backup = target.with_name(target.name + '.before-' + self.path.parent.name)
-        if backup.exists(): raise RuntimeError('Environment preimage already exists')
+        if not candidate.is_dir() or (target.exists() and not target.is_dir()):
+            raise RuntimeError('Expected runtime directories')
+        if backup.exists() or backup.is_symlink(): raise RuntimeError('Environment preimage already exists')
         identity = candidate.stat()
         action = {'kind': 'directory', 'target': str(target), 'backup': str(backup), 'candidate': str(candidate),
-                  'candidate_identity': [identity.st_dev, identity.st_ino]}
+                  'existed': target.exists(), 'candidate_identity': [identity.st_dev, identity.st_ino]}
         self.data['actions'].append(action); write_json(self.path, self.data)
-        os.rename(target, backup); fsync_dir(target.parent)
+        if action['existed']:
+            os.rename(target, backup); fsync_dir(target.parent)
         os.rename(candidate, target); fsync_dir(target.parent)
 
     def installed_mismatches(self):
@@ -123,7 +126,7 @@ class Transaction:
                     problems.append('file is not the installed candidate: ' + target)
             else:
                 identity = action.get('candidate_identity')
-                if not path.is_dir() or not Path(action['backup']).exists():
+                if path.is_symlink() or not path.is_dir() or (action.get('existed', True) and not Path(action['backup']).is_dir()):
                     problems.append('directory swap is not in place: ' + target)
                 elif identity is not None:
                     found = path.stat()
@@ -151,6 +154,18 @@ class Transaction:
                 if target.exists() and sha(target) not in (action['old_sha'], action['new_sha']):
                     raise RuntimeError('External runtime edit preserved; manual recovery required')
                 replace_file(backup, target, action['mode'])
+            elif not action.get('existed', True):
+                if target.is_symlink():
+                    raise RuntimeError('External runtime link preserved')
+                if target.exists():
+                    found = target.stat()
+                    candidate = Path(action['candidate'])
+                    if ([found.st_dev, found.st_ino] != action['candidate_identity']
+                            or candidate.exists() or candidate.is_symlink()):
+                        raise RuntimeError('External runtime edit preserved; manual recovery required')
+                    os.rename(target, candidate)
+                    fsync_dir(target.parent)
+                    fsync_dir(candidate.parent)
             elif backup.exists():
                 failed = target.with_name(target.name + '.rejected-' + self.path.parent.name)
                 if target.exists():

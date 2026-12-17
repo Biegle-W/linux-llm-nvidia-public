@@ -36,6 +36,21 @@
   ],
   "extra_references": [
     {
+      "path": "models/strata/models/qwen4-35b-a3b/pack-trunk40/tokenizer",
+      "owner": "router:qwen4-35b-strata",
+      "why": "Active runtime pack"
+    },
+    {
+      "path": "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-strata",
+      "owner": "router:deepseek-v4.1-flash-strata",
+      "why": "Active runtime pack"
+    },
+    {
+      "path": "models/atomicchat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/trial-maya",
+      "owner": "router:deepseek-v4.1-flash-maya",
+      "why": "Active runtime pack"
+    },
+    {
       "path": "models/strata/packs/inkling-2-mini-sq-10/tokenizer",
       "owner": "router:inkling-strata",
       "why": "SQ-10 tokenizer"

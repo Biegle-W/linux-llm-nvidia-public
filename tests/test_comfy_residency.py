@@ -12,6 +12,25 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 
 
+class DependencyTests(unittest.TestCase):
+    def test_optimized_worker_dependency_check(self):
+        tree = ast.parse((ROOT / 'scripts/comfy_worker.py').read_text())
+        source = next(node.value.value for node in ast.walk(tree)
+                      if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+                      and node.targets[0].id == 'check')
+        code = compile(source, '<comfy-dependencies>', 'exec', optimize=1)
+        with tempfile.TemporaryDirectory() as folder:
+            lock = Path(folder) / 'requirements.lock'
+            lock.write_text('# fixture\nexample==1.0\n')
+            with patch('sys.argv', ['-c', str(lock)]), patch('importlib.metadata.version') as version:
+                version.return_value = '1.0'
+                exec(code, {})
+                version.assert_called_once_with('example')
+                version.return_value = '2.0'
+                with self.assertRaisesRegex(RuntimeError, 'Dependency pin changed: example'):
+                    exec(code, {})
+
+
 class ResidencyTests(unittest.TestCase):
     def setUp(self):
         tree=ast.parse((ROOT/'scripts/comfy_nodes/__init__.py').read_text())

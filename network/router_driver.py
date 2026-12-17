@@ -154,6 +154,8 @@ class IdleLoop:
                         self.hub.forget()
                     else:
                         self.workers.touch_activity()
+                if detected is not None and self.hub.active != detected:
+                    self.hub.rediscover(detected)
             stopped = self.workers.idle_tick(held=True)
             if stopped:
                 self.hub.forget()

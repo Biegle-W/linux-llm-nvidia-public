@@ -49,10 +49,11 @@ def main():
             shutil.copy2(p,backup/name)
             (backup/(name+'.sha256')).write_text(hashlib.sha256(p.read_bytes()).hexdigest()+'\n')
         temporary=p.with_suffix(p.suffix+'.install-tmp');temporary.write_text(new);temporary.replace(p)
-    drop=unit_dir/'nvidia-model-router.service.d/30-daily-update-recovery.conf';drop.parent.mkdir(exist_ok=True)
-    text='[Unit]\nRequires=nvidia-daily-engine-update-recover.service\nAfter=nvidia-daily-engine-update-recover.service\n'
-    if drop.exists() and drop.read_text()!=text: raise SystemExit('An unrelated router drop-in was preserved')
-    drop.write_text(text)
+    for service in ('nvidia-model-router', 'nvidia-model-hub'):
+        drop=unit_dir/f'{service}.service.d/30-daily-update-recovery.conf';drop.parent.mkdir(exist_ok=True)
+        text='[Unit]\nRequires=nvidia-daily-engine-update-recover.service\nAfter=nvidia-daily-engine-update-recover.service\n'
+        if drop.exists() and drop.read_text()!=text: raise SystemExit('An unrelated recovery drop-in was preserved')
+        drop.write_text(text)
     subprocess.run(['systemd-analyze','--user','verify',*[str(unit_dir/n) for n in UNITS]],check=True)
     subprocess.run(['systemctl','--user','daemon-reload'],check=True)
     subprocess.run(['systemctl','--user','enable','nvidia-daily-engine-update-recover.service'],check=True)

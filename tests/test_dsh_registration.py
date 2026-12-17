@@ -4,6 +4,13 @@ import yaml
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('dsh_registration',ROOT/'dsh/configure.py');registration=importlib.util.module_from_spec(spec);spec.loader.exec_module(registration)
 class Registration(unittest.TestCase):
+ def test_vision_registration(self):
+  profiles=registration.load_catalog()['profiles']
+  for name in ('glm-maya','flash-next-strata'):
+   profile=next(p for p in profiles if p['id']==name)
+   model,=registration.router_providers({},[profile])[registration.ROUTER_ID]['models']
+   self.assertEqual(model['input'],['text','image'])
+
  def test_inkling_registration(self):
   profile=next(p for p in registration.load_catalog()['profiles'] if p['id']=='inkling-strata')
   providers=registration.router_providers({},[profile])

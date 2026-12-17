@@ -47,7 +47,7 @@ The 44.83 GB of Tela MiniMax H3 weights (7 files: INT4 Image and FL2VA DiTs, W4A
 
 ## Kolibri 1.1 retired — December 5, 2026
 
-`kolibri-llamacpp` was retired at the owner's request. Later that same day, at the owner's request (card "Delete all of it", then "go go go", December 5), its Q5_K_M GGUF (`models/engine-tests/kolibri-1.1-gguf`, 53.4 GB / 50 GiB on sharedSATA2) and the PR 32891 build (`runtimes/llamacpp-manual/kolibri-pr32891-5f4d222-20261124`, 873 MiB) were deleted. Free space on sharedSATA2 516 → 566 GiB.
+`kolibri-llamacpp` was retired at the owner's request. Later that same day, at the owner's request (card "Delete all of it", then "go go go", December 5), its Q5_K_M GGUF (`models/engine-tests/kolibri-1.1-gguf`, 53.4 GB / 50 GiB on SATA) and the PR 32891 build (`runtimes/llamacpp-manual/kolibri-pr32891-5f4d222-20261124`, 873 MiB) were deleted. Free space on SATA 516 → 566 GiB.
 
 ## Retired Flash-Next IQ4_XS and Inkling GGUF weights deleted — November 25, 2026
 
@@ -83,7 +83,7 @@ Per-drive usage and unused weights: run `python3 scripts/weights_tracker.py` (re
 | Qwen3.8-27B AutoRound, shared by HyperQwen/vLLM and SGLang | GPU-resident after loading | Samsung SSD 870 QVO SATA | `models/engine-tests/qwen38-27b-hyperqwen-fast` |
 | Qwen3.8-Flash-Next IQ3_XXS, Strata | SSD-streaming with GPU/RAM caches | Sabrent Rocket 4.0 1 TB NVMe | `models/strata/models/IQ3_XXS` |
 | Inkling 2 Mini 26B SQ-10, Strata | GPU-resident across both cards | Samsung SSD 870 QVO SATA | `models/strata/models/inkling-2-mini` |
-| Qwen4-35B-A3B UD-IQ4_XS, Strata + DFlash2 | 8,308 experts in VRAM, remaining experts in host RAM | Samsung SSD 870 QVO SATA | `models/strata/models/qwen4-35b-a3b` |
+| Qwen4-35B-A3B UD-IQ4_XS, Strata + DFlash2 | 8,261 experts in VRAM, remaining experts in host RAM | Samsung SSD 870 QVO SATA | `models/strata/models/qwen4-35b-a3b` |
 | Tencent Hy4-Flash 220B-A12B SQ-96, Strata | Experts in RAM, Engram table streamed from NVMe | Sabrent Rocket 4.0 1 TB NVMe | `models/strata/models/hy4-flash` |
 | GLM-5.3-Flash Maya-S24, Maya | SSD-streaming with GPU/RAM caches | Sabrent Rocket 4.0 1 TB NVMe | `models/maya/Maya-S24` |
 | ComfyUI images (Qwen Image 2.1 Turbo, FLUX3 Klein, MiniMax H3 Image) | GPU-resident after loading; the MiniMax H3 text encoder (27 GB) stays in system RAM | Samsung SSD 870 QVO SATA | `models/comfy-images` |

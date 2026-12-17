@@ -345,7 +345,7 @@ class Session:
         if self.upstream_previous:
             data['previous_response_id'] = self.upstream_previous
         if data.get('include') is not None:
-            data['include'] = [x for x in data['include'] if not x.startswith('web_search_call.')]
+            data['include'] = [x for x in data['include'] if isinstance(x, str) and not x.startswith('web_search_call.')]
         data.update(input=self.items, stream=False, store=False, max_output_tokens=self.remaining,
                     parallel_tool_calls=False, tools=[], tool_choice='none')
         if self.options['choice'] != 'none':
@@ -566,6 +566,12 @@ def serve(handler, data, hub_port, hub_headers=None):
             with lock:
                 handler.wfile.write(('event: '+kind+'\ndata: '+json.dumps(value)+'\n\n').encode())
                 handler.wfile.flush()
+    pulse = None
+    def stop_keepalive():
+        done.set()
+        if pulse is not None and pulse.is_alive():
+            pulse.join()
+
     def keepalive():
         while not done.wait(HEARTBEAT_SECONDS):
             try:
@@ -602,7 +608,8 @@ def serve(handler, data, hub_port, hub_headers=None):
             handler.send_header('Cache-Control', 'no-store'); handler.send_header('Connection', 'close')
             handler.end_headers(); started = True
             session.start()
-            threading.Thread(target=keepalive, daemon=True).start()
+            pulse = threading.Thread(target=keepalive, daemon=True)
+            pulse.start()
         final, output = session.run()
         print('Responses search finished:', len(session.web), 'searches;', len(session.sources), 'sources;', final['status'], flush=True)
         # Completion shape distinguishes an answer, refusal and client handoff
@@ -615,6 +622,7 @@ def serve(handler, data, hub_port, hub_headers=None):
             'refusal_parts': sum(p.get('type') == 'refusal' for p in parts)}), flush=True)
         check()
         if streaming:
+            stop_keepalive()
             session.finish(final, output)
         else:
             handler.send_json(200, final)
@@ -630,10 +638,11 @@ def serve(handler, data, hub_port, hub_headers=None):
                 # abort SDK iteration before response.failed can be read.
                 failed = {**session.base, 'status': 'failed', 'error': {'code': 'server_error', 'message': str(error)},
                           'output': session.web, 'usage': session.usage}
+                stop_keepalive()
                 session.event('response.failed', response=failed)
             except OSError:
                 pass
         else:
             handler.error_json(error.status, str(error), error.code)
     finally:
-        done.set(); handler.close_connection = True; SLOTS.release()
+        stop_keepalive(); handler.close_connection = True; SLOTS.release()
