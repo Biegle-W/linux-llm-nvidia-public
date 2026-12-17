@@ -1,4 +1,5 @@
 """Numeric-only timing tap for the first real DSH chat/tool request."""
+import hmac
 import http.client,json,threading,time,urllib.request
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
@@ -33,13 +34,19 @@ class ToolMetrics:
   class Handler(BaseHTTPRequestHandler):
    def log_message(self,*args):pass
    def do_POST(self):
-    if self.path!='/v1/chat/completions' or self.headers.get('Authorization')!='Bearer '+tap.key:
+    if self.path!='/v1/chat/completions' or not hmac.compare_digest(self.headers.get('Authorization','').encode(), ('Bearer '+tap.key).encode()):
      self.send_error(403);return
+    try:
+     length=int(self.headers.get('Content-Length',''))
+    except ValueError:
+     self.send_error(400);return
+    if not 0 < length <= 16 * 1024 * 1024:
+     self.send_error(413);return
     with tap.lock:
      first_request=not tap.claimed
      tap.claimed=True
     if not first_request:
-     body=prepare(self.rfile.read(int(self.headers['Content-Length'])))
+     body=prepare(self.rfile.read(length))
      conn=http.client.HTTPConnection('127.0.0.1',upstream_port,timeout=1200)
      try:
       conn.request('POST',self.path,body,{'Authorization':'Bearer '+tap.key,'Content-Type':'application/json'})
@@ -47,7 +54,7 @@ class ToolMetrics:
       while line:=response.readline():self.wfile.write(line);self.wfile.flush()
      finally:conn.close()
      return
-    body=json.loads(prepare(self.rfile.read(int(self.headers['Content-Length']))));body['stream_options']={'include_usage':True};before=tap.metrics();record={'model':tap.model,'measurement':'first actual DSH tool-call generation','loading_excluded':True};usage={};native={};first=last=None;chunks=0;started=time.perf_counter();conn=http.client.HTTPConnection('127.0.0.1',upstream_port,timeout=1200)
+    body=json.loads(prepare(self.rfile.read(length)));body['stream_options']={'include_usage':True};before=tap.metrics();record={'model':tap.model,'measurement':'first actual DSH tool-call generation','loading_excluded':True};usage={};native={};first=last=None;chunks=0;started=time.perf_counter();conn=http.client.HTTPConnection('127.0.0.1',upstream_port,timeout=1200)
     try:
      conn.request('POST',self.path,json.dumps(body),{'Authorization':'Bearer '+tap.key,'Content-Type':'application/json'});response=conn.getresponse();self.send_response(response.status);self.send_header('Content-Type',response.getheader('Content-Type','text/event-stream'));self.end_headers()
      while line:=response.readline():

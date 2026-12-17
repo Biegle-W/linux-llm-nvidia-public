@@ -43,7 +43,7 @@ Sources include config/maintained-profiles.json, config/daily-update-versions.js
 | inkling-2-mini-strata | 7,254 / 101 | 2,024.0 | 3.58 | 66.5 | 0 | 2026-12-17 |
 | glm-5.3-flash-maya | 5,775 / 27 | 500.5 | 11.54 | 15.3 | 0 | 2026-12-17 |
 
-One strict DSH run per row, load excluded. Gross prompt rate includes any cache reuse. Client decode uses the first and last meaningful streamed deltas and can be distorted by buffering.
+For HyperQwen on December 14, the client did not report cache usage. The engine reported zero cached tokens. SGLang (`qwen3.8-27b-sglang`) has only a historical speed record below. One strict DSH run per row, load excluded. Gross prompt rate includes any cache reuse. Client decode uses the first and last meaningful streamed deltas and can be distorted by buffering.
 
 ### Historical speed records
 
@@ -51,7 +51,7 @@ One short DSH web-client tool call on a roughly 5.4K–7.3K-token prompt, follow
 
 | Route | Prefill (tok/s) | Time to first token (s) | Decode (tok/s) | Prompt tokens | Date | Engine version measured | Source | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen27b-hyperqwen | 2201.0 | 2.66 | 63.7 | 5822 | 2026-12-14 | vLLM 0.34.0 (5db33c8) | docs/DAILY-ENGINE-UPDATES.md | Single run, 0 cached tokens. |
+| qwen27b-hyperqwen | 2201.0 | 2.66 | 63.7 | 5822 | 2026-12-14 | vLLM 0.34.0 (5db33c8) | docs/DAILY-ENGINE-UPDATES.md | Single run, 0 native cached tokens. |
 | qwen27b-sglang | 2219.46 | 2.785 | 60.135 | 6095 | 2026-11-05 | d61ded5b9e2d | docs/evidence/ALL-ENTRY-BENCHMARKS-20261105.md (d61ded5b9e2d) | Zero native cached tokens. |
 | flash-next-strata | 1097.4 | 5.58 | 54.6 | 5934 | 2026-12-17 | 0.2.33 (control 0.1.83, Qwen 0.1.83) | docs/DAILY-ENGINE-UPDATES.md (4f07a6b1821d) | Single run, zero cached tokens. |
 | glm-maya | 509.4 | 11.54 | 13.9 | 5775 | 2026-12-17 | 1.2.22 | docs/DAILY-ENGINE-UPDATES.md (223fb900e78b) | Single run, zero cached tokens. |
@@ -183,7 +183,7 @@ The two Nemotron startup screens ended before inference. Super used dummy weight
 | SATA drive | Samsung SSD 870 QVO | docs/STORAGE-POLICY.md |
 | OS | Ubuntu 26.04 | docs/evidence/VALIDATION-20261026.md |
 | Kernel | 7.0.0-44-generic | docs/HISTORY.md |
-| NVIDIA driver | 615.71.09 (stock signed open modules) | docs/evidence/Z690-13900KS-MIGRATION-20261103.md |
+| NVIDIA driver | 620.73.04 | December 17 host inventory |
 
 | Date | Change in measurement conditions | Source |
 | --- | --- | --- |

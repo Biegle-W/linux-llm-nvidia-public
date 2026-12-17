@@ -19,6 +19,13 @@ from gpu_transport_health import require_host_staged
 from pair_p2p_health import require_verified_pair
 from profile_catalog import comfy_worker_budget, budget_systemd_size, require_host_capacity
 
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = 'llm-comfy-images.service'
 CAPTION = ('A detailed editorial photograph of a small red fox standing in fresh white snow beside a dark green pine tree. '
@@ -83,27 +90,33 @@ def main():
     args=parser.parse_args()
     video_dimensions={'720p':(1280,720),'1080p':(1920,1080)}.get(args.video_resolution,(512,288))
     if args.video_resolution or args.video_seed is not None:
-        assert args.video_entry or (args.video_stage in ('baseline','raylight','mesh') and not (args.serve or args.check_ui)),'Select video entry mode or an isolated video render stage'
-        assert args.video_seed is None or (not (args.serve or args.check_ui) and 0<=args.video_seed<2**64),'Seed override requires a bounded generation test'
-    if args.video_sync_ulysses:assert not args.video_entry and args.video_stage=='raylight' and args.video_resolution,'Synchronized retry requires an isolated Raylight resolution benchmark'
+        if not (args.video_entry or (args.video_stage in ('baseline','raylight','mesh') and not (args.serve or args.check_ui))):
+            raise RuntimeError('Select video entry mode or an isolated video render stage')
+        if not (args.video_seed is None or (not (args.serve or args.check_ui) and 0<=args.video_seed<2**64)):
+            raise RuntimeError('Seed override requires a bounded generation test')
+    if args.video_sync_ulysses:require(not args.video_entry and args.video_stage=='raylight' and args.video_resolution, 'Synchronized retry requires an isolated Raylight resolution benchmark')
     entry=None
     if args.video_entry:
         from comfy_video_entries import entry as get_entry
         entry=get_entry(args.model)
-        assert args.video_stage is None,'Entry mode owns encoding and rendering stages'
+        if not (args.video_stage is None):
+            raise RuntimeError('Entry mode owns encoding and rendering stages')
         args.video_stage='entry'
     elif args.model in ('wan22-5b-raylight','ltx23-mesh'):
         expected=('mesh-prepare','mesh') if args.model=='ltx23-mesh' else ('prepare','baseline','raylight')
-        assert args.video_stage in expected,'Select a matching experimental video stage'
-        assert not args.serve,'Video candidates have no production serving qualification'
+        if not (args.video_stage in expected):
+            raise RuntimeError('Select a matching experimental video stage')
+        if args.serve:
+            raise RuntimeError('Video candidates have no production serving qualification')
         from comfy_video_trial import graph as validate_video_graph
         validate_video_graph(args.video_stage,27001,*video_dimensions,sync_ulysses=args.video_sync_ulysses)
-    else:assert args.video_stage is None and args.model!='wan22-5b','Select video entry mode for this model'
+    else:require(args.video_stage is None and args.model!='wan22-5b', 'Select video entry mode for this model')
     def interrupted(*_):raise KeyboardInterrupt('Owned ComfyUI coordinator interrupted')
     signal.signal(signal.SIGTERM,interrupted)
     signal.signal(signal.SIGINT,interrupted)
     signal.signal(signal.SIGHUP,interrupted)
-    assert sys.stdin.isatty() and sys.stdout.isatty(),'Use visible_terminal.py foreground'
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        raise RuntimeError('Use visible_terminal.py foreground')
     os.umask(0o077)
     config=json.loads((ROOT/'config/comfy-runtime.json').read_text())
     budget=comfy_worker_budget(config)
@@ -144,28 +157,34 @@ def main():
         if key:headers['Authorization']='Bearer '+key
         req=urllib.request.Request(f'http://127.0.0.1:{port}'+path,data=json.dumps(body).encode() if body is not None else None,headers=headers)
         with opener.open(req,timeout=10) as response:return json.load(response)
+    launch_attempted = False
     owned=lock=None
     tail_stop=threading.Event()
     tail_thread=None
     save()
     try:
         require_verified_pair();require_host_staged()
-        assert 'VERIFIED' in subprocess.check_output(['gpu-unlock-health','status','--brief'],text=True)
-        assert inactive() and not (ROOT/'data/GPU-LOCK').exists(),'Independent GPU owner preserved'
+        if not ('VERIFIED' in subprocess.check_output(['gpu-unlock-health','status','--brief'],text=True)):
+            raise RuntimeError('GPU unlock unverified')
+        if not (inactive() and not (ROOT/'data/GPU-LOCK').exists()):
+            raise RuntimeError('Independent GPU owner preserved')
         for active_unit in (UNIT, 'llm-tela-h3.service'):
-            assert property_of(active_unit,'ActiveState') not in ('active','activating'), active_unit + ' already running'
+            if not (property_of(active_unit,'ActiveState') not in ('active','activating')):
+                raise RuntimeError(active_unit + ' already running')
         key=(ROOT/'data/local-api-key').read_text().strip()
         busy_fields=('busy','inflight','queued','loading_model','idle_unloading_model','switching','admission_active')
         health=request('/health',port=10100,key=key)
-        assert not any(health.get(k) for k in busy_fields)
+        if any(health.get(k) for k in busy_fields):
+            raise RuntimeError('Router busy')
         from storage_policy import verify_storage
         for folder in (tuple({str(Path(row['file']).parent) for row in model['files']}) if args.video_stage else ('diffusion_models','text_encoders','vae')):
             verify_storage(dict(id=args.model,storage=dict(checkpoint_directory=config['checkpoint_directory']+'/'+folder,required_transport='sata')))
         print('Verifying publisher hashes and SATA placement; guards='+json.dumps(config['guard_policy']),flush=True)
         for row in model['files']:
             path=ROOT/config['checkpoint_directory']/row['file']
-            assert path.stat().st_size==row['bytes']
-            with path.open('rb') as stream:assert hashlib.file_digest(stream,'sha256').hexdigest()==row['sha256']
+            if not (path.stat().st_size==row['bytes']):
+                raise RuntimeError('Weight size mismatch')
+            with path.open('rb') as stream:require(hashlib.file_digest(stream,'sha256').hexdigest()==row['sha256'], 'Weight digest mismatch')
         with socket.socket() as probe:
             probe.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
             probe.bind(('127.0.0.1',8188))
@@ -176,13 +195,17 @@ def main():
         lock=dict(owner='comfy-images',pid=os.getpid(),unit=UNIT,nonce=uuid.uuid4().hex,started=time.time())
         fd=os.open(ROOT/'data/GPU-LOCK',os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
         with os.fdopen(fd,'w') as stream:stream.write(json.dumps(lock)+'\n')
-        assert inactive(),'New independent GPU owner preserved'
+        if not (inactive()):
+            raise RuntimeError('New independent GPU owner preserved')
         health=request('/health',port=10100,key=key)
-        assert not any(health.get(k) for k in busy_fields),'Router became active during preflight'
+        if any(health.get(k) for k in busy_fields):
+            raise RuntimeError('Router became active during preflight')
         apps=subprocess.check_output(['nvidia-smi','--query-compute-apps=pid','--format=csv,noheader,nounits'],text=True).strip()
-        assert not apps,'Independent CUDA process preserved'
+        if apps:
+            raise RuntimeError('Independent CUDA process preserved')
         free=[int(x) for x in subprocess.check_output(['nvidia-smi','--query-gpu=memory.free','--format=csv,noheader,nounits'],text=True).splitlines()]
-        assert len(free)==2 and free[0]>=11520 and free[1]>=9472,'Both main GPUs must be idle before ComfyUI admission'
+        if not (len(free)==2 and free[0]>=11520 and free[1]>=9472):
+            raise RuntimeError('Both main GPUs must be idle before ComfyUI admission')
         if args.foreground_backend:
             print('Backend logs share this visible foreground terminal.',flush=True)
             def tail():
@@ -197,23 +220,26 @@ def main():
         else:
             from visible_terminal import open_monitor
             open_monitor('ComfyUI dual-GPU backend',UNIT,[work/'engine.log'])
+        launch_attempted = True
         subprocess.run(['systemd-run','--user','--collect','--unit='+UNIT,'--property=MemoryHigh='+budget_systemd_size(budget['high']),
                         '--property=MemoryMax='+budget_systemd_size(budget['max']),'--property=MemorySwapMax=infinity','--property=OOMPolicy=kill',
                         '--property=KillMode=control-group','--property=TimeoutStopSec=45','--property=NoNewPrivileges=yes',
                         '--property=UMask=0077','--property=StandardOutput=append:'+str(work/'engine.log'),
                         '--property=StandardError=append:'+str(work/'engine.log'),'/usr/bin/python3',
                         str(ROOT/'scripts/comfy_worker.py'),str(work)],check=True)
-        owned=property_of(UNIT,'InvocationID');assert owned
+        owned=property_of(UNIT,'InvocationID');require(owned, 'Missing invocation ID')
         state.update(phase='starting',invocation=owned);save()
         deadline=time.monotonic()+180
         while time.monotonic()<deadline:
-            assert property_of(UNIT,'InvocationID')==owned and property_of(UNIT,'ActiveState')=='active','Owned backend stopped'
+            if not (property_of(UNIT,'InvocationID')==owned and property_of(UNIT,'ActiveState')=='active'):
+                raise RuntimeError('Owned backend stopped')
             try:request('/system_stats');break
             except OSError:time.sleep(1)
         else:raise TimeoutError('ComfyUI did not become ready')
         if args.video_stage=='mesh':
             while time.monotonic()<deadline:
-                assert property_of(UNIT,'InvocationID')==owned and property_of(UNIT,'ActiveState')=='active','Owned Mesh backend stopped'
+                if not (property_of(UNIT,'InvocationID')==owned and property_of(UNIT,'ActiveState')=='active'):
+                    raise RuntimeError('Owned Mesh backend stopped')
                 try:
                     with socket.create_connection(('127.0.0.1',7777),timeout=1):break
                 except OSError:time.sleep(1)
@@ -222,28 +248,36 @@ def main():
         print('ComfyUI ready at http://127.0.0.1:8188; exclusive GPUs reserved.',flush=True)
         if entry:
             info=request('/object_info/NvidiaVideoEntry')['NvidiaVideoEntry']['input']['required']
-            assert info['entry'][0]==[args.model]
-            assert info['resolution'][0]==['512x288','720p','1080p']
-            assert info['resolution'][1]['default']==(args.video_resolution or '512x288')
+            if not (info['entry'][0]==[args.model]):
+                raise RuntimeError('Video entry mismatch')
+            if not (info['resolution'][0]==['512x288','720p','1080p']):
+                raise RuntimeError('Video resolution list mismatch')
+            if not (info['resolution'][1]['default']==(args.video_resolution or '512x288')):
+                raise RuntimeError('Video default resolution mismatch')
             state['frontend_resolution_choices']=info['resolution'][0];save()
             print('Open Workflows preset: '+args.model+('-'+args.video_resolution if args.video_resolution else '')+'; resolution can also be changed in the video node.',flush=True)
         if args.check_ui:
             with opener.open('http://127.0.0.1:8188/',timeout=10) as response:
                 html=response.read().decode()
-                assert response.status==200 and 'ComfyUI' in html
+                if not (response.status==200 and 'ComfyUI' in html):
+                    raise RuntimeError('ComfyUI unavailable')
             info=request('/object_info')
             if args.video_stage:
                 from comfy_video_entries import graph as entry_graph
                 from comfy_video_trial import graph as video_graph
                 candidate=entry_graph(args.model,resolution=args.video_resolution or '512x288') if entry else video_graph(args.video_stage,27001)
-                assert all(node['class_type'] in info for node in candidate.values())
+                if not (all(node['class_type'] in info for node in candidate.values())):
+                    raise RuntimeError('Unsupported node type')
                 if entry:
-                    assert info['NvidiaVideoEntry']['input']['required']['entry'][0]==[args.model]
+                    if not (info['NvidiaVideoEntry']['input']['required']['entry'][0]==[args.model]):
+                        raise RuntimeError('Video workflow mismatch')
                     installed=ROOT/'data/comfy-user'/args.model/'default/workflows'/(args.model+'.json')
-                    assert installed.is_file(),'Selected workflow missing from persistent ComfyUI library'
+                    if not (installed.is_file()):
+                        raise RuntimeError('Selected workflow missing from persistent ComfyUI library')
             else:
                 for candidate in config['models']:
-                    assert all(node['class_type'] in info for node in graph(candidate,27001).values())
+                    if not (all(node['class_type'] in info for node in graph(candidate,27001).values())):
+                        raise RuntimeError('Unsupported workflow node type')
             state['frontend_http_and_workflow_nodes_passed']=True
         elif args.serve:
             while property_of(UNIT,'InvocationID')==owned and property_of(UNIT,'ActiveState')=='active':time.sleep(2)
@@ -262,13 +296,15 @@ def main():
                 started=time.monotonic();answer=request('/prompt',dict(prompt=prompt,client_id='nvidia-local-qualified'))
                 ident=answer['prompt_id'];deadline=time.monotonic()+1200
                 while time.monotonic()<deadline:
-                    assert property_of(UNIT,'InvocationID')==owned and property_of(UNIT,'ActiveState')=='active','Owned backend stopped; inspect guard/engine logs'
+                    if not (property_of(UNIT,'InvocationID')==owned and property_of(UNIT,'ActiveState')=='active'):
+                        raise RuntimeError('Owned backend stopped; inspect guard/engine logs')
                     history=request('/history/'+ident)
                     if ident in history:break
                     time.sleep(1)
                 else:raise TimeoutError('Image generation exceeded1200seconds')
                 result=history[ident];(work/f'history-{seed}.json').write_text(json.dumps(result,indent=2)+'\n')
-                assert result['status']['status_str']=='success',str(result['status'])[:1000]
+                if not (result['status']['status_str']=='success'):
+                    raise RuntimeError(str(result['status'])[:1000])
                 if args.video_stage:
                     if args.video_entry:
                         from comfy_video_entries import output
@@ -279,12 +315,15 @@ def main():
                     state['runs'].append(output(ROOT,work,stage_or_id,seed,time.monotonic()-started))
                     save();print('Video stage PASS: '+json.dumps(state['runs'][-1]),flush=True)
                     continue
-                images=result['outputs']['9']['images'];assert len(images)==1
+                images=result['outputs']['9']['images'];require(len(images)==1, 'Expected exactly one image')
                 image=(work/'images'/images[0]['subfolder']/images[0]['filename']).resolve()
-                assert image.is_relative_to((work/'images').resolve()),'Output image escapes work directory'
+                if not (image.is_relative_to((work/'images').resolve())):
+                    raise RuntimeError('Output image escapes work directory')
                 image_data=image.read_bytes()
-                assert image_data[:8]==b'\x89PNG\r\n\x1a\n'
-                assert struct.unpack('>II',image_data[16:24])==(args.size,args.size),'Output dimensions differ from requested benchmark size'
+                if not (image_data[:8]==b'\x89PNG\r\n\x1a\n'):
+                    raise RuntimeError('Invalid PNG header')
+                if not (struct.unpack('>II',image_data[16:24])==(args.size,args.size)):
+                    raise RuntimeError('Output dimensions differ from requested benchmark size')
                 state['runs'].append(dict(seed=seed,wall_s=time.monotonic()-started,image=str(image),image_sha256=hashlib.sha256(image_data).hexdigest(),width=args.size,height=args.size))
                 save();print('Image PASS: '+json.dumps(state['runs'][-1]),flush=True)
             if args.video_stage:
@@ -292,21 +331,30 @@ def main():
                 state['forward_audit']=audit(work)
             else:
                 placement=[json.loads(x) for x in (work/'placement.jsonl').read_text().splitlines()]
-                assert {'cuda:0','cuda:1'}<={x['expected'] for x in placement}
-            assert not (work/'guard-stop.json').exists()
+                if not ({'cuda:0','cuda:1'}<={x['expected'] for x in placement}):
+                    raise RuntimeError('Missing two-card placement evidence')
+            if (work/'guard-stop.json').exists():
+                raise RuntimeError('Guard stopped worker')
         state['phase']='pass';save()
     except BaseException as error:
         state.update(phase='failed',error=type(error).__name__+': '+str(error));save();raise
     finally:
         for sig in (signal.SIGTERM,signal.SIGINT,signal.SIGHUP):
             signal.signal(sig,signal.SIG_IGN)
-        released=False
-        if owned and property_of(UNIT,'InvocationID')==owned and str(ROOT/'scripts/comfy_worker.py') in property_of(UNIT,'ExecStart'):
-            subprocess.run(['systemctl','--user','stop',UNIT],check=True)
-            released=property_of(UNIT,'ActiveState') in ('inactive','failed')
-        elif owned and ended_unit():
-            released=True
-        elif not owned:released=True
+        released = not launch_attempted
+        if launch_attempted:
+            try:
+                current = property_of(UNIT, 'InvocationID')
+                command = property_of(UNIT, 'ExecStart')
+                # Recover a lost InvocationID only for this unique work directory.
+                if (current and (not owned or owned == current)
+                        and str(ROOT / 'scripts/comfy_worker.py') in command
+                        and any(token.rstrip(';') == str(work) for token in command.split())
+                        and property_of(UNIT, 'InvocationID') == current):
+                    subprocess.run(['systemctl', '--user', 'stop', UNIT], check=True, timeout=60)
+                released = ended_unit()
+            except (OSError, subprocess.SubprocessError, RuntimeError) as error:
+                state['cleanup_error'] = type(error).__name__
         if lock and released:
             try:
                 if json.loads((ROOT/'data/GPU-LOCK').read_text())==lock:

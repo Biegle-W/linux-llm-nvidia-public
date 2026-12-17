@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Register local models under one NVIDIA router provider; retain unrelated routes."""
-import copy,sys
+import copy,sys,tempfile
 from pathlib import Path
 import yaml
 ROOT=Path(__file__).resolve().parents[1]
@@ -95,7 +95,14 @@ def configure(profile='web'):
     title=next((x for x in entries if x.get('id')=='session-title-llm'),None)
     if title is None:entries.append({'id':'session-title-llm','disabled':True,'config':{}})
     else:title['disabled']=True
-    temp=path.with_suffix('.tmp');temp.write_text(yaml.safe_dump(entries,sort_keys=False));temp.chmod(0o600);temp.replace(path)
+    with tempfile.NamedTemporaryFile(mode='w', dir=path.parent, delete=False) as stream:
+        temp = Path(stream.name)
+        try:
+            yaml.safe_dump(entries, stream, sort_keys=False)
+            stream.close()
+            temp.replace(path)
+        finally:
+            temp.unlink(missing_ok=True)
     print(f'DSH registered {sum(p.get("availability",{}).get("enabled",True) for p in profiles)} enabled models under NVIDIA Server Router; unrelated routes preserved.')
 
 if __name__=='__main__':configure('web');configure('headless')

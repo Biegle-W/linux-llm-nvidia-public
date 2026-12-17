@@ -59,7 +59,7 @@ def verify_flash_next_runtime(config, root=ROOT):
     """Verify flash-next-strata preset engine binary and expert profile against config/flash-next-strata-runtime.json."""
     manifest_path = root / 'config/flash-next-strata-runtime.json'
     if not manifest_path.is_file():
-        return
+        raise ValueError('Missing Flash-Next runtime manifest')
     manifest = json.loads(manifest_path.read_text())
     expected_exe = (root / manifest['engine_directory'] / 'strata').resolve()
     exe = Path(config.get('exe') or '').resolve() if config.get('exe') else None
@@ -67,13 +67,39 @@ def verify_flash_next_runtime(config, root=ROOT):
         raise ValueError(f'Flash-Next engine binary path drifted: {config.get("exe")} != {expected_exe}')
     if _sha256_file(expected_exe) != manifest['engine_binary_sha256']:
         raise ValueError('Flash-Next engine binary SHA-256 mismatch; refusing launch.')
-    args = config.get('args', [])
-    ep_values = [args[i + 1] if i + 1 < len(args) else None for i, a in enumerate(args) if a == '--expert-profile']
+    if 'manifest_sha256' in manifest:
+        directory = expected_exe.parent
+        if _sha256_file(directory / 'engine-component.json') != manifest['manifest_sha256']:
+            raise ValueError('Flash-Next component manifest drifted')
+        if [Path(d).resolve() for d in config.get('lib_dirs', [])] != [directory, directory / 'lib']:
+            raise ValueError('Flash-Next library paths drifted')
+    ep_values = []
+    for field in ('args', 'user_args'):
+        args = config.get(field, [])
+        if not isinstance(args, list) or not all(isinstance(a, str) for a in args):
+            raise ValueError('Invalid Flash-Next arguments')
+        for i, arg in enumerate(args):
+            if arg == '--expert-profile':
+                ep_values.append(args[i + 1] if i + 1 < len(args) else None)
+            elif arg.startswith('--expert-profile='):
+                ep_values.append(arg.split('=', 1)[1])
     expected_ep = (root / manifest['expert_profile']).resolve()
     if len(ep_values) != 1 or not ep_values[0] or Path(ep_values[0]).resolve() != expected_ep or not expected_ep.is_file():
         raise ValueError(f'Flash-Next expert profile drifted: {ep_values} != {expected_ep}')
     if _sha256_file(expected_ep) != manifest['expert_profile_sha256']:
         raise ValueError('Flash-Next expert profile SHA-256 mismatch; refusing launch.')
+
+
+def write_runtime(target, config):
+    import tempfile
+    with tempfile.NamedTemporaryFile(mode='w', dir=target.parent, delete=False) as stream:
+        try:
+            json.dump(config, stream, indent=2)
+            stream.write('\n')
+            stream.close()
+            os.replace(stream.name, target)
+        finally:
+            Path(stream.name).unlink(missing_ok=True)
 
 
 def main():
@@ -154,8 +180,7 @@ def main():
     config.pop('args_written', None)
     target = ROOT / 'data/router' / (profile['id'] + '-runtime.json')
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(config, indent=2) + '\n')
-    target.chmod(0o600)
+    write_runtime(target, dict(config, api_key='[redacted-before-start]'))
     os.environ.update(CUDA_DEVICE_ORDER='PCI_BUS_ID', PYTHONUNBUFFERED='1')
     popen_options = {}
     if profile['id'] in ROUTES:
@@ -178,8 +203,12 @@ def main():
     lifecycle = LifecycleLog(profile['id']) if telemetry_enabled() else None
     if lifecycle:
         lifecycle.start()
-    child = subprocess.Popen(command, start_new_session=True, **popen_options)
-    watch = WorkerWatch(cgroup_base, profile['id'], key.read_text().strip())
+    write_runtime(target, config)
+    try:
+        child = subprocess.Popen(command, start_new_session=True, **popen_options)
+    except BaseException:
+        write_runtime(target, dict(config, api_key='[redacted-after-exit]'))
+        raise
     stopping = False
     def stop(*_):
         nonlocal stopping
@@ -196,6 +225,7 @@ def main():
     bad = gpu_bad = loading_bad = telemetry_bad = 0
     reason = None
     try:
+        watch = WorkerWatch(cgroup_base, profile['id'], config['api_key'])
         while child.poll() is None and not stopping:
             reason = watch.step()
             if stopping:
@@ -213,6 +243,8 @@ def main():
                     text=True, timeout=5,
                 )
                 cards = parse_gpu_telemetry(raw, expected_cards=2)
+                from inference_swap_guard import read_cgroup
+                pressure = read_cgroup(cgroup_base)['pressure_pct'] if profile['id'] in ROUTES else None
                 telemetry_bad = 0
             except (OSError, ValueError, subprocess.SubprocessError, TelemetryError) as error:
                 telemetry_bad += 1
@@ -226,8 +258,6 @@ def main():
                 continue
             if profile['id'] in ROUTES or profile['id'] in ('hy4-flash-strata', 'inkling-strata', 'qwen4-35b-strata'):
                 gpu_bad = gpu_bad + 1 if any(free < GPU_FREE_MIB for _, free in cards) else 0
-                from inference_swap_guard import read_cgroup
-                pressure = read_cgroup(cgroup_base)['pressure_pct']
                 loading_bad = loading_bad + 1 if profile['id'] in ROUTES and watch.last_phase == 'loading' and pressure > 15 else 0
                 if gpu_bad >= 3 or loading_bad >= 3:
                     reason = 'GPU free-memory floor guard' if gpu_bad >= 3 else 'Loading pressure guard'
@@ -252,8 +282,7 @@ def main():
                 scrubbed = json.loads(target.read_text())
                 if 'api_key' in scrubbed:
                     scrubbed['api_key'] = '[redacted-after-exit]'
-                    target.write_text(json.dumps(scrubbed, indent=2) + '\n')
-                    target.chmod(0o600)
+                    write_runtime(target, scrubbed)
         except (OSError, ValueError):
             pass
         if lifecycle:

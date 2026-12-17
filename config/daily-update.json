@@ -65,9 +65,7 @@
     "strata": [
       "config/flash-next-strata-runtime.json",
       "config/hy4-flash-strata-runtime.json",
-      "scripts/hy4_flash_strata_runtime.py",
       "config/inkling-strata-runtime.json",
-      "scripts/inkling_strata_runtime.py",
       "config/qwen4-35b-strata-runtime.json"
     ]
   },

@@ -8,7 +8,7 @@ R=$(cd -- "$(dirname -- "$0")/.." && pwd)
 [ "$#" -ge 2 ] || { echo 'Expected OUTDIR and at least one route:class' >&2; exit 2; }
 K=$R/data/local-api-key; LOCK=$R/data/GPU-LOCK; ITEMS=$R/data/rank-pub/items.jsonl
 PYTHON=${PYTHON:-python3.14}
-PORT=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("gateway",{}).get("port",10100))' "$R/router/server.json") || exit 2
+PORT=$(python3 -c 'import json,sys;cfg=json.load(open(sys.argv[1]));print(cfg.get("api_port",cfg.get("gateway",{}).get("port",10100)))' "$R/router/server.json") || exit 2
 ROUTER=http://127.0.0.1:$PORT; S=$R/benchmarks/shared/rank; TMP=$R/data/rank-pub/sandbox
 mkdir -p "$1" "$TMP" || exit 2
 O=$(cd -- "$1" && pwd) || exit 2

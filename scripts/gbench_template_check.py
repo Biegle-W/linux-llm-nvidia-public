@@ -114,7 +114,7 @@ def main():
 
     def active_units():
         out_units = {}
-        for unit in ('llm-qwen27b.service', 'llm-router-worker.service'):
+        for unit in ('llm-test-qwen27b.service', 'llm-router-worker.service'):
             r = subprocess.run(
                 ['systemctl', '--user', 'show', '-p', 'ActiveState', '-p', 'InvocationID', '--value', unit],
                 capture_output=True, text=True, timeout=10,

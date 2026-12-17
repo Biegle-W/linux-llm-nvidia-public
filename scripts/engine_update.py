@@ -54,7 +54,8 @@ def _router_health(root=ROOT):
     port = 10100
     server_cfg = Path(root) / 'router/server.json'
     if server_cfg.is_file():
-        port = json.loads(server_cfg.read_text()).get('gateway', {}).get('port', 10100)
+        server = json.loads(server_cfg.read_text())
+        port = server.get('api_port', server.get('gateway', {}).get('port', 10100))
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     req = urllib.request.Request(
         f'http://127.0.0.1:{port}/health',
@@ -218,20 +219,6 @@ def apply_swap(root, receipt_path, tx_dir, *, check_live=True, lease_hours=HANDS
     root = Path(root).resolve()
     tx_dir = Path(tx_dir).resolve()
     tx_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
-    receipt = json.loads(Path(receipt_path).read_text())
-    state_path = root / 'data/daily-update/state.json'
-    if state_path.is_file() and json.loads(state_path.read_text()).get('pending'):
-        raise RuntimeError('Another provisional update is pending (' + str(json.loads(state_path.read_text())['pending'].get('journal'))
-                           + '); commit or roll it back first')
-    validate_target_layout(
-        [a['target'] for a in receipt.get('files', [])],
-        [a['target'] for a in receipt.get('directories', [])],
-    )
-    for action in receipt.get('files', []):
-        if 'sha256' in action and sha(action['candidate']) != action['sha256']:
-            raise RuntimeError('Candidate file hash changed since staging: ' + action['candidate'])
-        if 'expected_old_sha256' in action and sha(action['target']) != action['expected_old_sha256']:
-            raise RuntimeError('Production file changed since staging: ' + action['target'])
     coord_lock = _acquire_coordinator_lock(root)
     owner = _make_owner()
     lock_path = None
@@ -241,6 +228,24 @@ def apply_swap(root, receipt_path, tx_dir, *, check_live=True, lease_hours=HANDS
         lock_path = _claim_gpu_lock(root, owner)
         if check_live:
             _require_idle_gpus_and_router(root)
+        receipt = json.loads(Path(receipt_path).read_text())
+        state_path = root / 'data/daily-update/state.json'
+        if state_path.is_file() and json.loads(state_path.read_text()).get('pending'):
+            raise RuntimeError('Another provisional update is pending (' + str(json.loads(state_path.read_text())['pending'].get('journal'))
+                               + '); commit or roll it back first')
+        validate_target_layout(
+            [a['target'] for a in receipt.get('files', [])],
+            [a['target'] for a in receipt.get('directories', [])],
+        )
+        for action in receipt.get('files', []):
+            if 'sha256' in action and sha(action['candidate']) != action['sha256']:
+                raise RuntimeError('Candidate file hash changed since staging: ' + action['candidate'])
+            if 'expected_old_sha256' in action and sha(action['target']) != action['expected_old_sha256']:
+                raise RuntimeError('Production file changed since staging: ' + action['target'])
+        for group in ('protected_files', 'artifacts'):
+            for item in receipt.get(group, []):
+                if sha(item['path']) != item['sha256']:
+                    raise RuntimeError(group + ' changed since staging')
         journal = tx_dir / 'transaction.json'
         tx = Transaction(journal)
         tx.begin(receipt['component'], receipt['revision'], owner)

@@ -1,4 +1,5 @@
 """Current grouped native adapters; stage only, reuse every model weight."""
+import hashlib
 import time
 import json
 import os
@@ -329,7 +330,7 @@ def strata_shape_package(feed, shape, engine_directory=None):
         # The feed can retain a fallback for older controls alongside the current engine.
         control = feed.get('control', {}).get('version', '')
         def version(value):
-            if not isinstance(value, str) or not re.fullmatch(r'[0-9]+[.][0-9]+[.][0-9]+', value):
+            if not isinstance(value, str) or not re.fullmatch(r'[0-9]+(?:[.][0-9]+){2,3}', value):
                 raise RuntimeError('Invalid Strata runtime version')
             return tuple(map(int, value.split('.')))
         current = version(control)
@@ -425,7 +426,20 @@ def signed_strata(root,component,revision,directory,source,log,receipt):
     selected={}
     for name in ('strata-feed.json','strata-feed.json.sig'):
         selected[name]=str(download(next(a for a in assets if a['name']==name),dl))
-    feed_raw=json.loads((dl/'strata-feed.json').read_text())
+    feed_bytes = (dl/'strata-feed.json').read_bytes()
+    verify_feed = '''import sys,json,os,hashlib
+from pathlib import Path
+sys.path.insert(0,str(Path(sys.argv[1])/'terminal'))
+os.environ.pop('STRATA_UPDATE_TRUSTED_KEYS',None)
+from strata_control import signing
+payload = Path(sys.argv[2]).read_bytes()
+if hashlib.sha256(payload).hexdigest() != sys.argv[4]:
+    raise RuntimeError('Feed changed during verification')
+signing.verify_bytes(signing.load_trusted_keys(), payload, json.loads(Path(sys.argv[3]).read_text()))
+'''
+    run([sys.executable, '-I', '-c', verify_feed, source, dl/'strata-feed.json',
+         dl/'strata-feed.json.sig', hashlib.sha256(feed_bytes).hexdigest()], log)
+    feed_raw=json.loads(feed_bytes)
     control_version=feed_raw['control']['version']
     ctl_name=f'strata-control-{control_version}-linux-x86_64.tar.gz'
     selected['control']=str(download(next(a for a in assets if a['name']==ctl_name),dl))
@@ -466,9 +480,12 @@ keys=signing.load_trusted_keys()
 signing.verify_bytes(keys,Path(paths['strata-feed.json']).read_bytes(),json.loads(Path(paths['strata-feed.json.sig']).read_text()))
 signing.install_component_verifier(keys)
 feed=json.loads(Path(paths['strata-feed.json']).read_text())
+def digest(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream,'sha256').hexdigest()
 ctl_pkg=Path(paths['control'])
 ctl_entries=[p for p in feed['control']['packages'] if Path(p['url']).name==ctl_pkg.name]
-if len(ctl_entries)!=1 or ctl_entries[0]['sha256']!=hashlib.file_digest(ctl_pkg.open('rb'),'sha256').hexdigest():
+if len(ctl_entries)!=1 or ctl_entries[0]['sha256']!=digest(ctl_pkg):
     raise RuntimeError('Signed feed control digest mismatch')
 updater.extract(ctl_pkg,dest/'control','tar.gz',6*1024**3,allow_links=True)
 if 'flash' in paths or 'reuse_flash' in paths:
@@ -484,11 +501,11 @@ for shape in ('inkling2','hy4','q4_lite'):
     if shape not in paths: continue
     pkg=Path(paths[shape])
     entries=[p for p in feed['shape_engines']['packages'] if p['shape']==shape and Path(p['url']).name==pkg.name]
-    if len(entries)!=1 or entries[0]['sha256']!=hashlib.file_digest(pkg.open('rb'),'sha256').hexdigest():
+    if len(entries)!=1 or entries[0]['sha256']!=digest(pkg):
         raise RuntimeError('Signed feed shape engine digest mismatch: '+shape)
     folder=dest/shape
     updater.extract(pkg,folder,'tar.gz',6*1024**3)
-    if hashlib.file_digest((folder/ec.MANIFEST).open('rb'),'sha256').hexdigest()!=entries[0]['manifest_sha256']:
+    if digest((folder/ec.MANIFEST))!=entries[0]['manifest_sha256']:
         raise RuntimeError('Signed feed manifest digest mismatch: '+shape)
     manifest=ec.read_manifest(folder,shape_engine.component_id(shape));ec.verify_signature(manifest,{**os.environ,ec.ENV_REQUIRE_SIGNED:'1'});ec.verify(manifest,full=True)
 '''

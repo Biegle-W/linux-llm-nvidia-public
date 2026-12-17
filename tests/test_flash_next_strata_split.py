@@ -19,6 +19,18 @@ def config():
 
 
 class FlashNextSplitTest(unittest.TestCase):
+    def test_runtime_replace_preserves_private_permissions(self):
+        from tempfile import TemporaryDirectory
+        from serve_router_moe import write_runtime
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'runtime.json'
+            path.write_text('{}')
+            path.chmod(0o644)
+            write_runtime(path, {'sample': True})
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(json.loads(path.read_text()), {'sample': True})
+            self.assertEqual(list(path.parent.iterdir()), [path])
+
     def test_registry_selects_reviewed_split(self):
         s = selected()['selected_settings']
         self.assertEqual((s['gpu'], s['layer_split'], s['gpu_order'], s['trim_stage_weights']),
@@ -78,6 +90,11 @@ class FlashNextSplitTest(unittest.TestCase):
             }))
             cfg = {'exe': str(exe), 'args': ['--expert-profile', str(ep)]}
             verify_flash_next_runtime(cfg, root)
+            verify_flash_next_runtime(dict(cfg, args=[], user_args=['--expert-profile='+str(ep)]), root)
+            with self.assertRaises(ValueError):
+                verify_flash_next_runtime(dict(cfg, user_args=['--expert-profile='+str(ep)]), root)
+            with self.assertRaises(ValueError):
+                verify_flash_next_runtime(cfg, root / 'missing')
             exe.write_bytes(b'tampered')
             with self.assertRaises(ValueError):
                 verify_flash_next_runtime(cfg, root)

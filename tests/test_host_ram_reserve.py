@@ -52,6 +52,7 @@ class HostRamReserve(unittest.TestCase):
             watch=Mock();watch.step.return_value=swap_reason;watch.last_phase='inference';watch.ready=True
             with patch.object(module,'ROOT',root),patch.object(module,'Path',side_effect=paths) as path_mock, \
                  patch.object(module,'get_profile',return_value=profile),patch.object(module,'verify_storage',create=True), \
+                 patch.object(module,'verify_flash_next_runtime',create=True), \
                  patch.object(module,'telemetry_enabled',return_value=False), \
                  patch.object(module.subprocess,'Popen',return_value=child), \
                  patch.object(module.subprocess,'check_output',return_value=f'{temp}, {gpu_free}\n{temp}, {gpu_free}\n'), \

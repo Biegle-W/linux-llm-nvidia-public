@@ -309,6 +309,16 @@ class DriverTests(unittest.TestCase):
             (Path(tmp)/'GPU-LOCK').unlink()
             self.driver.clear_latch('glm-maya')
             self.assertFalse(self.driver.latched('glm-maya'));self.assertTrue(self.driver.latched('hy4-flash-strata'))
+    def test_idle_loop_rediscovers_worker(self):
+        hub = shared_hub.Hub(self.driver)
+        loop = router_driver.IdleLoop(hub, self.workers)
+        self.workers.detect = lambda: 'qwen27b-sglang'
+        self.assertFalse(loop.tick())
+        self.assertEqual(hub.active, 'qwen27b-sglang')
+        self.workers.detect = lambda: None
+        loop.tick()
+        self.assertIsNone(hub.active)
+
     def test_idle_loop_runs_only_inside_the_exclusive_section(self):
         hub=shared_hub.Hub(self.driver);loop=router_driver.IdleLoop(hub,self.workers)
         hub.acquire('qwen27b-sglang')

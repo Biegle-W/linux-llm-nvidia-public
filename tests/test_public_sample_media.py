@@ -12,14 +12,13 @@ spec=importlib.util.spec_from_file_location('sample_export',ROOT/'scripts/sync_p
 export=importlib.util.module_from_spec(spec);spec.loader.exec_module(export)
 
 class PublicSampleTests(unittest.TestCase):
-    def test_retina_hash_keys_do_not_hide_private_values(self):
-        name='config/deepseek-unsloth-runtime.json'
-        key='runtimes/strata-unsloth-029/source/apps/desktop/src-tauri/icons/ios/AppIcon-20x20@'+'2x.png'
-        safe=json.dumps({key:'a'*64})
-        self.assertIsNone(export.BLOCK.search(export.privacy_scan_text(name,safe)))
-        unsafe=json.dumps({key:'person@'+'private.invalid'})
-        self.assertIsNotNone(export.BLOCK.search(export.privacy_scan_text(name,unsafe)))
-        self.assertIsNotNone(export.BLOCK.search(export.privacy_scan_text('other.json',safe)))
+    def test_host_privacy(self):
+        for value in ('/med'+'ia/user/path', 'i5-'+'3080S', 'bru'+'ce', '100.'+'127.1.2'):
+            self.assertIsNotNone(export.BLOCK.search(value))
+        subnet = '100.'+'64.0.0/10'
+        self.assertIsNone(export.BLOCK.search(export.privacy_scan_text('router/server.json', subnet)))
+        self.assertIsNotNone(export.BLOCK.search(export.privacy_scan_text('other.json', subnet)))
+
     def records(self):
         rows=json.loads((ROOT/'assets/samples/comfy/manifest.json').read_text())['samples'];records={}
         for row in rows:
@@ -35,14 +34,14 @@ class PublicSampleTests(unittest.TestCase):
             export.validate_sample_media(name,(ROOT/name).read_bytes(),records)
     def test_changed_sample_rejected(self):
         name=export.SAMPLE_MEDIA[0]
-        with self.assertRaisesRegex(AssertionError,'content changed'):
+        with self.assertRaisesRegex(SystemExit,'content changed'):
             export.validate_sample_media(name,(ROOT/name).read_bytes()+b'changed',self.records())
     def test_png_metadata_rejected_even_with_updated_receipt(self):
         name=next(path for path in export.SAMPLE_MEDIA if path.endswith('.png'));original=(ROOT/name).read_bytes();text=b'prompt\x00private workflow'
         chunk=struct.pack('>I',len(text))+b'tEXt'+text+struct.pack('>I',zlib.crc32(b'tEXt'+text))
         content=original[:-12]+chunk+original[-12:]
         records={name:{'sha256':hashlib.sha256(content).hexdigest(),'bytes':len(content)}}
-        with self.assertRaisesRegex(AssertionError,'metadata chunk'):export.validate_sample_media(name,content,records)
+        with self.assertRaisesRegex(SystemExit,'metadata chunk'):export.validate_sample_media(name,content,records)
     def test_arbitrary_binary_path_rejected(self):
-        with self.assertRaisesRegex(AssertionError,'Unreviewed binary'):
+        with self.assertRaisesRegex(SystemExit,'Unreviewed binary'):
             export.validate_sample_media('data/private.png',b'',{})

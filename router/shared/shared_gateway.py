@@ -216,6 +216,7 @@ def main(config, argv=None):
     args = parser.parse_args(argv)
     access, key, allowed = load_access(args.config, config)
     web_search.configure(config.get('web_search', {}))
+    config = dict(config, hub_port=access.get('hub_port', config['hub_port']))
     port = access.get('port', config['api_port'])
     ThreadingHTTPServer.daemon_threads = True
     servers, stopped = {}, threading.Event()

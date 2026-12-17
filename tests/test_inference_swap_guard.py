@@ -13,6 +13,10 @@ def pages(mib):
 
 
 class SwapPolicyTest(unittest.TestCase):
+    def test_resident_qwen4_does_not_get_streaming_allowance(self):
+        from inference_swap_guard import SSD_STREAMING_PROFILES
+        self.assertNotIn('qwen4-35b-strata', SSD_STREAMING_PROFILES)
+
     def test_ssd_relaxation_is_scoped_and_still_bounded(self):
         for profile in ('flash-next-strata', 'hy4-flash-strata', 'glm-maya', 'deepseek-v4.1-flash-maya', 'deepseek-v4.1-flash-strata'):
             with self.subTest(profile=profile):

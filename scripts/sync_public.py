@@ -578,6 +578,7 @@ FILES = (
     'docs/evidence/QWEN-STRATA-LCZ-20261028.md', 'docs/evidence/benchmark-results/20261028-qwen-strata-lcz.json',
     'docs/evidence/REDUCED-RAM-20261028.md', 'docs/evidence/benchmark-results/20261028-reduced-ram.json',
     'benchmarks/shared/README.md', 'benchmarks/shared/models.json', 'benchmarks/shared/benchmarks.json', 'benchmarks/shared/tooluse-short-manifest.json', 'benchmarks/shared/check_shared.py', 'benchmarks/shared/rank/README.md', 'benchmarks/shared/rank/rank-items.json', 'benchmarks/shared/rank/run_rank.py', 'benchmarks/shared/rank/score_rank.py', 'benchmarks/shared/rank/test_run_rank.py', 'benchmarks/shared/rank/test_score_rank.py', 'benchmarks/shared/rank/pub/run_pub.py', 'benchmarks/shared/rank/pub/suite_pub.py', 'benchmarks/shared/rank/pub/grade_pub.py', 'benchmarks/shared/rank/pub/check_sandbox.py', 'benchmarks/shared/rank/pub/analyze.py', 'config/rank-speeds.json', 'scripts/rank_tier_run.sh', 'docs/evidence/benchmark-results/20261204-rank-tier-qwen4.json', 'tests/test_shared_benchmarks.py',
+    '.github/workflows/ci.yml',
     '.github/workflows/notify-website.yml',
     'README.md', 'AGENTS.md', 'docs/CURRENT-STATE.md', 'docs/WEBSITE-SUMMARY.md', 'tests/test_website_summary.py', 'docs/evidence/AMD-PARITY-HANDOFF-20261027.md', 'docs/BENCHMARK-HISTORY.md', 'docs/evidence/AMD-NVIDIA-GAP-AUDIT-20261027.md', '.gitignore', '.gitattributes', 'docs/evidence/MIGRATION-HANDOFF.md', 'docs/REPOSITORY-MAP.md', 'docs/LOCAL-SETUP.md',
     'docs/evidence/VALIDATION-20261026.md', 'docs/evidence/BENCHMARK-20261026.md',
@@ -636,7 +637,9 @@ FILES = (
 )
 # Split sensitive literals so exporting this scanner cannot match its own source.
 BLOCK = re.compile(
-    r'/(?:home|Users|' + 'run/' + r'media)/[^/\s]+|GPU-[0-9a-fA-F-]{16,}|'
+    r'(?i:\bi5-' + r'3080S\b|\bbru' + r'ce\b)|'
+    r'\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b|'
+    r'/(?:home|Users|media(?=/[^/\s]+/)|' + 'run/' + r'media)/[^/\s]+|GPU-[0-9a-fA-F-]{16,}|'
     r'gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]+|hf_[A-Za-z0-9]{20,}|'
     r'-----BEGIN (?:RSA |OPENSSH |EC |ENCRYPTED )?PRIVATE KEY-----|'
     r'[A-Za-z0-9-]+\.' + 'ts' + r'\.net|'
@@ -648,13 +651,8 @@ BLOCK = re.compile(
 
 def privacy_scan_text(relative, content):
     text = content.replace('git@github.com:', '')
-    if relative == 'config/deepseek-unsloth-runtime.json':
-        # Reviewed upstream Retina icon filenames are hash-map keys, not emails.
-        # Limit normalization to those exact asset paths and SHA256 entries.
-        icon = (r'("runtimes/strata-unsloth-029/source/apps/desktop/src-tauri/icons/'
-                r'(?:128x128@2x|ios/AppIcon-[0-9.x]+@[123]x(?:-1)?)\.png"'
-                r'\s*:\s*"[0-9a-f]{64}")')
-        text = re.sub(icon, lambda m: m[0].replace('@', '_'), text)
+    if relative == 'router/server.json':
+        text = text.replace('100.' + '64.0.0/10', 'CGNAT_SUBNET')
     if relative.endswith('.patch'):
         # Scan the source text, without mistaking diff markers for email characters.
         text = '\n'.join(line[1:] if line[:1] in ('+', '-')
@@ -681,25 +679,35 @@ def strip_private_workflow(content):
 
 def validate_sample_media(relative, content, records):
     """Accept only reviewed sample bytes; never broadly bypass the privacy scan."""
-    assert relative in SAMPLE_MEDIA, 'Unreviewed binary export'
-    record=records[relative]
-    assert len(content)==record['bytes'] and hashlib.sha256(content).hexdigest()==record['sha256'], 'Sample content changed; review media and metadata again'
+    if relative not in SAMPLE_MEDIA:
+        raise SystemExit('Unreviewed binary export')
+    record = records[relative]
+    if len(content) != record['bytes'] or hashlib.sha256(content).hexdigest() != record['sha256']:
+        raise SystemExit('Sample content changed. Review media and metadata again')
     if relative.endswith('.png'):
-        assert content.startswith(b'\x89PNG\r\n\x1a\n'), 'Expected PNG sample'
-        pos=8;types=[]
-        while pos<len(content):
-            length=struct.unpack('>I',content[pos:pos+4])[0]
-            kind=content[pos+4:pos+8];types.append(kind)
-            assert kind in (b'IHDR',b'PLTE',b'IDAT',b'IEND',b'tRNS'), 'Unreviewed PNG metadata chunk'
-            pos+=length+12
-        assert pos==len(content) and types[0]==b'IHDR' and types[-1]==b'IEND'
-    else:
-        assert content[4:8]==b'ftyp', 'Expected reviewed MP4 sample'
+        if not content.startswith(b'\x89PNG\r\n\x1a\n'):
+            raise SystemExit('Expected PNG sample')
+        pos = 8
+        types = []
+        while pos < len(content):
+            if pos + 12 > len(content):
+                raise SystemExit('Truncated PNG chunk')
+            length = struct.unpack_from('>I', content, pos)[0]
+            kind = content[pos+4:pos+8]
+            types.append(kind)
+            if kind not in (b'IHDR', b'PLTE', b'IDAT', b'IEND', b'tRNS'):
+                raise SystemExit('Unreviewed PNG metadata chunk')
+            pos += length + 12
+        if pos != len(content) or not types or types[0] != b'IHDR' or types[-1] != b'IEND':
+            raise SystemExit('Invalid PNG chunk layout')
+    elif content[4:8] != b'ftyp':
+        raise SystemExit('Expected reviewed MP4 sample')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('checkout', type=Path)
+    parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
     source = Path(__file__).resolve().parents[1]
     target = args.checkout.resolve()
@@ -717,7 +725,8 @@ def main():
         media_records[base+row['file']]=dict(bytes=row['bytes'],sha256=row['sha256'])
         if row.get('poster'):
             media_records[base+row['poster']]=dict(bytes=row['poster_bytes'],sha256=row['poster_sha256'])
-    assert set(media_records)==set(SAMPLE_MEDIA),'Sample manifest and reviewed allowlist differ'
+    if set(media_records) != set(SAMPLE_MEDIA):
+        raise SystemExit('Sample manifest and reviewed allowlist differ')
     live_key = None
     key_path = source / 'data/local-api-key'
     if key_path.is_file():
@@ -728,8 +737,6 @@ def main():
         if relative in SAMPLE_MEDIA:validate_sample_media(relative,content,media_records)
         if relative == 'assets/icons/hyperqwen.png' and not content.startswith(b'\x89PNG\r\n\x1a\n'):
             raise SystemExit('Expected official PNG artwork.')
-        if relative == 'README.md':
-            content = content.replace('# Linux LLM NVIDIA\n', '# Linux LLM NVIDIA — public reference\n', 1)
         if not binary:
             content = strip_private_workflow(content)
             if live_key and live_key in content:
@@ -740,7 +747,8 @@ def main():
     for relative in RETIRED_FILES:
         retired = target / relative
         if retired.is_symlink():raise SystemExit('Refusing retired symlink: '+relative)
-        retired.unlink(missing_ok=True)
+        if not args.dry_run:
+            retired.unlink(missing_ok=True)
     tracked_public = set(subprocess.check_output(['git', '-C', str(target), 'ls-files'], text=True).splitlines())
     orphans = sorted(tracked_public - set(FILES) - set(RETIRED_FILES))
     if orphans:
@@ -749,12 +757,17 @@ def main():
         destination = target / relative
         if destination.is_symlink() or any(parent.is_symlink() for parent in destination.parents if parent != target.parent):
             raise SystemExit(f'Refusing symlink destination: {relative}')
+        if args.dry_run:
+            continue
         destination.parent.mkdir(parents=True, exist_ok=True)
         if isinstance(content, bytes):
             destination.write_bytes(content)
         else:
             destination.write_text(content)
         destination.chmod((source / relative).stat().st_mode & 0o777)
+    if args.dry_run:
+        print(f'Checked {len(exports)} reviewed files without writing.')
+        return
     print(f'Exported {len(exports)} reviewed files. Review git diff before committing and pushing.')
 
 

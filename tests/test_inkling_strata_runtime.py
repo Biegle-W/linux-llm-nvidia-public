@@ -259,6 +259,9 @@ class InklingStrataRuntime(unittest.TestCase):
             return path
 
         def run(cmd, *args, **kwargs):
+            if '-c' in cmd and 'Feed changed during verification' in cmd[3]:
+                self.assertFalse((stage / 'packages').exists())
+                return
             if cmd[0] == 'cp':
                 terminal = stage / 'terminal'
                 terminal.mkdir()

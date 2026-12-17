@@ -67,6 +67,36 @@ NEW = (b'engine 1.2.11', 'new', '1.2.11')
 OLD = (b'engine 1.2.9', 'old', '1.2.9')
 
 
+class NewRuntimeTests(unittest.TestCase):
+    def test_new_directory_commit_and_rollback(self):
+        for commit in (True, False):
+            with tempfile.TemporaryDirectory() as tmp:
+                install = ScratchInstall(tmp)
+                install.tree.rename(install.tree.with_name('old'))
+                install.swap()
+                tx = Transaction(install.tx / 'transaction.json')
+                self.assertEqual(tx.installed_mismatches(), [])
+                if commit:
+                    tx.commit()
+                    self.assertTrue(install.tree.is_dir())
+                else:
+                    tx.rollback()
+                    self.assertFalse(install.tree.exists())
+                    self.assertTrue((install.receipt.parent / 'source').is_dir())
+
+    def test_integrity_under_reservation(self):
+        for group in ('protected_files', 'artifacts'):
+            with tempfile.TemporaryDirectory() as tmp:
+                install = ScratchInstall(tmp)
+                receipt = json.loads(install.receipt.read_text())
+                receipt[group] = [{'path': str(install.config), 'sha256': 'invalid'}]
+                install.receipt.write_text(json.dumps(receipt))
+                with self.assertRaisesRegex(RuntimeError, group):
+                    install.swap()
+                self.assertFalse((install.root / 'data/GPU-LOCK').exists())
+                self.assertEqual(install.binary.read_bytes(), b'engine 1.2.9')
+
+
 class HandsOnSwapTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)

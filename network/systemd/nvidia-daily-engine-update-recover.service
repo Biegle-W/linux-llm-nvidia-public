@@ -1,6 +1,6 @@
 [Unit]
 Description=Recover any interrupted provisional NVIDIA engine update before model serving
-Before=nvidia-model-router.service
+Before=nvidia-model-hub.service nvidia-model-router.service
 StartLimitIntervalSec=0
 
 [Service]

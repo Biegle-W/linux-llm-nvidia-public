@@ -128,7 +128,7 @@ class ShortQualification:
             hardware=subprocess.check_output(['nvidia-smi','--query-gpu=name,memory.total,driver_version','--format=csv,noheader'],text=True)
             hardware+=next(x for x in Path('/proc/meminfo').read_text().splitlines()if x.startswith('MemTotal:'))
             # Operational settings, not runtime hashes, must match across a pair.
-            settings={k:v for k,v in self.p.items()if k in ('id','allocated_context','cli_args','selected_settings','worker_memory_gib','guardrails','kv_cache')}
+            settings={k:v for k,v in self.p.items()if k in ('id','allocated_context','cli_args','selected_settings','worker_memory_gib','server_args','environment')}
             result={**metrics,'qualification':'short-dsh-v1','profile':self.p['id'],'context':self.p['allocated_context'],
                     'settings_sha256':fingerprint(settings),'hardware_sha256':fingerprint(hardware),'fixture_sha256':fingerprint((self.fixture/'proof.txt').read_text()),
                     'checks':{'tool':True,'tool_result':True,'followup':True},'resources_passed':True,

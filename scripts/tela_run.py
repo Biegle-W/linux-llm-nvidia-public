@@ -70,9 +70,11 @@ def verify_install(config):
     """Pinned engine, ffmpeg and publisher weight hashes; weights on SATA."""
     runtime = ROOT / config['runtime']
     for name, expected in config['binary_sha256'].items():
-        assert digest(runtime / name) == expected, 'Pinned Tela binary changed: ' + name
+        if not (digest(runtime / name) == expected):
+            raise RuntimeError('Pinned Tela binary changed: ' + name)
     for name, expected in config['ffmpeg']['sha256'].items():
-        assert digest(ROOT / config['ffmpeg']['directory'] / name) == expected, 'Pinned ffmpeg changed: ' + name
+        if not (digest(ROOT / config['ffmpeg']['directory'] / name) == expected):
+            raise RuntimeError('Pinned ffmpeg changed: ' + name)
     from storage_policy import verify_storage
     folders = sorted({str(Path(row['file']).parent) for row in config['files']})
     for folder in folders:
@@ -80,8 +82,10 @@ def verify_install(config):
                                                          required_transport=config['required_transport'])))
     for row in config['files']:
         path = ROOT / config['checkpoint_directory'] / row['file']
-        assert path.stat().st_size == row['bytes'], 'Size differs: ' + row['file']
-        assert digest(path) == row['sha256'], 'Publisher SHA-256 differs: ' + row['file']
+        if not (path.stat().st_size == row['bytes']):
+            raise RuntimeError('Size differs: ' + row['file'])
+        if not (digest(path) == row['sha256']):
+            raise RuntimeError('Publisher SHA-256 differs: ' + row['file'])
 
 
 def ended_unit():
@@ -115,7 +119,8 @@ def main():
         raise KeyboardInterrupt('Owned Tela coordinator interrupted')
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(sig, interrupted)
-    assert sys.stdin.isatty() and sys.stdout.isatty(), 'Use visible_terminal.py foreground'
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        raise RuntimeError('Use visible_terminal.py foreground')
     os.umask(0o077)
     comfy = json.loads((ROOT / 'config/comfy-runtime.json').read_text())
     config = json.loads((ROOT / 'config/tela-runtime.json').read_text())
@@ -141,20 +146,25 @@ def main():
                                      data=json.dumps(body).encode() if body is not None else None)
         with opener.open(req, timeout=timeout) as response:
             return response.status, response.read()
+    launch_attempted = False
     owned = lock = None
     tail = None
     save()
     try:
         require_verified_pair()
         require_host_staged()
-        assert 'VERIFIED' in subprocess.check_output(['gpu-unlock-health', 'status', '--brief'], text=True)
-        assert inactive() and not (ROOT / 'data/GPU-LOCK').exists(), 'Independent GPU owner preserved'
+        if not ('VERIFIED' in subprocess.check_output(['gpu-unlock-health', 'status', '--brief'], text=True)):
+            raise RuntimeError('GPU unlock unverified')
+        if not (inactive() and not (ROOT / 'data/GPU-LOCK').exists()):
+            raise RuntimeError('Independent GPU owner preserved')
         for unit in (UNIT, 'llm-comfy-images.service'):
-            assert property_of(unit, 'ActiveState') not in ('active', 'activating'), unit + ' already running'
+            if not (property_of(unit, 'ActiveState') not in ('active', 'activating')):
+                raise RuntimeError(unit + ' already running')
         key = (ROOT / 'data/local-api-key').read_text().strip()
         busy_fields = ('busy', 'inflight', 'queued', 'loading_model', 'idle_unloading_model', 'switching', 'admission_active')
         health = json.loads(call('GET', '/health', port=10100, key=key, timeout=10)[1])
-        assert not any(health.get(k) for k in busy_fields)
+        if any(health.get(k) for k in busy_fields):
+            raise RuntimeError('Router busy')
         print('Verifying pinned Tela ' + config['version'] + ', ffmpeg and publisher hashes (44.8 GB, about 2 minutes); guards=' +
               json.dumps(comfy['guard_policy']), flush=True)
         verify_install(config)
@@ -164,14 +174,19 @@ def main():
         fd = os.open(ROOT / 'data/GPU-LOCK', os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         with os.fdopen(fd, 'w') as stream:
             stream.write(json.dumps(lock) + '\n')
-        assert inactive(), 'New independent GPU owner preserved'
+        if not (inactive()):
+            raise RuntimeError('New independent GPU owner preserved')
         health = json.loads(call('GET', '/health', port=10100, key=key, timeout=10)[1])
-        assert not any(health.get(k) for k in busy_fields), 'Router became active during preflight'
+        if any(health.get(k) for k in busy_fields):
+            raise RuntimeError('Router became active during preflight')
         apps = subprocess.check_output(['nvidia-smi', '--query-compute-apps=pid', '--format=csv,noheader,nounits'], text=True).strip()
-        assert not apps, 'Independent CUDA process preserved'
+        if apps:
+            raise RuntimeError('Independent CUDA process preserved')
         free = [int(x) for x in subprocess.check_output(['nvidia-smi', '--query-gpu=memory.free', '--format=csv,noheader,nounits'], text=True).splitlines()]
-        assert len(free) == 2 and free[0] >= 11520 and free[1] >= 9472, 'Both main GPUs must be idle before Tela admission'
+        if not (len(free) == 2 and free[0] >= 11520 and free[1] >= 9472):
+            raise RuntimeError('Both main GPUs must be idle before Tela admission')
         state['baseline_free_MiB'] = free
+        launch_attempted = True
         subprocess.run(['systemd-run', '--user', '--collect', '--unit=' + UNIT,
                         '--property=MemoryHigh=' + budget_systemd_size(budget['high']),
                         '--property=MemoryMax=' + budget_systemd_size(budget['max']), '--property=MemorySwapMax=infinity',
@@ -181,7 +196,8 @@ def main():
                         '--property=StandardError=append:' + str(work / 'engine.log'),
                         '/usr/bin/python3', str(ROOT / 'scripts/tela_worker.py'), str(work), args.mode], check=True)
         owned = property_of(UNIT, 'InvocationID')
-        assert owned
+        if not (owned):
+            raise RuntimeError('Missing invocation ID')
         state.update(phase='starting', invocation=owned)
         save()
         if args.foreground_backend:
@@ -189,7 +205,8 @@ def main():
         t0 = time.monotonic()
         deadline = t0 + 180
         while time.monotonic() < deadline:
-            assert property_of(UNIT, 'InvocationID') == owned and property_of(UNIT, 'ActiveState') == 'active', 'Owned Tela worker stopped'
+            if not (property_of(UNIT, 'InvocationID') == owned and property_of(UNIT, 'ActiveState') == 'active'):
+                raise RuntimeError('Owned Tela worker stopped')
             try:
                 if json.loads(call('GET', '/health', timeout=3)[1]).get('ready'):
                     break
@@ -209,15 +226,18 @@ def main():
                     time.sleep(2)
             except KeyboardInterrupt:
                 state['stop_requested'] = True
-            assert not (work / 'guard-stop.json').exists(), 'Tela guard stopped the worker'
+            if (work / 'guard-stop.json').exists():
+                raise RuntimeError('Tela guard stopped the worker')
         else:
             modes = config['modes']
             if args.mode == 'image':
                 t = time.monotonic()
                 status, body = call('POST', modes['image']['endpoint'], dict(modes['image']['request'], prompt=IMAGE_PROMPT, seed=27001))
-                assert status == 200
+                if not (status == 200):
+                    raise RuntimeError('Image request rejected')
                 image = base64.b64decode(json.loads(body)['data'][0]['b64_json'])
-                assert image[:8] == b'\x89PNG\r\n\x1a\n' and image[16:24] == (1024).to_bytes(4, 'big') * 2
+                if not (image[:8] == b'\x89PNG\r\n\x1a\n' and image[16:24] == (1024).to_bytes(4, 'big') * 2):
+                    raise RuntimeError('Invalid image format or dimensions')
                 (work / 'image-1024-seed27001.png').write_bytes(image)
                 state['image'] = dict(wall_s=round(time.monotonic() - t, 2), sha256=hashlib.sha256(image).hexdigest())
                 save()
@@ -225,30 +245,37 @@ def main():
             else:
                 t = time.monotonic()
                 status, body = call('POST', modes['video']['endpoint'], dict(modes['video']['request'], prompt=VIDEO_PROMPT, seed=27001))
-                assert status == 202
+                if not (status == 202):
+                    raise RuntimeError('Video request rejected')
                 job = json.loads(body)
                 while time.monotonic() - t < 1200:
-                    assert property_of(UNIT, 'InvocationID') == owned and property_of(UNIT, 'ActiveState') == 'active', 'Owned Tela worker stopped'
+                    if not (property_of(UNIT, 'InvocationID') == owned and property_of(UNIT, 'ActiveState') == 'active'):
+                        raise RuntimeError('Owned Tela worker stopped')
                     job = json.loads(call('GET', '/v1/videos/' + job['id'])[1])
                     if job['status'] in ('completed', 'failed', 'cancelled'):
                         break
                     time.sleep(1)
-                assert job['status'] == 'completed', str(job)[:1000]
+                if not (job['status'] == 'completed'):
+                    raise RuntimeError(str(job)[:1000])
                 clip = work / 'video-512x288-39f-seed27001.mp4'
                 clip.write_bytes(call('GET', '/v1/videos/' + job['id'] + '/content')[1])
                 probe = subprocess.check_output([str(ROOT / config['ffmpeg']['directory'] / 'ffprobe'), '-v', 'error', '-show_entries',
                                                  'stream=codec_type,codec_name,width,height,nb_frames,channels', '-of', 'json', str(clip)], text=True)
                 streams = json.loads(probe)['streams']
-                assert {s['codec_type'] for s in streams} == {'video', 'audio'}, 'Video must carry an audio track'
+                if not ({s['codec_type'] for s in streams} == {'video', 'audio'}):
+                    raise RuntimeError('Video must carry an audio track')
                 video = next(s for s in streams if s['codec_type'] == 'video')
                 audio = next(s for s in streams if s['codec_type'] == 'audio')
-                assert (video['codec_name'], video['width'], video['height'], int(video['nb_frames'])) == ('h264', 512, 288, 39)
-                assert (audio['codec_name'], audio['channels']) == ('aac', 2)
+                if not ((video['codec_name'], video['width'], video['height'], int(video['nb_frames'])) == ('h264', 512, 288, 39)):
+                    raise RuntimeError('Invalid video format or dimensions')
+                if not ((audio['codec_name'], audio['channels']) == ('aac', 2)):
+                    raise RuntimeError('Invalid audio format')
                 state['video'] = dict(wall_s=round(time.monotonic() - t, 2), tela=job.get('tela'), streams=streams,
                                       sha256=hashlib.sha256(clip.read_bytes()).hexdigest())
                 save()
                 print('Video PASS: ' + json.dumps(state['video']), flush=True)
-            assert not (work / 'guard-stop.json').exists()
+            if (work / 'guard-stop.json').exists():
+                raise RuntimeError('Guard stopped worker')
         state['phase'] = 'pass'
         save()
     except BaseException as error:
@@ -258,14 +285,20 @@ def main():
     finally:
         for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
             signal.signal(sig, signal.SIG_IGN)
-        released = False
-        if owned and property_of(UNIT, 'InvocationID') == owned and str(ROOT / 'scripts/tela_worker.py') in property_of(UNIT, 'ExecStart'):
-            subprocess.run(['systemctl', '--user', 'stop', UNIT], check=True)
-            released = property_of(UNIT, 'ActiveState') in ('inactive', 'failed')
-        elif owned and ended_unit():
-            released = True
-        elif not owned:
-            released = True
+        released = not launch_attempted
+        if launch_attempted:
+            try:
+                current = property_of(UNIT, 'InvocationID')
+                command = property_of(UNIT, 'ExecStart')
+                # Recover a lost InvocationID only for this unique work directory.
+                if (current and (not owned or owned == current)
+                        and str(ROOT / 'scripts/tela_worker.py') in command
+                        and any(token.rstrip(';') == str(work) for token in command.split())
+                        and property_of(UNIT, 'InvocationID') == current):
+                    subprocess.run(['systemctl', '--user', 'stop', UNIT], check=True, timeout=60)
+                released = ended_unit()
+            except (OSError, subprocess.SubprocessError, RuntimeError) as error:
+                state['cleanup_error'] = type(error).__name__
         if lock and released:
             try:
                 if json.loads((ROOT / 'data/GPU-LOCK').read_text()) == lock:
@@ -274,7 +307,10 @@ def main():
             except (OSError, ValueError):
                 pass
         time.sleep(2)
-        state['after_used_MiB'] = subprocess.check_output(['nvidia-smi', '--query-gpu=memory.used', '--format=csv,noheader,nounits'], text=True).split()
+        try:
+            state['after_used_MiB'] = subprocess.check_output(['nvidia-smi', '--query-gpu=memory.used', '--format=csv,noheader,nounits'], text=True, timeout=5).split()
+        except (OSError, subprocess.SubprocessError):
+            state['after_used_MiB'] = None
         state.update(worker_inactive=released, guard_stop=(work / 'guard-stop.json').exists(),
                      idle_stop=(work / 'idle-stop').exists(), finished=time.time())
         save()
@@ -285,9 +321,11 @@ def main():
             except subprocess.TimeoutExpired:
                 tail.kill()
         print('Final state: ' + str(work / 'state.json'), flush=True)
-    assert released and state.get('reservation_released') and not state['guard_stop']
+    if not (released and state.get('reservation_released') and not state['guard_stop']):
+        raise RuntimeError('Worker shutdown or reservation release failed')
     if args.validate:
-        assert state['after_used_MiB'] == ['1', '1'], 'GPU memory still occupied after validation'
+        if not (state['after_used_MiB'] == ['1', '1']):
+            raise RuntimeError('GPU memory still occupied after validation')
 
 
 if __name__ == '__main__':
