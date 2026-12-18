@@ -40,19 +40,19 @@ The [rank tier](benchmarks/shared/rank/README.md) uses 144 questions in a fixed 
 
 | Rank | API model ID | Correct / 45 | Core / 30 | Attempted / 144 |
 |---:|---|---:|---:|---:|
-| 1 | `qwen3.8-flash-next-strata` | 38 | 25 | 113 |
-| 2 | `qwen3.8-27b-sglang` | 37 | 25 | 82 |
+| 1 | `qwen3.8-flash-next-strata` | 38 | 25 | 103 |
 | 2 | `qwen3.8-27b-vllm` | 37 | 26 | 93 |
-| 4 | `deepseek-v4.1-flash-maya` | 33 | 24 | 47 |
-| 5 | `qwen4-35b-strata` | 31 | 21 | 144 |
-| 6 | `hy4-flash-strata` | 29 | 18 | 114 |
-| 7 | `glm-5.3-flash-maya` | 23 | 17 | 144 |
-| 8 | `inkling-2-mini-strata` | 16 | 11 | 134 |
-| — | `deepseek-v4.1-flash-strata` | — | 25 | 35 |
+| 2 | `qwen3.8-27b-sglang` | 37 | 25 | 82 |
+| 4 | `qwen4-35b-strata` | 35 | 24 | 144 |
+| 5 | `deepseek-v4.1-flash-strata` | 33 | 23 | 67 |
+| 6 | `hy4-flash-strata` | 31 | 20 | 117 |
+| 7 | `deepseek-v4.1-flash-maya` | 30 | 21 | 71 |
+| 8 | `glm-5.3-flash-maya` | 27 | 20 | 144 |
+| 9 | `inkling-2-mini-strata` | 16 | 11 | 134 |
 
-The top three scores were statistically indistinguishable. DeepSeek 1214 on Strata reached item 35, so it has a core score only. Both DeepSeek runs preceded the expert-cache tuning shown in the speed table. No new rank is inferred from faster generation.
+On December 17, Flash-Next scored 38/45 and both Qwen3.8-27B routes scored 37/45. The one-answer gap was inconclusive after adjustment for multiple comparisons. DeepSeek Flash 1214 scored 33/45 on Strata and 30/45 on Maya with the current expert stores. All nine routes completed the first 45 items.
 
-**Tool calling** has a [separate ranking](docs/WEBSITE-SUMMARY.md#quality-ranking-short-tool-use-test) based on 40 single turns and nine multi-turn episodes. The DeepSeek scores there belong to retired release 1017. A successful short DSH speed check establishes that the tool exchange works.
+**Tool calling** has a [separate ranking](docs/WEBSITE-SUMMARY.md#quality-ranking-short-tool-use-test). SGLang led at 67.2%, followed by Inkling at 66.0%. Both scores use the same 49 cases.
 
 ## Build and compare
 

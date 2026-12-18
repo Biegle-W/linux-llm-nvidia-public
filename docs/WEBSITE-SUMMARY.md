@@ -4,7 +4,7 @@
 
 Last updated: 2026-12-17
 
-NVIDIA serves nine text routes including two DeepSeek Flash 1214 entries after retiring Hy4 Maya-L and both DeepSeek 1017 routes on December 14. The benchmark coordinator now checks worker release between runs. The published scores retain their measurement dates. ComfyUI 0.49.0 passed the short image and video checks. Tela 0.5.23 offers separate image and video launches on the NVIDIA desktop.
+NVIDIA serves nine text routes including two DeepSeek Flash 1214 entries after retiring Hy4 Maya-L and both DeepSeek 1017 routes on December 14. The benchmark coordinator now checks worker release between runs. The published scores retain their measurement dates. ComfyUI 0.49.0 passed two 2048×2048 renders each for Flux Klein, Qwen Image 2.1 Turbo and MiniMax H3 Image. Wan 2.2 5B and LTX 2.3 Mesh each passed one 33-frame clip at 720p and one at 1080p on December 17. Tela 0.5.23 offers separate image and video launches on the NVIDIA desktop.
 
 This file supplies the NVIDIA tables on the biegle.ca test-results page. Since 2026-12-04 the main quality ranking on both servers is the shared **rank tier** (`benchmarks/shared/rank/`); the **short tool-use test** (shared item list since 2026-11-26) is the tool-calling ranking, and the 390-item test is archived. It is updated in the same commit as any change to the router or results.
 
@@ -91,33 +91,31 @@ Scores for retired models below are historical.
 
 | Rank | Route | Correct /45 | Core /30 | Items attempted in budget |
 |---:|---|---:|---:|---:|
-| 1 | `qwen3.8-flash-next-strata` | 38 | 25 | 113 |
-| 2 | `qwen3.8-27b-sglang` | 37 | 25 | 82 |
+| 1 | `qwen3.8-flash-next-strata` | 38 | 25 | 103 |
 | 2 | `qwen3.8-27b-vllm` | 37 | 26 | 93 |
-| 4 | `deepseek-v4.1-flash-maya` | 33 | 24 | 47 |
-| 5 | `qwen4-35b-strata` | 31 | 21 | 144 |
-| 6 | `hy4-flash-strata` | 29 | 18 | 114 |
-| 7 | `glm-5.3-flash-maya` | 23 | 17 | 144 |
-| 8 | `inkling-2-mini-strata` | 16 | 11 | 134 |
-| — | `deepseek-v4.1-flash-strata` | — | 25 | 35 |
+| 2 | `qwen3.8-27b-sglang` | 37 | 25 | 82 |
+| 4 | `qwen4-35b-strata` | 35 | 24 | 144 |
+| 5 | `deepseek-v4.1-flash-strata` | 33 | 23 | 67 |
+| 6 | `hy4-flash-strata` | 31 | 20 | 117 |
+| 7 | `deepseek-v4.1-flash-maya` | 30 | 21 | 71 |
+| 8 | `glm-5.3-flash-maya` | 27 | 20 | 144 |
+| 9 | `inkling-2-mini-strata` | 16 | 11 | 134 |
 
-DeepSeek Flash 1214 uses a read-only DS4 expert profile and a 32 GB expert store on Maya or 64 GB on Strata. The quality ranking predates this tuning. The two DeepSeek rows use 1214 IQ1_M measured on December 14, 2026. Coverage counts attempted items, including the last request interrupted by the deadline. The retired 1017 runs each scored 36/45 and 25/30 over 75 attempts. Retired Hy4 Maya-L scored 31/45 and 20/30 over 117 attempts.
-
-Flash-Next and the two Qwen3.8-27B routes were statistically indistinguishable at the 45-item checkpoint. DeepSeek Flash 1214 on Maya ranked fourth at 33/45, with 24/30 on the core. Strata scored 25/30 on the core and reached item 35 in 30 minutes, short of the 45 required for a rank. The shared rank tier counts strict correct answers on the first 45 frozen items, including the 30-item core. Ties share rank. Temperature 0, thinking off, 15 or 30 minutes after warm-up. Coverage varies across the 144 items. The other routes retain their December 4 and December 12–13 measurements. The tool-use scores for DeepSeek are from the retired 1017 checkpoint.
+On December 17, Flash-Next scored 38/45 and both Qwen3.8-27B routes scored 37/45. The one-answer gap was inconclusive after adjustment for multiple comparisons. DeepSeek Flash 1214 scored 33/45 on Strata and 30/45 on Maya with the current expert stores. All nine routes completed the first 45 items. Ranking uses strict grades at temperature zero with thinking disabled. The time budgets after warm-up are 15 minutes for small routes and 30 for large ones.
 
 ## Quality ranking (short tool-use test)
 
 | Rank | Model | Quant | Engine | Route | Score | 95% interval | Single turn | Parallel calls | No tool fits | Plain calls | Multi-turn episodes | Other engines/quants (with scores) | Tie note | Date | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | DeepSeek-V4.1-Flash-1017 | UD-IQ1_S | Strata | deepseek-unsloth-strata | 67.8 | 50.4–85.2 | 32/40 | 13/15 | 10/15 | 9/10 | 5/9 | Maya UD-IQ1_S 57.9 (41.4–74.4) | single run, intervals overlap | 2026-11-24 | stored November 24 run |
-| 2 | Qwen3.8-27B | AutoRound INT4 | SGLang | qwen27b-sglang | 67.2 | 50.3–84.1 | 36/40 | 13/15 | 14/15 | 9/10 | 4/9 | HyperQwen-vLLM AutoRound INT4 53.6 (38.9–68.3) | single run, intervals overlap | 2026-11-24 | stored November 24 run |
-| 3 | Inkling 2 Mini 26B | SQ-10 | Strata | inkling-strata | 66.0 | 49.0–83.0 | 35/40 | 14/15 | 13/15 | 8/10 | 4/9 | none | single run, intervals overlap | 2026-12-12 | December 12–13 refresh |
-| 4 | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | hy4-flash-strata | 54.2 | 37.4–71.0 | 30/40 | 10/15 | 13/15 | 7/10 | 3/9 | Maya (Maya-L IQ4_XS) 52.4 (37.6–67.2) | single run, intervals overlap | 2026-12-13 | December 12–13 refresh |
-| 5 | GLM-5.3-Flash | Maya-S24 | Maya | glm-maya | 49.3 | 37.8–60.8 | 35/40 | 13/15 | 12/15 | 10/10 | 1/9 | none | single run, intervals overlap | 2026-12-12 | December 12–13 refresh |
-| 6 | Qwen3.8-Flash-Next | IQ3_XXS | Strata | flash-next-strata | 48.6 | 33.5–63.8 | 30/40 | 10/15 | 11/15 | 9/10 | 2/9 | none | single run, intervals overlap | 2026-12-12 | December 12–13 refresh |
-| 7 | Qwen4-35B-A3B | UD-IQ4_XS | Strata 0.2.29 DFlash2 | qwen4-35b-strata | 46.1 | 30.8–61.4 | 28/40 | 8/15 | 13/15 | 7/10 | 2/9 | none | single run, intervals overlap | 2026-12-13 | December 12–13 refresh |
+| 1 | Qwen3.8-27B | AutoRound INT4 | SGLang | qwen27b-sglang | 67.2 | 50.3–84.1 | 36/40 | 14/15 | 12/15 | 10/10 | 4/9 | HyperQwen-vLLM AutoRound INT4 53.6 (38.9–68.3) | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
+| 2 | Inkling 2 Mini 26B | SQ-10 | Strata | inkling-strata | 66.0 | 49.0–83.0 | 35/40 | 14/15 | 13/15 | 8/10 | 4/9 | none | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
+| 3 | GLM-5.3-Flash | Maya-S24 | Maya | glm-maya | 60.4 | 44.2–76.6 | 35/40 | 13/15 | 12/15 | 10/10 | 3/9 | none | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
+| 4 | DeepSeek-V4.1-Flash-1214 | GSQ-RCO IQ1_M | Strata | deepseek-v4.1-flash-strata | 58.5 | 40.8–76.1 | 29/40 | 11/15 | 11/15 | 7/10 | 4/9 | Maya GSQ-RCO IQ1_M 50.4 (33.4–67.4) | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
+| 5 | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | hy4-flash-strata | 51.1 | 36.2–66.0 | 32/40 | 11/15 | 14/15 | 7/10 | 2/9 | none | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
+| 6 | Qwen4-35B-A3B | UD-IQ4_XS | Strata 0.2.33 DFlash2 | qwen4-35b-strata | 49.2 | 32.1–66.2 | 26/40 | 6/15 | 11/15 | 9/10 | 3/9 | none | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
+| 6 | Qwen3.8-Flash-Next | IQ3_XXS | Strata | flash-next-strata | 49.2 | 32.1–66.2 | 26/40 | 9/15 | 10/15 | 7/10 | 3/9 | none | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
 
-Single-turn accuracy on 40 items and the pass rate on nine shared multi-turn episodes each contribute half the score. Six additional episodes for larger models are excluded from the ranking. The 95% intervals use the normal approximation over both groups. The small episode count makes the order sensitive to a few answers. One row per model shows its highest-scoring route. The other routes retain their December 4 and December 12–13 measurements. The tool-use scores for DeepSeek are from the retired 1017 checkpoint.
+Single-turn accuracy on 40 items and the pass rate on nine shared multi-turn episodes each contribute half the score. Six additional episodes for larger models are excluded from the ranking. The 95% intervals use the normal approximation over both groups. The small episode count makes the order sensitive to a few answers. All nine routes completed the common set on December 17 without timeouts. Each model appears under its best route.
 
 ## Mix quality test (not the ranking)
 

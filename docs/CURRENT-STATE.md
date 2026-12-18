@@ -8,7 +8,7 @@ NVIDIA serves seven underlying models through nine API names. Seven names are sh
 
 DeepSeek Harness 0.3.0-rc.4 runs on its own Node.js 24.24.0. The system Node installation is unchanged.
 
-DeepSeek Flash 1214 uses a read-only DS4 expert profile and a 32 GB expert store on Maya or 64 GB on Strata. The quality ranking predates this tuning.
+DeepSeek Flash 1214 uses a read-only DS4 expert profile and a 32 GB expert store on Maya or 64 GB on Strata. Both quality rankings use these settings.
 
 ## Nine enabled text routes (`/v1/models`)
 
@@ -34,21 +34,21 @@ Last long-prompt speeds for `flash-next-strata` (Nov 7 on Strata 0.2.11, no cach
 
 ## Main quality ranking: rank tier
 
-**Main quality ranking.** Flash-Next scored 38/45. Both Qwen3.8-27B routes scored 37/45. The differences among these three were inconclusive after adjusting for multiple comparisons. DeepSeek Flash 1214 on Maya ranked fourth at 33/45, with 24/30 on the core. Strata scored 25/30 on the core and reached item 35 in 30 minutes, short of the 45 required for a rank. The shared rank tier counts strict correct answers on the first 45 frozen items, including the 30-item core. Ties share rank. Temperature 0, thinking off, 15 or 30 minutes after warm-up. Coverage varies across the 144 items. The other routes retain their December 4 and December 12–13 measurements. The tool-use scores for DeepSeek are from the retired 1017 checkpoint. [Full results](WEBSITE-SUMMARY.md)
+On December 17, Flash-Next scored 38/45 and both Qwen3.8-27B routes scored 37/45. The one-answer gap was inconclusive after adjustment for multiple comparisons. DeepSeek Flash 1214 scored 33/45 on Strata and 30/45 on Maya with the current expert stores. All nine routes completed the first 45 items. [Full results](WEBSITE-SUMMARY.md)
 
 ## Tool-calling ranking: short tool-use test
 
-Single-turn accuracy on 40 items and the pass rate on nine shared multi-turn episodes each contribute half the score. Six additional episodes for larger models are excluded from the ranking. The 95% intervals use the normal approximation over both groups. The small episode count makes the order sensitive to a few answers.
+Single-turn accuracy on 40 items and the pass rate on nine shared multi-turn episodes each contribute half the score. Six additional episodes for larger models are excluded from the ranking. The 95% intervals use the normal approximation over both groups. The small episode count makes the order sensitive to a few answers. All nine routes completed the common set on December 17 without timeouts. Each model appears under its best route.
 
 | Rank | Model | Best route | Score (95% interval) | Other engines |
-|---:|---|---|---:|---|
-| 1 | DeepSeek-V4.1-Flash-1017 UD-IQ1_S | `deepseek-unsloth-strata` | 67.8 (50.4–85.2) | Maya UD-IQ1_S 57.9 (41.4–74.4) |
-| 2 | Qwen3.8-27B AutoRound INT4 | `qwen27b-sglang` | 67.2 (50.3–84.1) | HyperQwen-vLLM AutoRound INT4 53.6 (38.9–68.3) |
-| 3 | Inkling 2 Mini 26B SQ-10 | `inkling-strata` | 66.0 (49.0–83.0) | none |
-| 4 | Tencent Hy4-Flash 220B-A12B SQ-96 | `hy4-flash-strata` | 54.2 (37.4–71.0) | Maya (Maya-L IQ4_XS) 52.4 (37.6–67.2) |
-| 5 | GLM-5.3-Flash Maya-S24 | `glm-maya` | 49.3 (37.8–60.8) | none |
-| 6 | Qwen3.8-Flash-Next IQ3_XXS | `flash-next-strata` | 48.6 (33.5–63.8) | none |
-| 7 | Qwen4-35B-A3B UD-IQ4_XS | `qwen4-35b-strata` | 46.1 (30.8–61.4) | none |
+|---:|---|---|---|---|
+| 1 | Qwen3.8-27B AutoRound INT4 | `qwen27b-sglang` | 67.2 (50.3–84.1) | HyperQwen-vLLM AutoRound INT4 53.6 (38.9–68.3) |
+| 2 | Inkling 2 Mini 26B SQ-10 | `inkling-strata` | 66.0 (49.0–83.0) | none |
+| 3 | GLM-5.3-Flash Maya-S24 | `glm-maya` | 60.4 (44.2–76.6) | none |
+| 4 | DeepSeek-V4.1-Flash-1214 GSQ-RCO IQ1_M | `deepseek-v4.1-flash-strata` | 58.5 (40.8–76.1) | Maya GSQ-RCO IQ1_M 50.4 (33.4–67.4) |
+| 5 | Tencent Hy4-Flash 220B-A12B SQ-96 | `hy4-flash-strata` | 51.1 (36.2–66.0) | none |
+| 6 | Qwen4-35B-A3B UD-IQ4_XS | `qwen4-35b-strata` | 49.2 (32.1–66.2) | none |
+| 6 | Qwen3.8-Flash-Next IQ3_XXS | `flash-next-strata` | 49.2 (32.1–66.2) | none |
 
 ## Archived: 390-item test (November 10–18, not the ranking)
 
@@ -73,7 +73,7 @@ See [the change log](HISTORY.md) for releases, investigations and validation res
 
 - **Tela MiniMax H3** sets quantization and LoRA at startup. Omit both from API requests. Image uses six steps without a LoRA. Video uses the eight-step turbo LoRA and INT8 video decoder. Short validation covers a 1024 × 1024 image and a 39-frame 512 × 288 clip with stereo audio. Editing, reference video and the full idle timeout remain untested.
 - **MiniMax H3 Image** has only the short square-image checks: no image editing, one non-square size, and the saved workflow has not been opened in the browser UI. 4096² leaves about 0.5 GiB on the 3080 Ti. [MINIMAX-H3-IMAGE-20261115.md](evidence/MINIMAX-H3-IMAGE-20261115.md)
-- **ComfyUI 0.49.0 and Raylight 1.12.0** passed the short 1024² image and 512×288 video checks on December 15. Only ComfyUI changed. For context, the earlier image models' 2048² and the 720p and 1080p video sizes were not re-run on 0.45.0–0.49.0 (MiniMax H3 Image was measured on 0.45.0 at 2048² and 4096²). Raylight 1.12.0 disabled USP for Wan 2.2 5B TI2V, so the isolated Raylight trial stage now runs CFG=2 + FSDP (`28.50 s` repeat, 12.4% faster than `1.11.0`'s `32.53 s`). [ENGINE-UPDATES-20261209-DIFFUSION.md](evidence/ENGINE-UPDATES-20261209-DIFFUSION.md)
+- ComfyUI 0.49.0 passed two 2048×2048 renders each for Flux Klein, Qwen Image 2.1 Turbo and MiniMax H3 Image. Wan 2.2 5B and LTX 2.3 Mesh each passed one 33-frame clip at 720p and one at 1080p on December 17.
 - **Context limits.** The December quality refresh covers ordinary benchmark requests. Full-context qualification remains separate.
 - **Quality benchmark gaps:** none of the ranked entries was run with thinking on (only the Inkling 2 Mini trial, which cannot turn it off); samples are screening-size.
 - **Router parity** requires the AMD agent to adopt the NVIDIA disconnect and web-search fixes. The NVIDIA hub now interrupts pending worker reads on disconnect. API names and benchmark inputs remain unchanged.
