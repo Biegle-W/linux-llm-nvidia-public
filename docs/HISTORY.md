@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## NVIDIA quality refresh — December 17, 2026
+
+On December 17, Flash-Next scored 38/45 and both Qwen3.8-27B routes scored 37/45. The one-answer gap was inconclusive after adjustment for multiple comparisons. DeepSeek Flash 1214 scored 33/45 on Strata and 30/45 on Maya with the current expert stores. All nine routes completed the first 45 items. ComfyUI 0.49.0 passed two 2048×2048 renders each for Flux Klein, Qwen Image 2.1 Turbo and MiniMax H3 Image. Wan 2.2 5B and LTX 2.3 Mesh each passed one 33-frame clip at 720p and one at 1080p on December 17.
+
 ## NVIDIA audit deployment — December 17, 2026
 
 The deployed changes cover signed update staging, rollback of new runtime directories, the dense benchmark unit, storage inventory, launcher safety and router recovery. Nine paired DSH checks and ComfyUI and Tela image and video renders passed. Shared router changes need separate AMD review. No AMD changes or archive removals were made.
