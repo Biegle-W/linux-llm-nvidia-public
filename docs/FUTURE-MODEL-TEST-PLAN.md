@@ -2,6 +2,17 @@
 
 Standing default, November 2, 2026. Apply to each newly requested model/quant/engine profile. This plan does not itself launch or replay existing models.
 
+## Candidates queued December 19, 2026
+
+These are isolated test proposals. Neither candidate is registered for serving. Check the physical mounts and classify inference access before downloading weights. Keep existing routes and weights intact.
+
+| Candidate | First configuration to evaluate | What to verify |
+|---|---|---|
+| [Meta Muse Glimmer 1.5 30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B) (dense, Apache 2.0) | llama.cpp CUDA 13 for sm_86, build b13489 or later, [Unsloth UD-Q4_K_XL](https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF) (15.69 GB), text only, 65,536 tokens, one slot, FP16 KV, `--split-mode layer`, resident weights on SATA | Measure headroom on the 12 and 10 GB cards with host staging. Establish a plain baseline before adding the 1.88 GB DFlash 2 drafter, which aborts under tensor split ([llama.cpp #28777](https://github.com/ggml-org/llama.cpp/issues/28777)). Check tool parsing and follow-up while the upstream tool-call fix is unmerged ([#35191](https://github.com/ggml-org/llama.cpp/pull/35191)). Qualify the 1.66 GB vision projector and any larger context separately. |
+| [Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview)](https://github.com/mw00/project-maya/releases/tag/v1.2.31) (MoE, 95.2B total, 6.7B active, Mistral 5 Ecosystem Open-Weight License) | Separate `maya-nemochonk` engine from Maya 1.2.31, Maya-L pack (60.0 GB, 72–80 GB total memory recommended), 32,768 tokens, native MTP | Verify operation without P2P (host fallback since 1.2.30), expert placement, active drafting, memory pressure against the RAM guard and tool formatting. Fall back to Maya-M (45.9 GB) or Maya-S (38.6 GB) if Maya-L exceeds resource limits. Classify resident or streamed access before choosing SATA or NVMe. The 3.34 GB vision file is separate. |
+
+Use the short validation below for each requested trial. Keep quality rankings and full-window runs separate and on request. Obtain owner approval before adding any production entry.
+
 ## Sequence
 
 1. Record model, quantization, engine/version, selected configuration, hardware, checkpoint size/location and intended context. Verify the current-boot transport proof (qualified P2P or explicitly disabled-P2P host staging), resource guards, telemetry and available capacity. Inspect active requests, workers, reservations and locks; defer to independent work. Preserve configuration preimages before candidate changes.

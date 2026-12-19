@@ -14,17 +14,17 @@ This file supplies the NVIDIA tables on the biegle.ca test-results page. Since 2
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | qwen27b-hyperqwen | Qwen3.8-27B | AutoRound-INT4-fast-heads-INT8-embedding | HyperQwen-vLLM | vLLM 0.34.0 (HyperQwen 5db33c8ecd7c) | 86016 | 15.792 | SATA | VRAM only |
 | qwen27b-sglang | Qwen3.8-27B | AutoRound-INT4-fast-heads-INT8-embedding | SGLang | d61ded5b9e2d | 57344 | 15.792 | SATA | VRAM only |
-| flash-next-strata | Qwen3.8-Flash-Next | IQ3_XXS | Strata | 0.2.33 (control 0.1.83, Qwen 0.1.83) | 131072 | 75.840 | NVMe | streamed from SSD |
-| glm-maya | GLM-5.3-Flash | Maya-S24 | Maya | 1.2.22 | 65536 | 94.702 | NVMe | streamed from SSD |
-| inkling-strata | Inkling 2 Mini 26B | SQ-10 | Strata | 0.2.33 (control 0.1.83, Inkling 0.1.83) | 131072 | 10.4715264 | SATA | VRAM only |
-| qwen4-35b-strata | Qwen4-35B-A3B | UD-IQ4_XS (Unsloth) | Strata | 0.2.33 signed release (`strata-q4-lite` 0.1.83 + control 0.1.83), DFlash2 drafter | 131072 | 32.036540704 | SATA | partly in system memory |
-| hy4-flash-strata | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | 0.2.33 (control 0.1.83, Hy4 0.1.83) | 131072 | 158.096740352 | NVMe | partly in system memory |
-| deepseek-v4.1-flash-maya | DeepSeek-V4.1-Flash-1214 | IQ1_M | Maya | 1.2.22 | 32768 | 231.473769984 | NVMe | shared streamed checkpoint |
+| flash-next-strata | Qwen3.8-Flash-Next | IQ3_XXS | Strata | 0.2.34 (control 0.1.84, Qwen 0.1.84) | 131072 | 75.840 | NVMe | streamed from SSD |
+| glm-maya | GLM-5.3-Flash | Maya-S24 | Maya | 1.2.31 | 65536 | 94.702 | NVMe | streamed from SSD |
+| inkling-strata | Inkling 2 Mini 26B | SQ-10 | Strata | 0.2.34 (control 0.1.84, Inkling 0.1.83) | 131072 | 10.4715264 | SATA | VRAM only |
+| qwen4-35b-strata | Qwen4-35B-A3B | UD-IQ4_XS (Unsloth) | Strata | 0.2.34 signed release (`strata-q4-lite` 0.1.84 + control 0.1.84), DFlash2 drafter | 131072 | 32.036540704 | SATA | partly in system memory |
+| hy4-flash-strata | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | 0.2.34 (control 0.1.84, Hy4 0.1.83) | 131072 | 158.096740352 | NVMe | partly in system memory |
+| deepseek-v4.1-flash-maya | DeepSeek-V4.1-Flash-1214 | IQ1_M | Maya | 1.2.31 | 32768 | 231.473769984 | NVMe | shared streamed checkpoint |
 | deepseek-v4.1-flash-strata | DeepSeek-V4.1-Flash-1214 | IQ1_M | Strata | 0.2.13 | 32768 | 231.473769984 | NVMe | shared streamed checkpoint |
 
 Weight sizes are decimal GB of served checkpoint files. The two dense Qwen routes share one checkpoint. Hy4 on Strata uses the 3080 Ti with all experts in RAM and reads its Engram table from NVMe. In the December 14 check, Qwen4-35B-A3B loaded from SATA and held 8,261 experts across both GPUs and the rest in RAM.
 
-Strata 0.2.33 (Control 0.1.83) serves Qwen4, Flash-Next, Hy4 and Inkling. Flash-Next follows the signed Qwen engine in the daily update. Qwen4 follows daily signed updates with DFlash2. Maya runs 1.2.22. DeepSeek Harness 0.3.0-rc.4 runs on its own Node.js 24.24.0. The system Node installation is unchanged.
+Strata 0.2.34 (Control 0.1.84) serves Qwen4, Flash-Next, Hy4 and Inkling. Flash-Next follows the signed Qwen engine in the daily update. Qwen4 follows daily signed updates with DFlash2. Maya runs 1.2.31. DeepSeek Harness 0.3.0-rc.4 runs on its own Node.js 24.24.0. The system Node installation is unchanged.
 
 Sources include config/maintained-profiles.json, config/daily-update-versions.json, config/sglang-runtime.json, docs/CURRENT-STATE.md, docs/DAILY-ENGINE-UPDATES.md, docs/evidence/QUALITY-BENCHMARK-20261111.md and the Hy4 trial records below.
 
@@ -35,10 +35,10 @@ Sources include config/maintained-profiles.json, config/daily-update-versions.js
 | API ID | Prompt / answer | Prompt / TTFT (tok/s) | First token (s) | Client decode (tok/s) | Cached tokens | Date |
 |---|---:|---:|---:|---:|---|---|
 | qwen3.8-27b-vllm | 5,822 / 38 | 2,112.6 | 2.76 | 84.3 | Unknown | 2026-12-14 |
-| qwen4-35b-strata | 6,050 / 38 | 3,613.1 | 1.67 | 214.2 | 0 | 2026-12-17 |
+| qwen4-35b-strata | 3889.9 | 1.66 | 133.4 | 6053 | 2026-12-19 | 0.2.34 (control 0.1.84, q4-lite 0.1.84 + DFlash2) | docs/DAILY-ENGINE-UPDATES.md | Single run, zero cached tokens. |
 | qwen3.8-flash-next-strata | 5,934 / 38 | 1,063.9 | 5.58 | 67.8 | 0 | 2026-12-17 |
-| hy4-flash-strata | 5,851 / 25 | 218.4 | 26.79 | 48.3 | 0 | 2026-12-17 |
-| deepseek-v4.1-flash-maya | 6,048 / 54 | 271.9 | 22.25 | 24.2 | 0 | 2026-12-17 |
+| hy4-flash-strata | 217.3 | 27.46 | 26.0 | 5854 | 2026-12-19 | 0.2.34 (control 0.1.84, Hy4 0.1.83) | docs/DAILY-ENGINE-UPDATES.md (eb6613fa60b2) | Single run, zero cached tokens. |
+| deepseek-v4.1-flash-maya | 298.6 | 22.17 | 11.4 | 6048 | 2026-12-19 | 1.2.31 | NVIDIA DSH | Single run, zero cached tokens. |
 | deepseek-v4.1-flash-strata | 6,051 / 55 | 372.6 | 16.24 | 17.3 | 0 | 2026-12-14 |
 | inkling-2-mini-strata | 7,254 / 101 | 2,024.0 | 3.58 | 66.5 | 0 | 2026-12-17 |
 | glm-5.3-flash-maya | 5,775 / 27 | 500.5 | 11.54 | 15.3 | 0 | 2026-12-17 |
@@ -53,9 +53,9 @@ One short DSH web-client tool call on a roughly 5.4K–7.3K-token prompt, follow
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | qwen27b-hyperqwen | 2201.0 | 2.66 | 63.7 | 5822 | 2026-12-14 | vLLM 0.34.0 (5db33c8) | docs/DAILY-ENGINE-UPDATES.md | Single run, 0 native cached tokens. |
 | qwen27b-sglang | 2219.46 | 2.785 | 60.135 | 6095 | 2026-11-05 | d61ded5b9e2d | docs/evidence/ALL-ENTRY-BENCHMARKS-20261105.md (d61ded5b9e2d) | Zero native cached tokens. |
-| flash-next-strata | 1097.4 | 5.58 | 54.6 | 5934 | 2026-12-17 | 0.2.33 (control 0.1.83, Qwen 0.1.83) | docs/DAILY-ENGINE-UPDATES.md (4f07a6b1821d) | Single run, zero cached tokens. |
-| glm-maya | 509.4 | 11.54 | 13.9 | 5775 | 2026-12-17 | 1.2.22 | docs/DAILY-ENGINE-UPDATES.md (223fb900e78b) | Single run, zero cached tokens. |
-| inkling-strata | 2066.7 | 3.58 | 65.1 | 7254 | 2026-12-17 | 0.2.33 (control 0.1.83, Inkling 0.1.83) | docs/DAILY-ENGINE-UPDATES.md (4f07a6b1821d) | Single run, zero cached tokens. |
+| flash-next-strata | 1158.6 | 5.30 | 57.3 | 5934 | 2026-12-19 | 0.2.34 (control 0.1.84, Qwen 0.1.84) | docs/DAILY-ENGINE-UPDATES.md (eb6613fa60b2) | Single run, zero cached tokens. |
+| glm-maya | 512.1 | 11.47 | 11.9 | 5772 | 2026-12-19 | 1.2.31 | docs/DAILY-ENGINE-UPDATES.md (3c63a56cafd8) | Single run, zero cached tokens. |
+| inkling-strata | 2081.5 | 3.55 | 65.3 | 7251 | 2026-12-19 | 0.2.34 (control 0.1.84, Inkling 0.1.83) | docs/DAILY-ENGINE-UPDATES.md (eb6613fa60b2) | Single run, zero cached tokens. |
 | qwen4-35b-strata | 3859.4 | 1.67 | 144.4 | 6050 | 2026-12-17 | 0.2.33 (control 0.1.83, q4-lite 0.1.83 + DFlash2) | docs/DAILY-ENGINE-UPDATES.md | Single run, zero cached tokens. |
 | hy4-flash-strata | 222.5 | 26.79 | 25.7 | 5851 | 2026-12-17 | 0.2.33 (control 0.1.83, Hy4 0.1.83) | docs/DAILY-ENGINE-UPDATES.md (4f07a6b1821d) | Single run, zero cached tokens. |
 | deepseek-v4.1-flash-maya | 297.1 | 22.25 | 13.1 | 6048 | 2026-12-17 | 1.2.22 | NVIDIA DSH | Single run, zero cached tokens. |
