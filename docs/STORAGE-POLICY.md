@@ -68,6 +68,11 @@ The unconfigured Qwen3.8-27B Q4_K_M target and its MTP-only GGUF drafter were de
 
 ## Retained weights without a router entry
 
+Trial weights downloaded on December 19, 2026 at the owner's request, both on SATA under `models/engine-tests/` (GPU- or RAM-resident, 77.53 GB together). They have no router entry and are kept until the owner decides.
+
+- `muse-glimmer-1.5-30b-gguf/`: Muse Glimmer 1.5 30B UD-Q4_K_XL (15,686,273,120 bytes) and its DFlash 2 drafter (1,883,987,232 bytes).
+- `nemochonk-nano-maya-l/`: Mistral 5 Nano Maya-L, two shards (44,087,605,248 and 15,873,604,288 bytes).
+
 At the owner's request `bolt-llamacpp` was retired on November 23, 2026. Its 22.0 GB IQ2 GGUF (`models/engine-tests/bolt-iq2`, SATA) was deleted the same day at the owner's request.
 
 ## Current placement
