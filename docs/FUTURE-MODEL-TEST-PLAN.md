@@ -11,6 +11,20 @@ These are isolated test proposals. Neither candidate is registered for serving. 
 | [Meta Muse Glimmer 1.5 30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B) (dense, Apache 2.0) | llama.cpp CUDA 13 for sm_86, build b13489 or later, [Unsloth UD-Q4_K_XL](https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF) (15.69 GB), text only, 65,536 tokens, one slot, FP16 KV, `--split-mode layer`, resident weights on SATA | Measure headroom on the 12 and 10 GB cards with host staging. Establish a plain baseline before adding the 1.88 GB DFlash 2 drafter, which aborts under tensor split ([llama.cpp #28777](https://github.com/ggml-org/llama.cpp/issues/28777)). Check tool parsing and follow-up while the upstream tool-call fix is unmerged ([#35191](https://github.com/ggml-org/llama.cpp/pull/35191)). Qualify the 1.66 GB vision projector and any larger context separately. |
 | [Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview)](https://github.com/mw00/project-maya/releases/tag/v1.2.31) (MoE, 95.2B total, 6.7B active, Mistral 5 Ecosystem Open-Weight License) | Separate `maya-nemochonk` engine from Maya 1.2.31, Maya-L pack (60.0 GB, 72–80 GB total memory recommended), 32,768 tokens, native MTP | Verify operation without P2P (host fallback since 1.2.30), expert placement, active drafting, memory pressure against the RAM guard and tool formatting. Fall back to Maya-M (45.9 GB) or Maya-S (38.6 GB) if Maya-L exceeds resource limits. Classify resident or streamed access before choosing SATA or NVMe. The 3.34 GB vision file is separate. |
 
+### Trial results — December 19, 2026
+
+Both candidates were downloaded and tried the same day at the owner's request. Each loaded on the two cards and passed one real DSH read-tool round trip with zero cached prompt tokens. Both ran outside the router as unregistered trials, at reasoning effort `low`, and each row is a single observation.
+
+| Model / quant | Engine | Prefill (tok/s) | Time to first token (s) | Decode (tok/s) | Context limit (tokens) | Storage size (GB) | Storage location |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Muse Glimmer 1.5 30B UD-Q4_K_XL, no drafter | llama.cpp b13518 | 2,311.1 | 2.85 | 43.6 | 65,536 | 15.69 | SATA |
+| Same, DFlash 2 drafter, draft length 8 | llama.cpp b13518 | 1,851.1 | 3.54 | 207.8 | 65,536 | 15.69 + 1.88 | SATA |
+| Mistral 5 Nano Maya-L (MXFP4), built-in MTP | `maya-nemochonk`, Maya 1.2.31 | 907.5 | 6.60 | 53.0 | 32,768 | 59.96 | SATA |
+
+- **Glimmer:** fits entirely on the cards with 3.1 and 2.0 GB free without the drafter. DFlash 2 works under layer split, and tool calls parse on the release build without the unmerged fix. The 207.8 tok/s is on a short, predictable tool call; a free-text coding answer ran at 158.7 tok/s.
+- **Nano:** Maya-L fits, so the smaller packs were not needed. The engine kept 2,647 experts in VRAM and 11,689 in RAM with none streamed from SSD, and it ran without P2P. Memory peaked at 82.0 GiB against the 87.77 GiB soft cap, and the 3080 had 0.3 GB free.
+- **Still open:** quality and tool-use rankings, higher reasoning efforts, larger contexts, pictures, and a run under the router's resource guard.
+
 Use the short validation below for each requested trial. Keep quality rankings and full-window runs separate and on request. Obtain owner approval before adding any production entry.
 
 ## Sequence

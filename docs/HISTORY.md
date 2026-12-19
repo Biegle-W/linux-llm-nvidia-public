@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Muse Glimmer 1.5 and Mistral 5 Nano trials — December 19, 2026
+
+Both candidates were downloaded to SATA and tried outside the router at the owner's request. Muse Glimmer 1.5 30B UD-Q4_K_XL on llama.cpp b13518 fits on the two cards at 65,536 context and passed the DSH tool round trip at 2,311 tok/s prefill and 43.6 tok/s decode, or 207.8 tok/s with the DFlash 2 drafter on that short call. Mistral 5 Nano Maya-L on the `maya-nemochonk` engine of Maya 1.2.31 passed at 907.5 tok/s prefill and 53.0 tok/s decode at 32,768 context with experts split between VRAM and RAM. These are single short observations at reasoning effort `low`. Neither model is registered, and the weights and the llama.cpp build are kept. See the [future model test plan](FUTURE-MODEL-TEST-PLAN.md).
+
 ## NVIDIA daily update — December 19, 2026
 
 Maya 1.2.31 and signed Strata 0.2.34 (control 0.1.84, Flash-Next and Qwen4 engines 0.1.84) passed paired short DSH checks and owned unloads on all six affected routes. Decode fell 8–15% on GLM, DeepSeek Maya and Qwen4 in single pairs, which the policy treats as warnings. DeepSeek Strata stayed on 0.2.13 and DeepSeek Harness on 0.3.0-rc.4. Muse Glimmer 1.5 and Mistral 5 Nano joined the [future model test plan](FUTURE-MODEL-TEST-PLAN.md) as unregistered candidates. See the [update ledger](DAILY-ENGINE-UPDATES.md).
