@@ -69,4 +69,4 @@ Nano ties Inkling 2 Mini, behind Qwen3.8-27B on SGLang (67.2). With the six extr
 
 - No full-context, long-prompt or sustained run.
 - Higher reasoning efforts, pictures and the vision projectors.
-- Maya-M and Maya-S for Nano.
+- Maya-M and Maya-S for Nano: not planned. The owner decided on December 19 that the smaller packs need no test, since Maya-L fits.
