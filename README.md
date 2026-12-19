@@ -13,25 +13,25 @@ What can two unequal Ampere cards run together? These measurements come from **o
 
 ## Speed and storage
 
-December 17, 2026 snapshot. Each row is a short DeepSeek Harness (DSH) tool call with roughly 5,400–7,300 prompt tokens. **Prefill** measures prompt processing. **First token** measures the wait once the worker is loaded. **Decode** measures generation. The table uses engine rates, rounded for readability. [Client streaming rates, cache counts and measurement dates](docs/WEBSITE-SUMMARY.md#speed-standard-short-tool-call-check) are recorded separately.
+December 19, 2026 snapshot. Each row is a short DeepSeek Harness (DSH) tool call with roughly 5,400–7,300 prompt tokens. **Prefill** measures prompt processing. **First token** measures the wait once the worker is loaded. **Decode** measures generation. The table uses engine rates, rounded for readability. [Client streaming rates, cache counts and measurement dates](docs/WEBSITE-SUMMARY.md#speed-standard-short-tool-call-check) are recorded separately.
 
 | Model / quant | Engine | Prefill (tok/s) | First token (s) | Decode (tok/s) | Context (tokens) | Weights (GB) | Drive |
 |---|---|---:|---:|---:|---:|---:|---|
 | **GPU resident** | | | | | | | |
-| Inkling 2 Mini SQ-10 | Strata | 2,066.7 | 3.58 | 65.1 | 131,072 | 10.47 | SATA |
+| Inkling 2 Mini SQ-10 | Strata | 2,081.5 | 3.55 | 65.3 | 131,072 | 10.47 | SATA |
 | Qwen3.8 27B AutoRound INT4 | HyperQwen / vLLM | 2,201.0 | 2.66 | 63.7 | 86,016 | 15.79 | SATA |
 | Qwen3.8 27B AutoRound INT4 | SGLang | 2,219.5 | 2.79 | 60.1 | 57,344 | 15.79 | SATA |
 | **GPU and host RAM** | | | | | | | |
-| Qwen4 35B-A3B UD-IQ4_XS | Strata + DFlash2 | 3,859.4 | 1.67 | **144.4** | 131,072 | 32.04 | SATA |
+| Qwen4 35B-A3B UD-IQ4_XS | Strata + DFlash2 | 3,889.9 | 1.66 | **133.4** | 131,072 | 32.04 | SATA |
 | **Reads from NVMe during generation** | | | | | | | |
-| Qwen3.8 Flash-Next IQ3_XXS | Strata + MTP | 1,097.4 | 5.58 | 54.6 | 131,072 | 75.84 | NVMe |
-| Hy4-Flash SQ-96 | Strata | 222.5 | 26.79 | 25.7 | 131,072 | 158.10 | NVMe |
-| GLM-5.3 Flash Maya-S24 | Maya | 509.4 | 11.54 | 13.9 | 65,536 | 94.70 | NVMe |
-| DeepSeek V4.1 Flash 1214 IQ1_M | Maya | 297.1 | 22.25 | 13.1 | 32,768 | 231.47 | NVMe |
+| Qwen3.8 Flash-Next IQ3_XXS | Strata + MTP | 1,158.6 | 5.30 | 57.3 | 131,072 | 75.84 | NVMe |
+| Hy4-Flash SQ-96 | Strata | 217.3 | 27.46 | 26.0 | 131,072 | 158.10 | NVMe |
+| GLM-5.3 Flash Maya-S24 | Maya | 512.1 | 11.47 | 11.9 | 65,536 | 94.70 | NVMe |
+| DeepSeek V4.1 Flash 1214 IQ1_M | Maya | 298.6 | 22.17 | 11.4 | 32,768 | 231.47 | NVMe |
 | DeepSeek V4.1 Flash 1214 IQ1_M | Strata | 393.9 | 16.24 | 13.8 | 32,768 | 231.47 | NVMe |
 
 - **Disk planning.** Sizes are decimal GB of base weights. Count each Qwen 27B and DeepSeek pair once. Qwen4 takes 57.33 GB with its packs. Hy4 keeps experts in RAM and reads Engram rows from NVMe.
-- **Measurement limits.** These are single runs. SGLang was measured November 5, HyperQwen and DeepSeek Strata December 14 and the six remaining routes December 17. Context is the configured limit. These prompts exercise only part of it.
+- **Measurement limits.** These are single runs. SGLang was measured November 5, HyperQwen and DeepSeek Strata December 14 and the six remaining routes December 19. Context is the configured limit. These prompts exercise only part of it.
 - **Reproduction.** See [engine builds and paths](docs/CURRENT-STATE.md#nine-enabled-text-routes-v1models), [weight placement](docs/STORAGE-POLICY.md#current-placement) and [machine-readable settings](config/maintained-profiles.json).
 
 ## Quality ranking

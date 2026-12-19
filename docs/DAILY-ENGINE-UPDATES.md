@@ -1,5 +1,22 @@
 # NVIDIA daily engine updates
 
+## NVIDIA daily update — December 19, 2026
+
+[Maya 1.2.31](https://github.com/mw00/project-maya/releases/tag/v1.2.31) passed the CUDA checks on each GPU and the GLM and DeepSeek validation. The nine releases since 1.2.22 mostly add the separate Mistral 5 Nano engine. The GLM engine changed only in an ablation-capture fix, and DeepSeek changed in 1.2.23, 1.2.30 and 1.2.31. [Strata 0.2.34](https://github.com/Niko1221/Strata/releases/tag/v0.2.34) passed all four managed routes on signed feed 159. Control and the Flash-Next and Qwen4 engines moved to 0.1.84. Hy4 and Inkling reuse their 0.1.83 packages. Flash-Next kept MTP under the new control, whose default for new installs is DFlash2. Qwen4 reported DFlash2 active on engine 0.1.84 with no fallback. DeepSeek Strata stayed on 0.2.13. DeepSeek Harness stayed on 0.3.0-rc.4, the newest npm release. Tela 0.5.25 is available and remains monitor-only.
+
+Each row compares one short DSH tool call per build, with zero cached prompt tokens and load time excluded. All workers released their reservations. Decode fell 15.0% on GLM, 13.6% on DeepSeek Maya and 7.7% on Qwen4 in these single pairs. The update policy treats these as warnings. Quality scores remain unchanged.
+
+| Change and route | Prefill (tok/s) | First token (s) | Decode (tok/s) | Context | Weights |
+|---|---:|---:|---:|---:|---|
+| Maya · GLM-5.3 Flash Maya-S24 | 533.8 → 512.1 | 11.02 → 11.47 | 14.0 → 11.9 | 65,536 | 94.70 GB NVMe |
+| Maya · DeepSeek Flash 1214 IQ1_M | 291.8 → 298.6 | 22.44 → 22.17 | 13.2 → 11.4 | 32,768 | 231.47 GB NVMe |
+| Strata · Flash-Next IQ3_XXS | 1146.9 → 1158.6 | 5.34 → 5.30 | 57.7 → 57.3 | 131,072 | 75.84 GB NVMe |
+| Strata · Inkling 2 Mini SQ-10 | 2075.3 → 2081.5 | 3.56 → 3.55 | 65.1 → 65.3 | 131,072 | 10.47 GB SATA |
+| Strata · Hy4-Flash SQ-96 | 221.8 → 217.3 | 26.89 → 27.46 | 26.5 → 26.0 | 131,072 | 158.10 GB NVMe |
+| Strata · Qwen4 UD-IQ4_XS | 3887.9 → 3889.9 | 1.65 → 1.66 | 144.5 → 133.4 | 131,072 | 32.04 GB SATA |
+
+A review of [lcz.me](https://lcz.me/), Chinese-language discussions and both upstream trackers found no confirmed regression for these routes on Ampere cards. No report covered this exact card pair.
+
 ## Tela 0.5.23 switching fix — December 17, 2026
 
 After the initial hold, [Tela 0.5.23](https://github.com/sfumato-ai/tela/releases/tag/v0.5.23) passed consecutive image, video and image launches. The launcher now waits for closed connections to expire before reserving GPUs and refuses a live listener. The single 1024² image and 512×288 video renders took 2.87 and 7.15 seconds, excluding startup.
