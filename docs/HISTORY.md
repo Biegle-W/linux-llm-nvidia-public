@@ -4,6 +4,10 @@ This is the dated work log that used to fill `AGENTS.md`, `README.md` and `docs/
 
 Dated docs moved to `docs/evidence/` on November 8, 2026. Older entries that name a file as `docs/<TOPIC>-<date>.md` mean `docs/evidence/<same name>`.
 
+## Muse Glimmer 1.5 and Mistral 5 Nano router entries — December 19, 2026
+
+At the owner's request both trial models became router entries: `glimmer-1.5-llamacpp` on a pinned llama.cpp b13518 build with the DFlash 2 drafter (the llama.cpp worker retired on December 5 was restored), and `mistral-5-nano-maya` on Maya 1.2.31's `maya-nemochonk` engine. Both passed the short DSH validation with owned unload. In the main ranking Glimmer scored 37/45 and Nano 35/45; in the short tool-use test Nano scored 66.0 and Glimmer 59.2; both passed gBench 6/6. Nano's first ranking run was stopped by the swap guard because the worker was charged for the shards' page cache; its supervisor now reclaims that cache, and the rerun completed. See the [entry record](evidence/GLIMMER-NANO-ENTRIES-20261219.md).
+
 ## Muse Glimmer 1.5 and Mistral 5 Nano trials — December 19, 2026
 
 Both candidates were downloaded to SATA and tried outside the router at the owner's request. Muse Glimmer 1.5 30B UD-Q4_K_XL on llama.cpp b13518 fits on the two cards at 65,536 context and passed the DSH tool round trip at 2,311 tok/s prefill and 43.6 tok/s decode, or 207.8 tok/s with the DFlash 2 drafter on that short call. Mistral 5 Nano Maya-L on the `maya-nemochonk` engine of Maya 1.2.31 passed at 907.5 tok/s prefill and 53.0 tok/s decode at 32,768 context with experts split between VRAM and RAM. These are single short observations at reasoning effort `low`. Neither model is registered, and the weights and the llama.cpp build are kept. See the [future model test plan](FUTURE-MODEL-TEST-PLAN.md).

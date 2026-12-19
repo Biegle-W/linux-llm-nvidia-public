@@ -4,7 +4,7 @@ project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 model="${1:-qwen}"
 engine="${2:-hyperqwen}"
 if [[ $# -gt 2 || ( $# -gt 1 && "$model" != qwen27b ) ]]; then
-    echo 'Usage: start_model.sh qwen|qwen27b [hyperqwen|sglang]|glm|inkling|inkling-strata|hy4|deepseek-maya|deepseek-strata|qwen4' >&2
+    echo 'Usage: start_model.sh qwen|qwen27b [hyperqwen|sglang]|glm|inkling|inkling-strata|hy4|deepseek-maya|deepseek-strata|qwen4|glimmer|nano' >&2
     exit 2
 fi
 if [[ "$model" == qwen27b && "$engine" != hyperqwen && "$engine" != sglang ]]; then
@@ -12,8 +12,8 @@ if [[ "$model" == qwen27b && "$engine" != hyperqwen && "$engine" != sglang ]]; t
     exit 2
 fi
 case "$model" in
-    qwen|qwen27b|glm|inkling|inkling-strata|hy4|deepseek-maya|deepseek-strata|qwen4) ;;
-    *) echo 'Usage: start_model.sh qwen|qwen27b|glm|inkling|inkling-strata|hy4|deepseek-maya|deepseek-strata|qwen4' >&2; exit 2 ;;
+    qwen|qwen27b|glm|inkling|inkling-strata|hy4|deepseek-maya|deepseek-strata|qwen4|glimmer|nano) ;;
+    *) echo 'Usage: start_model.sh qwen|qwen27b|glm|inkling|inkling-strata|hy4|deepseek-maya|deepseek-strata|qwen4|glimmer|nano' >&2; exit 2 ;;
 esac
 # Normal CLI calls use router ownership; only its internal worker path runs preflight below.
 case "$model" in
@@ -25,6 +25,8 @@ case "$model" in
     qwen27b) route_model="qwen27b-$engine" ;;
     inkling|inkling-strata) route_model="inkling-strata" ;;
     qwen4) route_model="qwen4-35b-strata" ;;
+    glimmer) route_model="glimmer-1.5-llamacpp" ;;
+    nano) route_model="mistral-5-nano-maya" ;;
 esac
 if [[ "$model" != qwen27b || "${LOCAL_LLM_ROUTER_WORKER:-}" != 1 ]]; then
     exec /usr/bin/python3 "$project_dir/scripts/router_client.py" --model "$route_model"

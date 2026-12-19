@@ -41,6 +41,16 @@ class GbenchTemplateCheck(unittest.TestCase):
         d = check.tokenizer_dir(self.cfg, 'Qwen3.8-Flash-Next')
         self.assertEqual(d.relative_to(ROOT).as_posix(), 'models/tokenizers/Qwen__Qwen3.8-Flash-Next/812d96e10a0d')
 
+    def test_tekken_only_repos_name_the_served_template(self):
+        # Mistral repos ship only tekken.json; setup converts it with the route's own pinned template.
+        nano = json.loads((ROOT / 'config/mistral-5-nano-maya-runtime.json').read_text())
+        for model, spec in self.cfg['tokenizers'].items():
+            if spec.get('tekken'):
+                with self.subTest(model=model):
+                    self.assertEqual(spec['chat_template'], nano['tokenizer_directory'] + '/chat_template.jinja')
+        self.assertTrue(self.cfg['tokenizers']['Mistral-5-Nano'].get('tekken'))
+        self.assertIn('convert_tekken_tokenizer', (ROOT / 'scripts/gbench_template_check.py').read_text())
+
     def summary(self, ids, status='passed'):
         return {'status': 'passed', 'error_cases': 0, 'task_results': [{'task_id': i, 'status': status} for i in ids]}
 

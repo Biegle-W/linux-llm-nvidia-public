@@ -1,6 +1,6 @@
 {
   "purpose": "The model set both LLM servers serve. Each server picks its own weights, quant, context and placement for its hardware (owner, November 26, 2026: different weights are fine, the same models are the goal). A model is matched when both servers list at least one route for it. Routes only one server runs are listed under extra and stay as they are.",
-  "updated": "2026-12-14",
+  "updated": "2026-12-19",
   "api_names_note": "Owner, November 26: the model names clients see through each server's API match. Each key of api_names is the shared API name; amd and nvidia give the internal route it serves on that server. /v1/models lists the shared names. The internal route ids are still accepted, so saved client selections keep working. Extra routes keep their own name.",
   "api_names": {
     "qwen3.8-27b-vllm": {
@@ -163,6 +163,24 @@
       ],
       "note": "NVIDIA IQ1_M on Maya and Strata. Peer 1017 weights belong to a different release.",
       "api_name": "deepseek-v4.1-flash-strata"
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B",
+      "server": "nvidia",
+      "routes": [
+        "glimmer-1.5-llamacpp"
+      ],
+      "note": "NVIDIA UD-Q4_K_XL on llama.cpp with the DFlash 2 drafter, added December 19, 2026.",
+      "api_name": "glimmer-1.5-llamacpp"
+    },
+    {
+      "model": "Mistral-5-Nano",
+      "server": "nvidia",
+      "routes": [
+        "mistral-5-nano-maya"
+      ],
+      "note": "NVIDIA Maya-L on the maya-nemochonk engine, added December 19, 2026.",
+      "api_name": "mistral-5-nano-maya"
     }
   ]
 }

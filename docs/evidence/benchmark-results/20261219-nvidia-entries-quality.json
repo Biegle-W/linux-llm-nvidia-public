@@ -1,0 +1,36 @@
+{
+ "glimmer-1.5-llamacpp": {
+  "model": "glimmer-1.5-llamacpp",
+  "core": 26,
+  "main": 37,
+  "attempted": 144,
+  "correct_all": 111,
+  "score": 59.2,
+  "single": 34,
+  "multi": 3,
+  "parallel": 13,
+  "irrelevant": 11,
+  "plain": 10,
+  "tier": "small",
+  "rank_minutes_used": 8.89,
+  "gbench": "6/6 passed",
+  "status": "complete"
+ },
+ "mistral-5-nano-maya": {
+  "model": "mistral-5-nano-maya",
+  "core": 25,
+  "main": 35,
+  "attempted": 144,
+  "correct_all": 113,
+  "score": 66.0,
+  "single": 35,
+  "multi": 4,
+  "parallel": 14,
+  "irrelevant": 14,
+  "plain": 7,
+  "tier": "large",
+  "rank_minutes_used": 26.55,
+  "gbench": "6/6 passed after the tokenizer fix",
+  "status": "complete"
+ }
+}

@@ -27,9 +27,8 @@ RETIRED_FILES = (
     'network/web_search.py', 'tests/test_web_search.py', 'config/web-search.example.json', 'network/backend_proxy.py',
     'config/flash-iq4xs-strata-runtime.json', 'scripts/flash_iq4xs_strata_runtime.py', 'tests/test_flash_iq4xs_strata_runtime.py',
     'config/inkling-llamacpp-runtime.json', 'scripts/inkling_llamacpp_runtime.py', 'tests/test_inkling_llamacpp_runtime.py',
-    # Kolibri 1.1 retirement, 2026-12-05 (no llama.cpp route remains).
+    # Kolibri 1.1 retirement, 2026-12-05.
     'config/kolibri-llamacpp-runtime.json', 'scripts/kolibri_llamacpp_runtime.py', 'tests/test_kolibri_llamacpp_runtime.py',
-    'scripts/llamacpp_worker.py', 'tests/test_llamacpp_worker_watch.py',
     # Native IQ2 retirement, 2026-11-23.
     'scripts/bolt_iq2_worker.py',
     'scripts/bolt_iq2_runtime.py',
@@ -442,6 +441,10 @@ FILES = (
     'docs/evidence/benchmark-results/20261103-vram256-optimization.json',
     'config/maya-glm-runtime.json',
     'config/deepseek-1214-runtime.json', 'scripts/deepseek_1214.py', 'tests/test_deepseek_1214.py',
+    'config/glimmer-1.5-llamacpp-runtime.json', 'scripts/glimmer_llamacpp_runtime.py', 'tests/test_glimmer_llamacpp_runtime.py',
+    'scripts/llamacpp_worker.py', 'tests/test_llamacpp_worker_watch.py',
+    'config/mistral-5-nano-maya-runtime.json', 'scripts/mistral5_nano_runtime.py', 'tests/test_mistral5_nano_runtime.py',
+    'docs/evidence/GLIMMER-NANO-ENTRIES-20261219.md', 'docs/evidence/benchmark-results/20261219-nvidia-entries-quality.json',
     'docs/evidence/HEADLESS-VRAM256-20261102.md',
     'docs/evidence/COMMUNITY-OPTIMIZATION-20261102.md',
     'docs/evidence/benchmark-results/20261102-community-screens.json',

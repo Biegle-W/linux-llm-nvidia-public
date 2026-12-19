@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-14",
+  "updated": "2026-12-19",
   "scope": "Current Linux NVIDIA workstation only",
   "selection_policy": {
     "group_by": [
@@ -2403,6 +2403,133 @@
         "base_weight_bytes": 231473769984,
         "base_weight_gb": 231.473769984
       }
+    },
+    {
+      "id": "glimmer-1.5-llamacpp",
+      "display_name": "Muse Glimmer 1.5 30B / UD-Q4_K_XL / llama.cpp",
+      "model": "Muse-Glimmer-1.5-30B",
+      "input_modalities": [
+        "text"
+      ],
+      "weight_quant": "UD-Q4_K_XL",
+      "engine": "llama.cpp",
+      "status": "selected",
+      "launch": [
+        "glimmer"
+      ],
+      "allocated_context": 65536,
+      "context_validation": "65536-token allocation with FP16 K/V on both cards; trial on 2026-12-19 outside the router (tool call and follow-up, 6.4K prompts) and router validation the same day. No full-context run.",
+      "capabilities": {
+        "text": true,
+        "vision": false,
+        "tools_qualified": true
+      },
+      "runtime_manifest": "config/glimmer-1.5-llamacpp-runtime.json",
+      "native_request_protocol": "llama.cpp",
+      "evidence": "docs/evidence/GLIMMER-NANO-ENTRIES-20261219.md",
+      "storage": {
+        "access": "gpu-resident",
+        "required_transport": "sata",
+        "checkpoint_directory": "models/engine-tests/muse-glimmer-1.5-30b-gguf",
+        "base_weight_bytes": 15686273120,
+        "base_weight_gb": 15.68627312,
+        "folder_bytes_note": "17.57 GB in the folder: UD-Q4_K_XL weights 15.69, DFlash 2 drafter 1.88"
+      },
+      "worker_memory_gib": {
+        "high": 87.76984786987305,
+        "max": 89.76984786987305,
+        "swap": null
+      },
+      "host_ram_reserve_gib": 2,
+      "minimum_usable_ram_gib": 90,
+      "selected_settings": {
+        "context": 65536,
+        "gpu": [
+          0,
+          1
+        ],
+        "gpu_layers": 99,
+        "split_mode": "layer",
+        "tensor_split": [
+          13,
+          9
+        ],
+        "parallel": 1,
+        "flash_attention": "on",
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "jinja": true,
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 64,
+        "chat_template_kwargs": {
+          "reasoning_effort": "low"
+        },
+        "thinking": "low",
+        "drafting": "draft-dflash2",
+        "draft_gpu_layers": "all",
+        "draft_length": 8,
+        "gpu_free_floor_mib": 256
+      },
+      "selected_settings_note": "All 52 layers on the cards under layer split 13/9 with the DFlash 2 drafter (unsloth Q4_K_M) also on the cards and draft length 8. The model has no thinking-off mode; reasoning effort low is its minimum and is fixed at launch."
+    },
+    {
+      "id": "mistral-5-nano-maya",
+      "display_name": "Mistral 5 Nano 95B-A7B Preview / Maya-L / Maya",
+      "model": "Mistral-5-Nano",
+      "input_modalities": [
+        "text"
+      ],
+      "weight_quant": "Maya-L MXFP4",
+      "engine": "Maya",
+      "status": "selected",
+      "launch": [
+        "nano"
+      ],
+      "allocated_context": 32768,
+      "context_validation": "32768-token allocation with FP16 K/V on both cards; trial on 2026-12-19 outside the router (tool call and follow-up, 5.9K prompts) and router validation the same day. No full-context run.",
+      "capabilities": {
+        "text": true,
+        "vision": false,
+        "tools_qualified": true
+      },
+      "runtime_manifest": "config/mistral-5-nano-maya-runtime.json",
+      "evidence": "docs/evidence/GLIMMER-NANO-ENTRIES-20261219.md",
+      "storage": {
+        "access": "ram-resident",
+        "required_transport": "sata",
+        "checkpoint_directory": "models/engine-tests/nemochonk-nano-maya-l",
+        "base_weight_bytes": 59961209536,
+        "base_weight_gb": 59.961209536
+      },
+      "worker_memory_gib": {
+        "high": 87.76984786987305,
+        "max": 89.76984786987305,
+        "swap": null
+      },
+      "host_ram_reserve_gib": 2,
+      "minimum_usable_ram_gib": 90,
+      "selected_settings": {
+        "context": 32768,
+        "gpu": [
+          0,
+          1
+        ],
+        "layer_split": "auto",
+        "parallel": 1,
+        "drafting": "auto",
+        "kv": "f16",
+        "vram_reserve_gb": 1.0,
+        "thinking": "low",
+        "sampling": {
+          "temperature": 1.0,
+          "top_p": 1.0,
+          "min_p": 0.005
+        },
+        "gpu_free_floor_mib": 256,
+        "file_cache_release_gib": 2
+      },
+      "selected_settings_note": "Separate maya-nemochonk engine of the installed Maya build. The engine splits the 40 blocks across both cards itself and keeps routed experts in VRAM and pinned RAM, none on SSD; built-in MTP and prompt lookup drafting. The router sends thinking off, which this engine maps to its lowest level, low. The worker supervisor drops the page cache of the mapped shards (file pages only, never swap) whenever it exceeds 2 GiB, because the engine does not read the file again after copying it and the cache otherwise pushes worker memory into swap."
     }
   ],
   "host_reclaim_policy": {

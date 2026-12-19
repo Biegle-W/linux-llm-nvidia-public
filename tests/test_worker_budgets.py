@@ -120,7 +120,7 @@ class DenseNativeGuard(unittest.TestCase):
                     self.assertEqual(verify.call_count,1 if accepted else 0)
     def test_unbounded_or_half_unbounded_moe_budgets_are_rejected(self):
         for b in [{'high':None,'max':None,'swap':None},{'high':30,'max':None,'swap':None},{'high':None,'max':36,'swap':None}]:
-            for name in ['glm-maya','flash-next-strata','hy4-flash-strata','inkling-strata']:
+            for name in ['glm-maya','flash-next-strata','hy4-flash-strata','inkling-strata','glimmer-1.5-llamacpp','mistral-5-nano-maya']:
                 p=deepcopy(get_profile(name));p['worker_memory_gib']=b
                 with self.subTest(profile=name,budget=b),self.assertRaises(ValueError):worker_budget(p)
 

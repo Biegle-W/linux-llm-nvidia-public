@@ -20,7 +20,6 @@ class KolibriRetired(unittest.TestCase):
     def test_catalog_and_router_reject_route_and_api_name(self):
         profiles = load_catalog()['profiles']
         self.assertNotIn('kolibri-llamacpp', {p['id'] for p in profiles})
-        self.assertFalse([p['id'] for p in profiles if p['engine'] == 'llama.cpp'])
         driver = router_driver.Driver('k' * 40, workers=SimpleNamespace(active=None))
         routes, names = driver.catalog(), shared_names.api_names(ROOT, 'nvidia')
         listed = set(routes) | set(shared_names.public_ids(routes, names).values())
@@ -46,8 +45,7 @@ class KolibriRetired(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 2)
         self.assertIn('Usage:', result.stderr)
-        for path in ('config/kolibri-llamacpp-runtime.json', 'scripts/kolibri_llamacpp_runtime.py',
-                     'scripts/llamacpp_worker.py'):
+        for path in ('config/kolibri-llamacpp-runtime.json', 'scripts/kolibri_llamacpp_runtime.py'):
             self.assertFalse((ROOT / path).exists(), path)
 
 

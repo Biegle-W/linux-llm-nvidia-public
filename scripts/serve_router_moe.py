@@ -106,8 +106,12 @@ def main():
     os.umask(0o077)
     from pair_p2p_health import require_verified_pair
     require_verified_pair()
-    identifier = {'inkling': 'inkling-strata', 'hy4': 'hy4-flash-strata', 'qwen4': 'qwen4-35b-strata'}.get(sys.argv[1], sys.argv[1])
+    identifier = {'inkling': 'inkling-strata', 'hy4': 'hy4-flash-strata', 'qwen4': 'qwen4-35b-strata',
+                  'glimmer': 'glimmer-1.5-llamacpp', 'nano': 'mistral-5-nano-maya'}.get(sys.argv[1], sys.argv[1])
     profile = require_enabled(get_profile(identifier))
+    if identifier == 'glimmer-1.5-llamacpp':
+        from glimmer_llamacpp_runtime import main as serve_glimmer
+        return serve_glimmer(profile)
     from profile_catalog import require_host_capacity
     require_host_capacity(profile)
     group = next(line.split('::', 1)[1] for line in Path('/proc/self/cgroup').read_text().splitlines()
@@ -151,6 +155,12 @@ def main():
             config = prepare_config(profile)
         except (ValueError, OSError, KeyError, TypeError) as error:
             sys.exit('Hy4 preflight failed: ' + str(error))
+    elif profile['id'] == 'mistral-5-nano-maya':
+        from mistral5_nano_runtime import prepare_config
+        try:
+            config = prepare_config(profile)
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            sys.exit('Mistral 5 Nano preflight failed: ' + str(error))
     elif profile['engine'] == 'Maya':
         config = json.loads((ROOT / profile['runtime_selector']['path']).read_text())
     else:
@@ -183,10 +193,11 @@ def main():
     write_runtime(target, dict(config, api_key='[redacted-before-start]'))
     os.environ.update(CUDA_DEVICE_ORDER='PCI_BUS_ID', PYTHONUNBUFFERED='1')
     popen_options = {}
-    if profile['id'] in ROUTES:
+    maya_server_engine = ROUTES.get(profile['id']) or ('maya' if profile['id'] == 'mistral-5-nano-maya' else None)
+    if maya_server_engine:
         python = ROOT / 'runtimes/project-maya/.venv/bin/python'
         command = [str(python), '-B', str(Path(config['cwd']) / 'serve/server.py'),
-                   '--engine', ROUTES[profile['id']], '--host', '127.0.0.1', '--port', '10000',
+                   '--engine', maya_server_engine, '--host', '127.0.0.1', '--port', '10000',
                    '--config', str(target)]
         os.environ.update(CUDA_VISIBLE_DEVICES='0,1', HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1')
     elif profile['id'] == 'qwen4-35b-strata':
@@ -224,6 +235,9 @@ def main():
     signal.signal(signal.SIGINT, stop)
     bad = gpu_bad = loading_bad = telemetry_bad = 0
     reason = None
+    release_file_cache = None
+    if profile['id'] == 'mistral-5-nano-maya':
+        from mistral5_nano_runtime import release_file_cache
     try:
         watch = WorkerWatch(cgroup_base, profile['id'], config['api_key'])
         while child.poll() is None and not stopping:
@@ -237,6 +251,8 @@ def main():
                 stop()
                 raise SystemExit(1)
             try:
+                if release_file_cache:
+                    release_file_cache(cgroup_base)
                 available = next(int(line.split()[1]) for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:'))
                 raw = subprocess.check_output(
                     ['nvidia-smi', '--query-gpu=temperature.gpu,memory.free', '--format=csv,noheader,nounits'],
@@ -256,7 +272,7 @@ def main():
                     raise SystemExit(1)
                 time.sleep(2)
                 continue
-            if profile['id'] in ROUTES or profile['id'] in ('hy4-flash-strata', 'inkling-strata', 'qwen4-35b-strata'):
+            if profile['id'] in ROUTES or profile['id'] in ('hy4-flash-strata', 'inkling-strata', 'qwen4-35b-strata', 'mistral-5-nano-maya'):
                 gpu_bad = gpu_bad + 1 if any(free < GPU_FREE_MIB for _, free in cards) else 0
                 loading_bad = loading_bad + 1 if profile['id'] in ROUTES and watch.last_phase == 'loading' and pressure > 15 else 0
                 if gpu_bad >= 3 or loading_bad >= 3:

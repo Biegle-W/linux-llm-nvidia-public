@@ -81,6 +81,24 @@
    "verbosity": 1.0,
    "source": "DeepSeek 1214 tuned production NVMe DSH 2026-12-14",
    "class": "large"
+  },
+  "glimmer-1.5-llamacpp": {
+   "class": "small",
+   "budget_min": 15,
+   "decode_tok_s": 158.7,
+   "prefill_tok_s": 1851.1,
+   "overhead_s": 0.2,
+   "verbosity": 1.0,
+   "source": "NVIDIA trial DSH 2026-12-19 (free-text decode rate)"
+  },
+  "mistral-5-nano-maya": {
+   "class": "large",
+   "budget_min": 30,
+   "decode_tok_s": 55.0,
+   "prefill_tok_s": 938.9,
+   "overhead_s": 0.2,
+   "verbosity": 1.0,
+   "source": "NVIDIA trial DSH 2026-12-19"
   }
  }
 }

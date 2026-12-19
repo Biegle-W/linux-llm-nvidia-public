@@ -68,7 +68,7 @@ The unconfigured Qwen3.8-27B Q4_K_M target and its MTP-only GGUF drafter were de
 
 ## Retained weights without a router entry
 
-Trial weights downloaded on December 19, 2026 at the owner's request, both on SATA under `models/engine-tests/` (GPU- or RAM-resident, 77.53 GB together). They have no router entry and are kept until the owner decides.
+Weights downloaded for trials on December 19, 2026 at the owner's request, both on SATA under `models/engine-tests/` (GPU- or RAM-resident, 77.53 GB together). Since the same day they are the active weights of `glimmer-1.5-llamacpp` and `mistral-5-nano-maya`.
 
 - `muse-glimmer-1.5-30b-gguf/`: Muse Glimmer 1.5 30B UD-Q4_K_XL (15,686,273,120 bytes) and its DFlash 2 drafter (1,883,987,232 bytes).
 - `nemochonk-nano-maya-l/`: Mistral 5 Nano Maya-L, two shards (44,087,605,248 and 15,873,604,288 bytes).
@@ -91,6 +91,8 @@ Per-drive usage and unused weights: run `python3 scripts/weights_tracker.py` (re
 | Qwen4-35B-A3B UD-IQ4_XS, Strata + DFlash2 | 8,261 experts in VRAM, remaining experts in host RAM | Samsung SSD 870 QVO SATA | `models/strata/models/qwen4-35b-a3b` |
 | Tencent Hy4-Flash 220B-A12B SQ-96, Strata | Experts in RAM, Engram table streamed from NVMe | Sabrent Rocket 4.0 1 TB NVMe | `models/strata/models/hy4-flash` |
 | GLM-5.3-Flash Maya-S24, Maya | SSD-streaming with GPU/RAM caches | Sabrent Rocket 4.0 1 TB NVMe | `models/maya/Maya-S24` |
+| Muse Glimmer 1.5 30B UD-Q4_K_XL and its DFlash 2 drafter, llama.cpp | GPU-resident across both cards | Samsung SSD 870 QVO SATA | `models/engine-tests/muse-glimmer-1.5-30b-gguf` |
+| Mistral 5 Nano 95B-A7B Maya-L, Maya (`maya-nemochonk`) | 2,278 routed experts in VRAM, the rest in pinned host RAM, none streamed from SSD | Samsung SSD 870 QVO SATA | `models/engine-tests/nemochonk-nano-maya-l` (tokenizer files in `tokenizer/` beside the shards) |
 | ComfyUI images (Qwen Image 2.1 Turbo, FLUX3 Klein, MiniMax H3 Image) | GPU-resident after loading; the MiniMax H3 text encoder (27 GB) stays in system RAM | Samsung SSD 870 QVO SATA | `models/comfy-images` |
 | ComfyUI video (Wan 2.2 5B, LTX 2.3 Mesh) | GPU-resident after loading | Samsung SSD 870 QVO SATA | `models/comfy-video` |
 | Tela MiniMax H3 (Image and FL2VA INT4, text encoder, VAEs, turbo LoRA) | DiT partly resident on the 3080 Ti, partly streamed from pinned host RAM; text encoder memory-mapped in RAM (owner-approved exception) | Samsung SSD 870 QVO SATA | `models/tela-h3` |

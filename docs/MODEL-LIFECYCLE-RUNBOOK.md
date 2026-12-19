@@ -11,7 +11,7 @@ End-to-end checklist for adding a new model route or retiring an existing one on
    - Verify publisher SHA-256 digests and record a repo-tracked `config/<profile>-runtime.json` manifest (binary/engine hashes + weight receipts).
 2. **Registry & launcher wiring:**
    - Add the profile to `config/maintained-profiles.json` (`worker_memory_gib`, `host_ram_reserve_gib: 2`, `storage`, `allocated_context`, `selected_settings`).
-   - Wire launch preflight & hash verification in `scripts/serve_router_moe.py` (or `scripts/supervise_dense.py`).
+   - Wire launch preflight & hash verification in `scripts/serve_router_moe.py` (or `scripts/supervise_dense.py`). A llama.cpp entry sets `native_request_protocol: "llama.cpp"`, gets a small command builder like `scripts/glimmer_llamacpp_runtime.py` on top of `scripts/llamacpp_worker.py`, and is listed in `LLAMACPP_PROFILES` in `scripts/inference_swap_guard.py`.
    - Update `SSD_STREAMING_PROFILES` / `PRESSURE_15_PROFILES` in `scripts/inference_swap_guard.py` if SSD-streamed.
    - Add CLI shorthand in `scripts/start_model.sh`, `scripts/cli_short_models.py`, and `config/daily-update.json` (either inside a `components` entry or `pinned_profiles` with a reason).
    - Register the model's tokenizer revision in `config/gbench-template-check.json` and speed class in `config/rank-speeds.json`.

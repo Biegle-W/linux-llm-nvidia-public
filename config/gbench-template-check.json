@@ -33,6 +33,8 @@
     "GLM-5.3-Flash": {"repo": "zai-org/GLM-5.3-Flash", "revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c"},
     "Inkling-2-Mini": {"repo": "thinkingmachines/Inkling-2-Mini", "revision": "7a67ae2314b44ef05c87fd1d4d311c58aaeb18f6"},
     "Hy4-Flash": {"repo": "tencent/Hy4-flash", "revision": "eccd3123eec73f2040f4c9ed0de1883593470510"},
-    "Qwen4-35B-A3B": {"repo": "Qwen/Qwen4-35B-A3B", "revision": "849378c8db0d4537b7c6731738147378729d8920"}
+    "Qwen4-35B-A3B": {"repo": "Qwen/Qwen4-35B-A3B", "revision": "849378c8db0d4537b7c6731738147378729d8920"},
+    "Muse-Glimmer-1.5-30B": {"repo": "meta-models/Muse-Glimmer-1.5-30B", "revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa"},
+    "Mistral-5-Nano": {"repo": "mistralai/NemoChonk-Nano-95B-A7B-Preview", "revision": "8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07", "tekken": true, "chat_template": "models/engine-tests/nemochonk-nano-maya-l/tokenizer/chat_template.jinja"}
   }
 }

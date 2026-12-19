@@ -4,7 +4,7 @@ Standing default, November 2, 2026. Apply to each newly requested model/quant/en
 
 ## Candidates queued December 19, 2026
 
-These are isolated test proposals. Neither candidate is registered for serving. Check the physical mounts and classify inference access before downloading weights. Keep existing routes and weights intact.
+Both candidates became router entries on December 19, 2026 at the owner's request: `glimmer-1.5-llamacpp` and `mistral-5-nano-maya` ([entry record](evidence/GLIMMER-NANO-ENTRIES-20261219.md)). The table and trial results below are kept as the record of how they were evaluated. Check the physical mounts and classify inference access before downloading weights. Keep existing routes and weights intact.
 
 | Candidate | First configuration to evaluate | What to verify |
 |---|---|---|
@@ -23,7 +23,7 @@ Both candidates were downloaded and tried the same day at the owner's request. E
 
 - **Glimmer:** fits entirely on the cards with 3.1 and 2.0 GB free without the drafter. DFlash 2 works under layer split, and tool calls parse on the release build without the unmerged fix. The 207.8 tok/s is on a short, predictable tool call; a free-text coding answer ran at 158.7 tok/s.
 - **Nano:** Maya-L fits, so the smaller packs were not needed. The engine kept 2,647 experts in VRAM and 11,689 in RAM with none streamed from SSD, and it ran without P2P. Memory peaked at 82.0 GiB against the 87.77 GiB soft cap, and the 3080 had 0.3 GB free.
-- **Still open:** quality and tool-use rankings, higher reasoning efforts, larger contexts, pictures, and a run under the router's resource guard.
+- **Still open:** higher reasoning efforts, larger contexts and pictures. Both routes have since run under the router's resource guard and through the quality tests.
 
 Use the short validation below for each requested trial. Keep quality rankings and full-window runs separate and on request. Obtain owner approval before adding any production entry.
 

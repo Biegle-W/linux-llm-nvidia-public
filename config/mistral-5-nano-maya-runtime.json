@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "profile": "mistral-5-nano-maya",
+  "quant": "Maya-L (MXFP4 routed experts, BF16 dense, built-in MTP)",
+  "publisher_repository": "peasantsmith/NemoChonk-Nano-95B-A7B-Preview-Maya-GGUF",
+  "publisher_revision": "111ec930bd54a3c1aaef1352d04a0507b722189d",
+  "checkpoint_directory": "models/engine-tests/nemochonk-nano-maya-l",
+  "files": [
+    {
+      "file": "NemoChonk-Nano-95B-A7B-Preview-Maya-L-MXFP4-00001-of-00002.gguf",
+      "bytes": 44087605248,
+      "sha256": "5fe92c8eb2f4e664bfa79fd3c8befbe892fda778731b909708d7621f3c04080d",
+      "publisher_sha256_matched": true
+    },
+    {
+      "file": "NemoChonk-Nano-95B-A7B-Preview-Maya-L-MXFP4-00002-of-00002.gguf",
+      "bytes": 15873604288,
+      "sha256": "6680ddce9491ef6bae06fd090137b524b89076b00cef831866d6c0553e2439d1",
+      "publisher_sha256_matched": true
+    }
+  ],
+  "engine_directory": "runtimes/project-maya",
+  "engine_release": "v1.2.31",
+  "engine_commit": "3c63a56cafd8337439cfb52b659a878f877fd1b1",
+  "engine_files_sha256": {
+    "build/maya-nemochonk": "f08be381a681694703f7db2d4c33f95e5b287bb026164921902e3450396f869c",
+    "serve/server.py": "2e66dbc241192840bdd307a4564abd901cb561942d37eb7c2b927f8ed0022e2a"
+  },
+  "tokenizer_directory": "models/engine-tests/nemochonk-nano-maya-l/tokenizer",
+  "tokenizer_source": "Extracted from the first shard's GGUF metadata on 2026-12-19.",
+  "tokenizer_files_sha256": {
+    "chat_template.jinja": "2ad40121a3faf537e7c3e74cce0317d1695849261b2669f344a0ca12941303a0",
+    "merges.txt": "44af2089c26f43ba855ed2f8527422075707f63d0476416c096e82477c311526",
+    "tokenizer.json": "f316484fbeea168e1c33a6bdd339f421f32c2afc894258ce9bcba596792e45e3",
+    "token_type.json": "e2d67522315833e4d40242d4c92a1841060f6b658e1644baa7a51e37af78adca",
+    "vocab.json": "d672caf0307106d7679a72eeb3dc4b2ed97fbaacd773029725f8e8271a0ebf16"
+  }
+}
