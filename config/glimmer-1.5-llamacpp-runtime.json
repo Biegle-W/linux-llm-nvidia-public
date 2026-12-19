@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "profile": "glimmer-1.5-llamacpp",
+  "binary": "runtimes/llamacpp-manual/glimmer-b13518-20261219/source/build/bin/llama-server",
+  "binary_sha256": "c55042be75688631453cf73c3ac7cc4df1951717787d9deea0148618aa38291b",
+  "runtime_files_sha256": {
+    "runtimes/llamacpp-manual/glimmer-b13518-20261219/source/build/bin/libllama-server-impl.so": "347082cf353392bfa2815a9001a5a21c61ff21b0f9eb6678de64a631029a33fb",
+    "runtimes/llamacpp-manual/glimmer-b13518-20261219/source/build/bin/libllama-common.so.1.2.0": "c24cd13a1280d6f1c2d2f71db6c8a65ce140ac7905c507dec2bec50e09074a87",
+    "runtimes/llamacpp-manual/glimmer-b13518-20261219/source/build/bin/libmtmd.so.1.2.0": "ab7628f0517dfeb82c0e7eb856899d9170d69c4112bad64cf0cff388c81addfc",
+    "runtimes/llamacpp-manual/glimmer-b13518-20261219/source/build/bin/libllama.so.1.2.0": "1fa04a9c5fad406971c075611120f11714d5c8380f276c2134bb063390c3a789",
+    "runtimes/llamacpp-manual/glimmer-b13518-20261219/source/build/bin/libggml.so.1.3.0": "0543c5893bc624693b516bea57135ec067122002fd35be539139a147bacbbeba",
+    "runtimes/llamacpp-manual/glimmer-b13518-20261219/source/build/bin/libggml-base.so.1.3.0": "cba91dd3d15cbaa6a3f1c301fcc07b0f8addd88400128e380a60ef4b862b99f4",
+    "runtimes/llamacpp-manual/glimmer-b13518-20261219/source/build/bin/libggml-cpu.so.1.3.0": "177a95553e41e6b4ee2449b9d1253b035546c2731c86690dc6687e96ccb2232e",
+    "runtimes/llamacpp-manual/glimmer-b13518-20261219/source/build/bin/libggml-cuda.so.1.3.0": "4e2d064f018b49abfdefe1669acea5776f38107500b543575c4a30a72c9e1eec"
+  },
+  "source_repository": "ggml-org/llama.cpp",
+  "release": "b13518",
+  "source_commit": "67c5ad3dd50d1d26d3bf642fe6389d1bf594704a",
+  "build": "CUDA 13, sm_86, gcc-13",
+  "repository": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
+  "revision": "2f2d818a542e31d00203291df69713c8fbbf11bf",
+  "checkpoint_directory": "models/engine-tests/muse-glimmer-1.5-30b-gguf",
+  "files": [
+    {
+      "file": "Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
+      "bytes": 15686273120,
+      "sha256": "638bff03d01a73b9a6efb869f8044e629f42664e947d1fc41956cdc192d584fa",
+      "publisher_sha256_matched": true
+    },
+    {
+      "file": "dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf",
+      "bytes": 1883987232,
+      "sha256": "06617fd223cfaaa9ced6eb06d926a63e28b91f3ddfe9601de39933203f0e4be9",
+      "publisher_sha256_matched": true
+    }
+  ]
+}

@@ -8,7 +8,7 @@ What can two unequal Ampere cards run together? These measurements come from **o
 |---|---|---|
 | A small first download | [Inkling 2 Mini on Strata](docs/LOCAL-SETUP.md#2-stage-inkling-on-sata) | One 10.47 GB file, automatic split across both cards |
 | Fast replies | Qwen4 35B on Strata | 144.4 tokens/s with DFlash2, 1.67 s to first token after load |
-| The highest measured quality score | Flash-Next on Strata | 38/45, one answer ahead of both Qwen 27B engines |
+| The highest measured quality score | Flash-Next on Strata | 38/45, one answer ahead of Muse Glimmer 1.5 and both Qwen 27B engines |
 | A large model streamed from NVMe | [DeepSeek Flash 1214](docs/LOCAL-SETUP.md#larger-models) | Two engines share one 231.47 GB checkpoint |
 
 ## Speed and storage
@@ -41,18 +41,20 @@ The [rank tier](benchmarks/shared/rank/README.md) uses 144 questions in a fixed 
 | Rank | API model ID | Correct / 45 | Core / 30 | Attempted / 144 |
 |---:|---|---:|---:|---:|
 | 1 | `qwen3.8-flash-next-strata` | 38 | 25 | 103 |
+| 2 | `glimmer-1.5-llamacpp` | 37 | 26 | 144 |
 | 2 | `qwen3.8-27b-vllm` | 37 | 26 | 93 |
 | 2 | `qwen3.8-27b-sglang` | 37 | 25 | 82 |
-| 4 | `qwen4-35b-strata` | 35 | 24 | 144 |
-| 5 | `deepseek-v4.1-flash-strata` | 33 | 23 | 67 |
-| 6 | `hy4-flash-strata` | 31 | 20 | 117 |
-| 7 | `deepseek-v4.1-flash-maya` | 30 | 21 | 71 |
-| 8 | `glm-5.3-flash-maya` | 27 | 20 | 144 |
-| 9 | `inkling-2-mini-strata` | 16 | 11 | 134 |
+| 5 | `mistral-5-nano-maya` | 35 | 25 | 144 |
+| 5 | `qwen4-35b-strata` | 35 | 24 | 144 |
+| 7 | `deepseek-v4.1-flash-strata` | 33 | 23 | 67 |
+| 8 | `hy4-flash-strata` | 31 | 20 | 117 |
+| 9 | `deepseek-v4.1-flash-maya` | 30 | 21 | 71 |
+| 10 | `glm-5.3-flash-maya` | 27 | 20 | 144 |
+| 11 | `inkling-2-mini-strata` | 16 | 11 | 134 |
 
-On December 17, Flash-Next scored 38/45 and both Qwen3.8-27B routes scored 37/45. The one-answer gap was inconclusive after adjustment for multiple comparisons. DeepSeek Flash 1214 scored 33/45 on Strata and 30/45 on Maya with the current expert stores. All nine routes completed the first 45 items.
+On December 17, Flash-Next scored 38/45 and both Qwen3.8-27B routes scored 37/45. On December 19, the two new entries scored 37/45 (Muse Glimmer 1.5) and 35/45 (Mistral 5 Nano), and both answered all 144 items within their budgets. No gap among the top six routes was separated after adjustment for multiple comparisons. DeepSeek Flash 1214 scored 33/45 on Strata and 30/45 on Maya with the current expert stores. All eleven routes completed the first 45 items.
 
-**Tool calling** has a [separate ranking](docs/WEBSITE-SUMMARY.md#quality-ranking-short-tool-use-test). SGLang led at 67.2%, followed by Inkling at 66.0%. Both scores use the same 49 cases.
+**Tool calling** has a [separate ranking](docs/WEBSITE-SUMMARY.md#quality-ranking-short-tool-use-test). SGLang led at 67.2%, followed by Inkling and Mistral 5 Nano at 66.0%. All scores use the same 49 cases.
 
 ## Build and compare
 

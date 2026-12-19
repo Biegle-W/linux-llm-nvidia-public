@@ -28,7 +28,8 @@
       "id": "maya",
       "profiles": [
         "glm-maya",
-        "deepseek-v4.1-flash-maya"
+        "deepseek-v4.1-flash-maya",
+        "mistral-5-nano-maya"
       ],
       "upstream": "https://github.com/mw00/project-maya.git",
       "builder": "maya-pair",
@@ -51,6 +52,10 @@
     {
       "profile": "deepseek-v4.1-flash-strata",
       "reason": "DeepSeek DSV4.1 engine 0.1.59 uses the separate Strata 0.2.13 control."
+    },
+    {
+      "profile": "glimmer-1.5-llamacpp",
+      "reason": "llama.cpp release b13518 built by hand for CUDA 13 and sm_86 (config/glimmer-1.5-llamacpp-runtime.json). Rebuild and re-pin by hand when a newer release is wanted."
     }
   ],
   "validation": "paired-short-actual-DSH-v1",
@@ -60,7 +65,8 @@
     ],
     "maya": [
       "config/maya-glm-runtime.json",
-      "config/deepseek-1214-runtime.json"
+      "config/deepseek-1214-runtime.json",
+      "config/mistral-5-nano-maya-runtime.json"
     ],
     "strata": [
       "config/flash-next-strata-runtime.json",
@@ -104,6 +110,13 @@
       "channel": "latest",
       "installed_release": "v0.5.23",
       "reason": "Tela MiniMax H3 desktop entry (config/tela-runtime.json); install the prebuilt Linux release by hand, pin its SHA-256 and run the short validation (scripts/tela_run.py --validate)."
+    },
+    {
+      "id": "llamacpp",
+      "upstream": "https://github.com/ggml-org/llama.cpp.git",
+      "channel": "latest",
+      "installed_release": "b13518",
+      "reason": "Glimmer 1.5 entry (config/glimmer-1.5-llamacpp-runtime.json); build a newer release by hand, pin its SHA-256 values and run the short validation."
     }
   ],
   "scheduled_visibility": "guarded-headless"

@@ -61,12 +61,26 @@ def setup(cfg):
         'for f in got: hf_hub_download(repo, f, revision=rev, local_dir=dest)\n'
         'print(repo, rev[:12], got)\n'
     )
+    # Mistral repos ship only tekken.json; build tokenizer.json from it with the template the route serves.
+    convert = (
+        'import sys\n'
+        'from pathlib import Path\n'
+        'from transformers.integrations.mistral import convert_tekken_tokenizer\n'
+        'dest, template = Path(sys.argv[1]), Path(sys.argv[2]).read_text()\n'
+        'convert_tekken_tokenizer(str(dest / \'tekken.json\'), chat_template=template).save_pretrained(str(dest))\n'
+        'print(dest.name, \'tokenizer.json built from tekken.json\')\n'
+    )
     for model, spec in cfg['tokenizers'].items():
         dest = tokenizer_dir(cfg, model)
-        if (dest / '.complete').exists():
+        if (dest / '.complete').exists() and (not spec.get('tekken') or (dest / 'tokenizer.json').exists()):
             print(model, 'tokenizer present'); continue
         dest.mkdir(parents=True, exist_ok=True)
-        subprocess.run([str(venv / 'bin/python'), '-c', fetch, spec['repo'], spec['revision'], str(dest), json.dumps(cfg['tokenizer_files'])], check=True)
+        wanted = cfg['tokenizer_files'] + (['tekken.json'] if spec.get('tekken') else [])
+        subprocess.run([str(venv / 'bin/python'), '-c', fetch, spec['repo'], spec['revision'], str(dest), json.dumps(wanted)], check=True)
+        if spec.get('tekken'):
+            if not (dest / 'tekken.json').is_file():
+                raise SystemExit(model + ': tekken.json missing from the pinned revision')
+            subprocess.run([str(venv / 'bin/python'), '-c', convert, str(dest), str(R / spec['chat_template'])], check=True)
         (dest / '.complete').write_text(spec['revision'] + '\n')
 
 

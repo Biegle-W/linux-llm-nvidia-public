@@ -230,6 +230,16 @@ def native(root,component,revision,directory,source,log,receipt):
         write_json(staged, manifest)
         file_action(receipt, target, staged)
         binaries.append(build/'maya-ds4')
+    if 'mistral-5-nano-maya' in component['profiles']:
+        target = root / 'config/mistral-5-nano-maya-runtime.json'
+        manifest = json.loads(target.read_text())
+        for relative in ('build/maya-nemochonk', 'serve/server.py'):
+            manifest['engine_files_sha256'][relative] = sha(source / relative)
+        manifest['engine_commit'] = revision
+        staged = directory / target.name
+        write_json(staged, manifest)
+        file_action(receipt, target, staged)
+        binaries.append(build/'maya-nemochonk')
     receipt['artifacts'] = [{'path':str(p),'sha256':sha(p)} for p in binaries]
 
 

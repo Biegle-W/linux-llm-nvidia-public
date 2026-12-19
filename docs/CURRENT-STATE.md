@@ -4,13 +4,13 @@
 
 The first column below uses internal profile names. Use the [API name mapping](../benchmarks/shared/models.json) or `/v1/models` for client requests.
 
-NVIDIA serves seven underlying models through nine API names. Seven names are shared, and two NVIDIA routes serve DeepSeek Flash 1214. Hy4 Maya-L and both DeepSeek Flash 1017 routes retired on December 14. The stored quality scores below describe the models tested at the time. Saved DSH selections for Hy4 Maya-L now use Hy4 Strata.
+NVIDIA serves nine underlying models through eleven API names. Seven names are shared with AMD. Four are NVIDIA-only: two serve DeepSeek Flash 1214, and Muse Glimmer 1.5 and Mistral 5 Nano were added on December 19 at the owner's request ([entry record](evidence/GLIMMER-NANO-ENTRIES-20261219.md)). Hy4 Maya-L and both DeepSeek Flash 1017 routes retired on December 14. The stored quality scores below describe the models tested at the time. Saved DSH selections for Hy4 Maya-L now use Hy4 Strata.
 
 DeepSeek Harness 0.3.0-rc.4 runs on its own Node.js 24.24.0. The system Node installation is unchanged.
 
 DeepSeek Flash 1214 uses a read-only DS4 expert profile and a 32 GB expert store on Maya or 64 GB on Strata. Both quality rankings use these settings.
 
-## Nine enabled text routes (`/v1/models`)
+## Eleven enabled text routes (`/v1/models`)
 
 | Profile ID | Model / quant | Engine | Context | Weights (location, size) |
 |---|---|---|---:|---|
@@ -23,6 +23,8 @@ DeepSeek Flash 1214 uses a read-only DS4 expert profile and a 32 GB expert store
 | `hy4-flash-strata` | Tencent Hy4-Flash 220B-A12B SQ-96 | Strata 0.2.34 (control 0.1.84), separate Hy4 engine 0.1.83 | 131,072 | `models/strata/models/hy4-flash`, NVMe, 158.10 GB |
 | `deepseek-v4.1-flash-maya` | DeepSeek V4.1 Flash 1214, AtomicChat GSQ-RCO IQ1_M | Maya 1.2.31 | 32,768 | 231.47 GB on NVMe, shared across both engines |
 | `deepseek-v4.1-flash-strata` | Same checkpoint | Strata 0.2.13, DSV4.1 0.1.59 | 32,768 | Same seven shards including Engram |
+| `glimmer-1.5-llamacpp` | Muse Glimmer 1.5 30B UD-Q4_K_XL (Unsloth) | llama.cpp b13518 (hand build in `runtimes/llamacpp-manual/glimmer-b13518-20261219/`, pinned) + DFlash 2 drafter, draft length 8; all layers on the cards, layer split 13/9; reasoning effort `low` (the model's minimum) | 65,536 | `models/engine-tests/muse-glimmer-1.5-30b-gguf`, SATA, 17.57 GB (15.69 GB weights, 1.88 GB drafter) |
+| `mistral-5-nano-maya` | Mistral 5 Nano 95B-A7B Preview, Maya-L MXFP4 | Maya 1.2.31, separate `maya-nemochonk` engine + built-in MTP and prompt lookup; both cards with automatic layer split, 1 GiB VRAM reserve per card, 2,278 routed experts in VRAM and the rest in RAM in the December 19 check; the supervisor releases the page cache of the mapped pack so the worker stays near 44 GiB | 32,768 | `models/engine-tests/nemochonk-nano-maya-l`, SATA, 59.96 GB |
 
 Every entry runs under 87.77 GiB soft / 89.77 GiB hard worker RAM with 2 GiB host reserve. ComfyUI image (Qwen Turbo, FLUX3 Klein, MiniMax H3 Image) and video (Wan 2.2 5B, LTX 2.3 Mesh) entries run from desktop launchers; see [COMFY-VIDEO-HD-ENTRIES-20261105.md](evidence/COMFY-VIDEO-HD-ENTRIES-20261105.md).
 
@@ -34,21 +36,23 @@ Last long-prompt speeds for `flash-next-strata` (Nov 7 on Strata 0.2.11, no cach
 
 ## Main quality ranking: rank tier
 
-On December 17, Flash-Next scored 38/45 and both Qwen3.8-27B routes scored 37/45. The one-answer gap was inconclusive after adjustment for multiple comparisons. DeepSeek Flash 1214 scored 33/45 on Strata and 30/45 on Maya with the current expert stores. All nine routes completed the first 45 items. [Full results](WEBSITE-SUMMARY.md)
+On December 17, Flash-Next scored 38/45 and both Qwen3.8-27B routes scored 37/45. On December 19, the two new entries scored 37/45 (Muse Glimmer 1.5) and 35/45 (Mistral 5 Nano), and both answered all 144 items within their budgets. No gap among the top six routes was separated after adjustment for multiple comparisons. DeepSeek Flash 1214 scored 33/45 on Strata and 30/45 on Maya with the current expert stores. All eleven routes completed the first 45 items. [Full results](WEBSITE-SUMMARY.md)
 
 ## Tool-calling ranking: short tool-use test
 
-Single-turn accuracy on 40 items and the pass rate on nine shared multi-turn episodes each contribute half the score. Six additional episodes for larger models are excluded from the ranking. The 95% intervals use the normal approximation over both groups. The small episode count makes the order sensitive to a few answers. All nine routes completed the common set on December 17 without timeouts. Each model appears under its best route.
+Single-turn accuracy on 40 items and the pass rate on nine shared multi-turn episodes each contribute half the score. Six additional episodes for larger models are excluded from the ranking. The 95% intervals use the normal approximation over both groups. The small episode count makes the order sensitive to a few answers. All nine routes completed the common set on December 17 without timeouts, and the two entries added on December 19 completed it the same day. Each model appears under its best route.
 
 | Rank | Model | Best route | Score (95% interval) | Other engines |
 |---:|---|---|---|---|
 | 1 | Qwen3.8-27B AutoRound INT4 | `qwen27b-sglang` | 67.2 (50.3–84.1) | HyperQwen-vLLM AutoRound INT4 53.6 (38.9–68.3) |
 | 2 | Inkling 2 Mini 26B SQ-10 | `inkling-strata` | 66.0 (49.0–83.0) | none |
-| 3 | GLM-5.3-Flash Maya-S24 | `glm-maya` | 60.4 (44.2–76.6) | none |
-| 4 | DeepSeek-V4.1-Flash-1214 GSQ-RCO IQ1_M | `deepseek-v4.1-flash-strata` | 58.5 (40.8–76.1) | Maya GSQ-RCO IQ1_M 50.4 (33.4–67.4) |
-| 5 | Tencent Hy4-Flash 220B-A12B SQ-96 | `hy4-flash-strata` | 51.1 (36.2–66.0) | none |
-| 6 | Qwen4-35B-A3B UD-IQ4_XS | `qwen4-35b-strata` | 49.2 (32.1–66.2) | none |
-| 6 | Qwen3.8-Flash-Next IQ3_XXS | `flash-next-strata` | 49.2 (32.1–66.2) | none |
+| 2 | Mistral 5 Nano Maya-L (MXFP4) | `mistral-5-nano-maya` | 66.0 (49.0–83.0) | none |
+| 4 | GLM-5.3-Flash Maya-S24 | `glm-maya` | 60.4 (44.2–76.6) | none |
+| 5 | Muse Glimmer 1.5 30B UD-Q4_K_XL | `glimmer-1.5-llamacpp` | 59.2 (42.8–75.5) | none |
+| 6 | DeepSeek-V4.1-Flash-1214 GSQ-RCO IQ1_M | `deepseek-v4.1-flash-strata` | 58.5 (40.8–76.1) | Maya GSQ-RCO IQ1_M 50.4 (33.4–67.4) |
+| 7 | Tencent Hy4-Flash 220B-A12B SQ-96 | `hy4-flash-strata` | 51.1 (36.2–66.0) | none |
+| 8 | Qwen4-35B-A3B UD-IQ4_XS | `qwen4-35b-strata` | 49.2 (32.1–66.2) | none |
+| 8 | Qwen3.8-Flash-Next IQ3_XXS | `flash-next-strata` | 49.2 (32.1–66.2) | none |
 
 ## Archived: 390-item test (November 10–18, not the ranking)
 

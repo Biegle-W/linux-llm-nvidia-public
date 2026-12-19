@@ -13,15 +13,17 @@ These are the values in `scripts/inference_swap_guard.py` and
 keep the wording and numbers of their day.
 
 - Swap limits of 128 MiB/s writes and 160 MiB/s combined over a 30-second window
-  apply to the six profiles in `SSD_STREAMING_PROFILES`:
-  `deepseek-v4.1-flash-maya`, `deepseek-v4.1-flash-strata`, `flash-next-strata`, `glm-maya`,
-  `hy4-flash-strata`, and `qwen4-35b-strata`. Every other
-  profile (dense text, `inkling-strata`, ComfyUI, Tela) gets 1 MiB/s writes and
+  apply to the five profiles in `SSD_STREAMING_PROFILES`:
+  `deepseek-v4.1-flash-maya`, `deepseek-v4.1-flash-strata`, `flash-next-strata`, `glm-maya`
+  and `hy4-flash-strata`. Every other
+  profile (dense text, `inkling-strata`, `qwen4-35b-strata`, `glimmer-1.5-llamacpp`, `mistral-5-nano-maya`, ComfyUI, Tela) gets 1 MiB/s writes and
   8 MiB/s combined.
 - The full-memory-pressure limit is 15% for both DeepSeek 1214 routes and `flash-next-strata` and 10% for every other profile. Three samples
   over the limit stop the worker.
-- The GPU free-memory floor is 256 MiB per card (`GPU_FREE_MIB`).
-- All nine text profiles (plus ComfyUI and Tela) run under 87.77 GiB soft /
+- The GPU free-memory floor is 256 MiB per card (`GPU_FREE_MIB`). It is enforced for both DeepSeek 1214 routes, `hy4-flash-strata`, `inkling-strata`, `qwen4-35b-strata`, `glimmer-1.5-llamacpp` and `mistral-5-nano-maya`.
+- `glimmer-1.5-llamacpp` also stops after three samples above 15% full-memory pressure while loading, and when its log does not show the configured context and the DFlash 2 drafter with at least 4 GiB placed on each card.
+- `mistral-5-nano-maya` keeps the strict 1 / 8 MiB/s swap limits. Its supervisor drops the worker's page cache of the mapped 60 GB pack every two seconds once it exceeds 2 GiB (`memory.reclaim` with `swappiness=0`, so file pages only and never swap). The engine copies the pack into VRAM and about 42 GiB of host RAM and does not read the file again; left in place, the cache filled host RAM and the kernel swapped worker pages, which stopped the first quality run on December 19 ([entry record](evidence/GLIMMER-NANO-ENTRIES-20261219.md)). A failed release counts as lost telemetry and stops the worker after three samples.
+- All eleven text profiles (plus ComfyUI and Tela) run under 87.77 GiB soft /
   89.77 GiB hard worker RAM with a 2 GiB host-available floor. Dense workers are no longer uncapped.
 - All supervisor guard stops (swap, PSI, host RAM, temperature, VRAM floor,
   transport, context capacity, telemetry loss) write a per-profile safety latch

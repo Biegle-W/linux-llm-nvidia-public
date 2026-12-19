@@ -174,6 +174,7 @@ Published measurements are grouped under [benchmark results](evidence/benchmark-
 - [HY4-FLASH-MAYA-L-TRIAL-20261122.md](evidence/HY4-FLASH-MAYA-L-TRIAL-20261122.md): Hy4-Flash on Project Maya's engine (Maya-L) across both cards, now the separate `hy4-flash-maya` entry — November 22, 2026
 - [HY4-FLASH-SQ96-TRIAL-20261122.md](evidence/HY4-FLASH-SQ96-TRIAL-20261122.md): Hy4-Flash 220B (SQ-96) on Strata, trial and router entry `hy4-flash-strata`: files, engine fetch, speed, memory, tool calls, short tool-use test — November 22, 2026
 - [KOLIBRI-1.1-ROUTER-ENTRY-20261124.md](evidence/KOLIBRI-1.1-ROUTER-ENTRY-20261124.md): Kolibri 1.1 added as router entry `kolibri-llamacpp` on the pinned llama.cpp pull-request build — November 24, 2026
+- [GLIMMER-NANO-ENTRIES-20261219.md](evidence/GLIMMER-NANO-ENTRIES-20261219.md): `glimmer-1.5-llamacpp` and `mistral-5-nano-maya` added as router entries, validation and quality tests — December 19, 2026
 - [GLIMMER-NANO-TRIALS-20261219.md](evidence/GLIMMER-NANO-TRIALS-20261219.md): Muse Glimmer 1.5 30B on llama.cpp b13518 and Mistral 5 Nano Maya-L on `maya-nemochonk`, both cards; trials only — December 19, 2026
 - [KOLIBRI-1.1-TRIAL-20261124.md](evidence/KOLIBRI-1.1-TRIAL-20261124.md): Kolibri 1.1 Q5_K_M on a llama.cpp pull-request build, both cards, 128K; trial only — November 24, 2026
 - [KOLIBRI-RETIRED-20261205.md](evidence/KOLIBRI-RETIRED-20261205.md): Kolibri 1.1 router entry `kolibri-llamacpp` retired, llama.cpp worker code removed, validation test on `inkling-strata` — December 5, 2026

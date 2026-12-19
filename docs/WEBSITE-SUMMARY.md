@@ -2,9 +2,9 @@
 
 [Overview](../README.md) · [Setup](LOCAL-SETUP.md) · [Speed](#speed-standard-short-tool-call-check) · [Main ranking](#main-quality-ranking-rank-tier-shared-with-the-amd-server) · [Tool calling](#quality-ranking-short-tool-use-test) · [Hardware](#hardware-and-measurement-conditions)
 
-Last updated: 2026-12-17
+Last updated: 2026-12-19
 
-NVIDIA serves nine text routes including two DeepSeek Flash 1214 entries after retiring Hy4 Maya-L and both DeepSeek 1017 routes on December 14. The benchmark coordinator now checks worker release between runs. The published scores retain their measurement dates. ComfyUI 0.49.0 passed two 2048×2048 renders each for Flux Klein, Qwen Image 2.1 Turbo and MiniMax H3 Image. Wan 2.2 5B and LTX 2.3 Mesh each passed one 33-frame clip at 720p and one at 1080p on December 17. Tela 0.5.23 offers separate image and video launches on the NVIDIA desktop.
+NVIDIA serves eleven text routes. Muse Glimmer 1.5 on llama.cpp and Mistral 5 Nano on Maya were added on December 19. Two entries serve DeepSeek Flash 1214; Hy4 Maya-L and both DeepSeek 1017 routes retired on December 14. The benchmark coordinator now checks worker release between runs. The published scores retain their measurement dates. ComfyUI 0.49.0 passed two 2048×2048 renders each for Flux Klein, Qwen Image 2.1 Turbo and MiniMax H3 Image. Wan 2.2 5B and LTX 2.3 Mesh each passed one 33-frame clip at 720p and one at 1080p on December 17. Tela 0.5.23 offers separate image and video launches on the NVIDIA desktop.
 
 This file supplies the NVIDIA tables on the biegle.ca test-results page. Since 2026-12-04 the main quality ranking on both servers is the shared **rank tier** (`benchmarks/shared/rank/`); the **short tool-use test** (shared item list since 2026-11-26) is the tool-calling ranking, and the 390-item test is archived. It is updated in the same commit as any change to the router or results.
 
@@ -21,10 +21,12 @@ This file supplies the NVIDIA tables on the biegle.ca test-results page. Since 2
 | hy4-flash-strata | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | 0.2.34 (control 0.1.84, Hy4 0.1.83) | 131072 | 158.096740352 | NVMe | partly in system memory |
 | deepseek-v4.1-flash-maya | DeepSeek-V4.1-Flash-1214 | IQ1_M | Maya | 1.2.31 | 32768 | 231.473769984 | NVMe | shared streamed checkpoint |
 | deepseek-v4.1-flash-strata | DeepSeek-V4.1-Flash-1214 | IQ1_M | Strata | 0.2.13 | 32768 | 231.473769984 | NVMe | shared streamed checkpoint |
+| glimmer-1.5-llamacpp | Muse Glimmer 1.5 30B | UD-Q4_K_XL (Unsloth) | llama.cpp | b13518, DFlash 2 drafter (Q4_K_M, draft length 8) | 65536 | 15.68627312 | SATA | VRAM only |
+| mistral-5-nano-maya | Mistral 5 Nano 95B-A7B Preview | Maya-L (MXFP4) | Maya | 1.2.31 (`maya-nemochonk` engine, built-in MTP) | 32768 | 59.961209536 | SATA | partly in system memory |
 
-Weight sizes are decimal GB of served checkpoint files. The two dense Qwen routes share one checkpoint. Hy4 on Strata uses the 3080 Ti with all experts in RAM and reads its Engram table from NVMe. In the December 14 check, Qwen4-35B-A3B loaded from SATA and held 8,261 experts across both GPUs and the rest in RAM.
+Weight sizes are decimal GB of served checkpoint files. The two dense Qwen routes share one checkpoint. Hy4 on Strata uses the 3080 Ti with all experts in RAM and reads its Engram table from NVMe. In the December 14 check, Qwen4-35B-A3B loaded from SATA and held 8,261 experts across both GPUs and the rest in RAM. Glimmer keeps its weights and its 1.88 GB drafter on the two cards. Nano held 2,278 routed experts on the cards and 12,058 in RAM in the December 19 check, with none read from SSD.
 
-Strata 0.2.34 (Control 0.1.84) serves Qwen4, Flash-Next, Hy4 and Inkling. Flash-Next follows the signed Qwen engine in the daily update. Qwen4 follows daily signed updates with DFlash2. Maya runs 1.2.31. DeepSeek Harness 0.3.0-rc.4 runs on its own Node.js 24.24.0. The system Node installation is unchanged.
+Strata 0.2.34 (Control 0.1.84) serves Qwen4, Flash-Next, Hy4 and Inkling. Flash-Next follows the signed Qwen engine in the daily update. Qwen4 follows daily signed updates with DFlash2. Maya runs 1.2.31 and also provides the separate `maya-nemochonk` engine for Mistral 5 Nano. Glimmer runs on a llama.cpp b13518 build that is updated by hand. DeepSeek Harness 0.3.0-rc.4 runs on its own Node.js 24.24.0. The system Node installation is unchanged.
 
 Sources include config/maintained-profiles.json, config/daily-update-versions.json, config/sglang-runtime.json, docs/CURRENT-STATE.md, docs/DAILY-ENGINE-UPDATES.md, docs/evidence/QUALITY-BENCHMARK-20261111.md and the Hy4 trial records below.
 
@@ -35,13 +37,15 @@ Sources include config/maintained-profiles.json, config/daily-update-versions.js
 | API ID | Prompt / answer | Prompt / TTFT (tok/s) | First token (s) | Client decode (tok/s) | Cached tokens | Date |
 |---|---:|---:|---:|---:|---|---|
 | qwen3.8-27b-vllm | 5,822 / 38 | 2,112.6 | 2.76 | 84.3 | Unknown | 2026-12-14 |
-| qwen4-35b-strata | 3889.9 | 1.66 | 133.4 | 6053 | 2026-12-19 | 0.2.34 (control 0.1.84, q4-lite 0.1.84 + DFlash2) | docs/DAILY-ENGINE-UPDATES.md | Single run, zero cached tokens. |
-| qwen3.8-flash-next-strata | 5,934 / 38 | 1,063.9 | 5.58 | 67.8 | 0 | 2026-12-17 |
-| hy4-flash-strata | 217.3 | 27.46 | 26.0 | 5854 | 2026-12-19 | 0.2.34 (control 0.1.84, Hy4 0.1.83) | docs/DAILY-ENGINE-UPDATES.md (eb6613fa60b2) | Single run, zero cached tokens. |
-| deepseek-v4.1-flash-maya | 298.6 | 22.17 | 11.4 | 6048 | 2026-12-19 | 1.2.31 | NVIDIA DSH | Single run, zero cached tokens. |
+| qwen4-35b-strata | 6,053 / 39 | 3,638.8 | 1.66 | 191.0 | 0 | 2026-12-19 |
+| qwen3.8-flash-next-strata | 5,934 / 38 | 1,120.6 | 5.30 | 72.1 | 0 | 2026-12-19 |
+| hy4-flash-strata | 5,854 / 26 | 213.2 | 27.46 | 49.6 | 0 | 2026-12-19 |
+| deepseek-v4.1-flash-maya | 6,048 / 54 | 272.8 | 22.17 | 24.9 | 0 | 2026-12-19 |
 | deepseek-v4.1-flash-strata | 6,051 / 55 | 372.6 | 16.24 | 17.3 | 0 | 2026-12-14 |
-| inkling-2-mini-strata | 7,254 / 101 | 2,024.0 | 3.58 | 66.5 | 0 | 2026-12-17 |
-| glm-5.3-flash-maya | 5,775 / 27 | 500.5 | 11.54 | 15.3 | 0 | 2026-12-17 |
+| inkling-2-mini-strata | 7,251 / 76 | 2,041.2 | 3.55 | 67.1 | 0 | 2026-12-19 |
+| glm-5.3-flash-maya | 5,772 / 26 | 503.4 | 11.47 | 12.9 | 0 | 2026-12-19 |
+| glimmer-1.5-llamacpp | 6,382 / 69 | 1,782.7 | 3.58 | 241.5 | 0 | 2026-12-19 |
+| mistral-5-nano-maya | 5,933 / 44 | 1,258.3 | 4.72 | 55.6 | 0 | 2026-12-19 |
 
 For HyperQwen on December 14, the client did not report cache usage. The engine reported zero cached tokens. SGLang (`qwen3.8-27b-sglang`) has only a historical speed record below. One strict DSH run per row, load excluded. Gross prompt rate includes any cache reuse. Client decode uses the first and last meaningful streamed deltas and can be distorted by buffering.
 
@@ -56,10 +60,12 @@ One short DSH web-client tool call on a roughly 5.4K–7.3K-token prompt, follow
 | flash-next-strata | 1158.6 | 5.30 | 57.3 | 5934 | 2026-12-19 | 0.2.34 (control 0.1.84, Qwen 0.1.84) | docs/DAILY-ENGINE-UPDATES.md (eb6613fa60b2) | Single run, zero cached tokens. |
 | glm-maya | 512.1 | 11.47 | 11.9 | 5772 | 2026-12-19 | 1.2.31 | docs/DAILY-ENGINE-UPDATES.md (3c63a56cafd8) | Single run, zero cached tokens. |
 | inkling-strata | 2081.5 | 3.55 | 65.3 | 7251 | 2026-12-19 | 0.2.34 (control 0.1.84, Inkling 0.1.83) | docs/DAILY-ENGINE-UPDATES.md (eb6613fa60b2) | Single run, zero cached tokens. |
-| qwen4-35b-strata | 3859.4 | 1.67 | 144.4 | 6050 | 2026-12-17 | 0.2.33 (control 0.1.83, q4-lite 0.1.83 + DFlash2) | docs/DAILY-ENGINE-UPDATES.md | Single run, zero cached tokens. |
-| hy4-flash-strata | 222.5 | 26.79 | 25.7 | 5851 | 2026-12-17 | 0.2.33 (control 0.1.83, Hy4 0.1.83) | docs/DAILY-ENGINE-UPDATES.md (4f07a6b1821d) | Single run, zero cached tokens. |
-| deepseek-v4.1-flash-maya | 297.1 | 22.25 | 13.1 | 6048 | 2026-12-17 | 1.2.22 | NVIDIA DSH | Single run, zero cached tokens. |
+| qwen4-35b-strata | 3889.9 | 1.66 | 133.4 | 6053 | 2026-12-19 | 0.2.34 (control 0.1.84, q4-lite 0.1.84 + DFlash2) | docs/DAILY-ENGINE-UPDATES.md | Single run, zero cached tokens. |
+| hy4-flash-strata | 217.3 | 27.46 | 26.0 | 5854 | 2026-12-19 | 0.2.34 (control 0.1.84, Hy4 0.1.83) | docs/DAILY-ENGINE-UPDATES.md (eb6613fa60b2) | Single run, zero cached tokens. |
+| deepseek-v4.1-flash-maya | 298.6 | 22.17 | 11.4 | 6048 | 2026-12-19 | 1.2.31 | NVIDIA DSH | Single run, zero cached tokens. |
 | deepseek-v4.1-flash-strata | 393.9 | 16.24 | 13.8 | 6051 | 2026-12-14 | 0.2.13 | NVIDIA DSH | Flash 1214, 64 GB expert store, no prompt cache hits. |
+| glimmer-1.5-llamacpp | 1839.4 | 3.58 | 181.4 | 6382 | 2026-12-19 | llama.cpp b13518 + DFlash 2 | docs/evidence/GLIMMER-NANO-ENTRIES-20261219.md | Single run, zero cached tokens. Reasoning effort low; 61 of 64 drafted tokens accepted on this short tool call. |
+| mistral-5-nano-maya | 1277.5 | 4.72 | 51.2 | 5933 | 2026-12-19 | 1.2.31 (`maya-nemochonk`) | docs/evidence/GLIMMER-NANO-ENTRIES-20261219.md | Single run, zero cached tokens. |
 
 The SGLang token count comes from docs/evidence/validation-results/20261105-engine-refresh.json.
 
@@ -92,16 +98,18 @@ Scores for retired models below are historical.
 | Rank | Route | Correct /45 | Core /30 | Items attempted in budget |
 |---:|---|---:|---:|---:|
 | 1 | `qwen3.8-flash-next-strata` | 38 | 25 | 103 |
+| 2 | `glimmer-1.5-llamacpp` | 37 | 26 | 144 |
 | 2 | `qwen3.8-27b-vllm` | 37 | 26 | 93 |
 | 2 | `qwen3.8-27b-sglang` | 37 | 25 | 82 |
-| 4 | `qwen4-35b-strata` | 35 | 24 | 144 |
-| 5 | `deepseek-v4.1-flash-strata` | 33 | 23 | 67 |
-| 6 | `hy4-flash-strata` | 31 | 20 | 117 |
-| 7 | `deepseek-v4.1-flash-maya` | 30 | 21 | 71 |
-| 8 | `glm-5.3-flash-maya` | 27 | 20 | 144 |
-| 9 | `inkling-2-mini-strata` | 16 | 11 | 134 |
+| 5 | `mistral-5-nano-maya` | 35 | 25 | 144 |
+| 5 | `qwen4-35b-strata` | 35 | 24 | 144 |
+| 7 | `deepseek-v4.1-flash-strata` | 33 | 23 | 67 |
+| 8 | `hy4-flash-strata` | 31 | 20 | 117 |
+| 9 | `deepseek-v4.1-flash-maya` | 30 | 21 | 71 |
+| 10 | `glm-5.3-flash-maya` | 27 | 20 | 144 |
+| 11 | `inkling-2-mini-strata` | 16 | 11 | 134 |
 
-On December 17, Flash-Next scored 38/45 and both Qwen3.8-27B routes scored 37/45. The one-answer gap was inconclusive after adjustment for multiple comparisons. DeepSeek Flash 1214 scored 33/45 on Strata and 30/45 on Maya with the current expert stores. All nine routes completed the first 45 items. Ranking uses strict grades at temperature zero with thinking disabled. The time budgets after warm-up are 15 minutes for small routes and 30 for large ones.
+On December 17, Flash-Next scored 38/45 and both Qwen3.8-27B routes scored 37/45. On December 19, the two new entries scored 37/45 (Muse Glimmer 1.5) and 35/45 (Mistral 5 Nano), and both answered all 144 items within their budgets. No gap among the top six routes was separated after adjustment for multiple comparisons. DeepSeek Flash 1214 scored 33/45 on Strata and 30/45 on Maya with the current expert stores. All eleven routes completed the first 45 items. Ranking uses strict grades at temperature zero with thinking disabled. The time budgets after warm-up are 15 minutes for small routes and 30 for large ones.
 
 ## Quality ranking (short tool-use test)
 
@@ -109,13 +117,15 @@ On December 17, Flash-Next scored 38/45 and both Qwen3.8-27B routes scored 37/45
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Qwen3.8-27B | AutoRound INT4 | SGLang | qwen27b-sglang | 67.2 | 50.3–84.1 | 36/40 | 14/15 | 12/15 | 10/10 | 4/9 | HyperQwen-vLLM AutoRound INT4 53.6 (38.9–68.3) | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
 | 2 | Inkling 2 Mini 26B | SQ-10 | Strata | inkling-strata | 66.0 | 49.0–83.0 | 35/40 | 14/15 | 13/15 | 8/10 | 4/9 | none | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
-| 3 | GLM-5.3-Flash | Maya-S24 | Maya | glm-maya | 60.4 | 44.2–76.6 | 35/40 | 13/15 | 12/15 | 10/10 | 3/9 | none | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
-| 4 | DeepSeek-V4.1-Flash-1214 | GSQ-RCO IQ1_M | Strata | deepseek-v4.1-flash-strata | 58.5 | 40.8–76.1 | 29/40 | 11/15 | 11/15 | 7/10 | 4/9 | Maya GSQ-RCO IQ1_M 50.4 (33.4–67.4) | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
-| 5 | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | hy4-flash-strata | 51.1 | 36.2–66.0 | 32/40 | 11/15 | 14/15 | 7/10 | 2/9 | none | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
-| 6 | Qwen4-35B-A3B | UD-IQ4_XS | Strata 0.2.33 DFlash2 | qwen4-35b-strata | 49.2 | 32.1–66.2 | 26/40 | 6/15 | 11/15 | 9/10 | 3/9 | none | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
-| 6 | Qwen3.8-Flash-Next | IQ3_XXS | Strata | flash-next-strata | 49.2 | 32.1–66.2 | 26/40 | 9/15 | 10/15 | 7/10 | 3/9 | none | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
+| 2 | Mistral 5 Nano 95B-A7B Preview | Maya-L (MXFP4) | Maya 1.2.31 (`maya-nemochonk`) | mistral-5-nano-maya | 66.0 | 49.0–83.0 | 35/40 | 14/15 | 14/15 | 7/10 | 4/9 | none | single run, intervals overlap | 2026-12-19 | NVIDIA new entries |
+| 4 | GLM-5.3-Flash | Maya-S24 | Maya | glm-maya | 60.4 | 44.2–76.6 | 35/40 | 13/15 | 12/15 | 10/10 | 3/9 | none | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
+| 5 | Muse Glimmer 1.5 30B | UD-Q4_K_XL (Unsloth) | llama.cpp b13518 + DFlash 2 | glimmer-1.5-llamacpp | 59.2 | 42.8–75.5 | 34/40 | 13/15 | 11/15 | 10/10 | 3/9 | none | single run, intervals overlap | 2026-12-19 | NVIDIA new entries |
+| 6 | DeepSeek-V4.1-Flash-1214 | GSQ-RCO IQ1_M | Strata | deepseek-v4.1-flash-strata | 58.5 | 40.8–76.1 | 29/40 | 11/15 | 11/15 | 7/10 | 4/9 | Maya GSQ-RCO IQ1_M 50.4 (33.4–67.4) | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
+| 7 | Tencent Hy4-Flash 220B-A12B | SQ-96 | Strata | hy4-flash-strata | 51.1 | 36.2–66.0 | 32/40 | 11/15 | 14/15 | 7/10 | 2/9 | none | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
+| 8 | Qwen4-35B-A3B | UD-IQ4_XS | Strata 0.2.33 DFlash2 | qwen4-35b-strata | 49.2 | 32.1–66.2 | 26/40 | 6/15 | 11/15 | 9/10 | 3/9 | none | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
+| 8 | Qwen3.8-Flash-Next | IQ3_XXS | Strata | flash-next-strata | 49.2 | 32.1–66.2 | 26/40 | 9/15 | 10/15 | 7/10 | 3/9 | none | single run, intervals overlap | 2026-12-17 | NVIDIA refresh |
 
-Single-turn accuracy on 40 items and the pass rate on nine shared multi-turn episodes each contribute half the score. Six additional episodes for larger models are excluded from the ranking. The 95% intervals use the normal approximation over both groups. The small episode count makes the order sensitive to a few answers. All nine routes completed the common set on December 17 without timeouts. Each model appears under its best route.
+Single-turn accuracy on 40 items and the pass rate on nine shared multi-turn episodes each contribute half the score. Six additional episodes for larger models are excluded from the ranking. The 95% intervals use the normal approximation over both groups. The small episode count makes the order sensitive to a few answers. All nine routes completed the common set on December 17 without timeouts, and the two entries added on December 19 completed it the same day. Each model appears under its best route.
 
 ## Mix quality test (not the ranking)
 

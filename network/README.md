@@ -26,7 +26,7 @@ Base URL `http://127.0.0.1:10100/v1` (or the server's Tailscale address) with `A
 
 ## Guards
 
-Every entry runs under the per-entry worker RAM budget in the registry (`worker_memory_gib`; 87.77 GiB soft / 89.77 GiB hard for all nine text routes), with a 2 GiB host-available floor and GPU temperature and pressure/swap watches in `scripts/inference_swap_guard.py`. Policy background: [INFERENCE-SWAP-POLICY.md](../docs/INFERENCE-SWAP-POLICY.md).
+Every entry runs under the per-entry worker RAM budget in the registry (`worker_memory_gib`; 87.77 GiB soft / 89.77 GiB hard for all eleven text routes), with a 2 GiB host-available floor and GPU temperature and pressure/swap watches in `scripts/inference_swap_guard.py`. Policy background: [INFERENCE-SWAP-POLICY.md](../docs/INFERENCE-SWAP-POLICY.md).
 
 ## Desktop shortcuts and commands
 
